@@ -70,6 +70,7 @@ dependencies {
     compileOnly files(extractSableApi.map { it.destinationDir }).asFileTree.matching { include '*.jar' }
     compileOnly('maven.modrinth:distanthorizons:9w34y8ai') { transitive = false } // DH 3.3.3 / 1.21.1
     compileOnly('maven.modrinth:create:UjX6dr61') { transitive = false } // optional goggles API only
+    compileOnly('maven.modrinth:simple-clouds:qpinHX2C') { transitive = false } // optional cloud render lifecycle API
     compileOnly('maven.modrinth:jei:zRGLFYRx') { transitive = false } // optional recipe browser API
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -154,7 +155,8 @@ if (providers.gradleProperty('planetTests').isPresent()) {
 if (providers.gradleProperty('planetClientSmoke').isPresent()) {
     sourceSets {
         planetClientSmoke {
-            if (project.providers.gradleProperty('planetManufacturingSmoke').isPresent()) java.include('**/ManufacturingClientSmoke.java')
+            if (project.providers.gradleProperty('planetCloudDhSmoke').isPresent()) java.include('**/CloudDhClientSmoke.java')
+            else if (project.providers.gradleProperty('planetManufacturingSmoke').isPresent()) java.include('**/ManufacturingClientSmoke.java')
             else if (project.providers.gradleProperty('planetRegolithSmoke').isPresent()) java.include('**/RegolithClientSmoke.java', '**/MoonCompatibilityChecks.java')
             else if (project.providers.gradleProperty('planetMapSurfacesSmoke').isPresent()) java.include('**/MapSurfacesClientSmoke.java', '**/SolarClientSmoke.java')
             else if (project.providers.gradleProperty('planetSolarSmoke').isPresent()) java.include('**/SolarClientSmoke.java')

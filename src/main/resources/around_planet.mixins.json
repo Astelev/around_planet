@@ -140,6 +140,8 @@
     "SpaceLightmapMixin",
     "PlasmaHullBlocksMixin",
     "PlasmaHullChunksMixin",
-    "AeroLunarVisualMixin"
+    "AeroLunarVisualMixin",
+    "CloudPipelineStateMixin",
+    "CloudDhEventsMixin"
   ]
 }
