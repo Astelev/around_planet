@@ -12,6 +12,8 @@ public final class PlanetConfig {
     public static final ModConfigSpec.IntValue MOON_LANDING,SPACE_ENTRY,SPACE_Y,SKY_DARKEN,ATMOSPHERE_TOP,ATMOSPHERE_BOTTOM, ACTIVATION, RADIUS,SNAPSHOT_INTERVAL,SNAPSHOT_BUDGET,DH_PREVIEW,SHIP_BAND,GUARD_MARGIN,TERRAIN_BAND,MESH_MIB,MESH_SECTIONS,PROGRESSIVE_DETAIL,PROGRESSIVE_RADIUS,PROGRESSIVE_PENDING;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> OXYGEN_BLOCKS;
     public static final ModConfigSpec.BooleanValue VACUUM_WATER;
+    public static final ModConfigSpec.BooleanValue STATIONARY_AIR;
+    public static final ModConfigSpec.IntValue AIR_ROOM_LIMIT,AIR_SCAN_RADIUS,AIR_SCAN_BUDGET;
     static {
         var b = new ModConfigSpec.Builder();
         b.push("planet");
@@ -85,7 +87,12 @@ public final class PlanetConfig {
         HYDROLOX_EFFICIENCY=b.comment("Mixture energy conversion efficiency. Before the global multiplier: 0.1625 gives about 2082 m/s; 0.65 gives about 4163 m/s. Fuel parameter, not an engine upgrade.").defineInRange("efficiency",.1625,.000001,1.0);
         b.pop();b.pop();b.push("lifeSupport");VACUUM=b.comment("Players need breathable air in space cells, above surface space-entry height and on the Moon. Optional Deep Seas sealed rooms with powered oxygen diffusers supply air; Create diving equipment can use its usual backtank. Does not change other dimensions or underwater breathing.").define("vacuum",true);VACUUM_WATER=b.comment("Water poured from buckets into vacuum evaporates (80%) or freezes into ice (20%). Oxygenated Deep Seas rooms retain normal water placement.").define("waterInVacuum",true);
         OXYGEN_BLOCKS=b.comment("Block IDs or #block_tags requiring external oxygen. Server block-entity, scheduled and random ticks pause in vacuum, fire is extinguished and lit/heat indicators turn off. Deep Seas oxygenated rooms allow operation. Unknown optional IDs are allowed. Machines driven by custom physics handlers may require their own mod integration. Rocket engines carrying oxidizer should not be listed.").defineListAllowEmpty("oxygenDependentBlocks",java.util.List.of("minecraft:furnace","minecraft:blast_furnace","minecraft:smoker","minecraft:campfire","minecraft:soul_campfire","minecraft:fire","minecraft:soul_fire","create:blaze_burner","create:lit_blaze_burner","aeroengineering:engine_combustor","aeroengineering:engine_afterburner","aeroengineering:airflow_engine_afterburner"),()->"minecraft:furnace",v->v instanceof String id && net.minecraft.resources.ResourceLocation.tryParse(id.startsWith("#")?id.substring(1):id)!=null);
-        b.pop();SPEC = b.build();
+        b.push("stationaryRooms");
+        STATIONARY_AIR=b.comment("Deep Seas oxygenators also supply sealed rooms made from ordinary world blocks in vacuum. Uses native Deep Seas hull seals; never loads chunks.").define("enabled",true);
+        AIR_ROOM_LIMIT=b.comment("Maximum connected passable cells per stationary room. Larger/open regions are treated as vacuum.").defineInRange("maxRoomCells",32768,64,262144);
+        AIR_SCAN_RADIUS=b.comment("Maximum distance along each axis from an oxygenator to scan. Reaching the boundary while still connected to open air means unsealed.").defineInRange("scanRadius",64,8,256);
+        AIR_SCAN_BUDGET=b.comment("Total cells processed per server level tick across all stationary oxygenators, also limited to a soft 2 ms budget. Scans continue on following ticks.").defineInRange("cellsPerTick",4096,64,65536);
+        b.pop();b.pop();SPEC = b.build();
     }
     private PlanetConfig() {}
 }

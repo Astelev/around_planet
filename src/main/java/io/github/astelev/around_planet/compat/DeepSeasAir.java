@@ -12,7 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Read-only room-level bridge. Deep Seas owns topology, gas storage, consumption and invalidation.
+ * Native ship-room bridge plus bounded world-room adapter. Deep Seas owns ship topology and tanks.
  */
 public final class DeepSeasAir {
   private record Emitters(long tick, List<BlockPos> positions) {}
@@ -30,6 +30,8 @@ public final class DeepSeasAir {
 
   private static boolean breathableWorld(
       ServerLevel level, org.joml.Vector3d world, boolean adjacentAir) {
+    if (StationaryAir.breathable(
+        level, BlockPos.containing(world.x, world.y, world.z), adjacentAir)) return true;
     var container = SubLevelContainer.getContainer(level);
     if (container == null) return false;
     for (var ship : container.getAllSubLevels()) {

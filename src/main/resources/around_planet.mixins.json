@@ -79,7 +79,10 @@
     "VacuumFireMixin",
     "VacuumBucketMixin",
     "VacuumAeroCombustorMixin",
-    "VacuumAeroAfterburnerMixin"
+    "VacuumAeroAfterburnerMixin",
+    "StationaryDiffuserMixin",
+    "StationaryOxygenatorMixin",
+    "StationaryAirBlocksMixin"
   ],
   "injectors": {
     "defaultRequire": 1
