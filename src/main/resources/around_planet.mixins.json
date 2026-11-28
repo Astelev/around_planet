@@ -82,7 +82,8 @@
     "VacuumAeroAfterburnerMixin",
     "StationaryDiffuserMixin",
     "StationaryOxygenatorMixin",
-    "StationaryAirBlocksMixin"
+    "StationaryAirBlocksMixin",
+    "ShutdownWatchMixin"
   ],
   "injectors": {
     "defaultRequire": 1
