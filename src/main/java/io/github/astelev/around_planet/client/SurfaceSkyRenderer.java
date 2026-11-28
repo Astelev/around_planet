@@ -20,7 +20,7 @@ public final class SurfaceSkyRenderer {
         CurvatureShaders.clear();event.registerShader(new ShaderInstance(event.getResourceProvider(),ResourceLocation.fromNamespaceAndPath("around_planet","surface_sky"),DefaultVertexFormat.POSITION),s->shader=s);
     }
     public static boolean render(Matrix4f view,Matrix4f projection,float partial,Camera camera,boolean foggy,Runnable fog){
-        var mc=Minecraft.getInstance();if(shader==null || foggy || camera.getFluidInCamera()!=FogType.NONE || !SurfaceRenderState.enabled() || !PlanetConfig.SURFACE_SKY.getAsBoolean())return false;
+        var mc=Minecraft.getInstance();if(shader==null || foggy || camera.getFluidInCamera()!=FogType.NONE || !SurfaceRenderState.earthSkyEnabled() || !PlanetConfig.SURFACE_SKY.getAsBoolean())return false;
         fog.run();SurfaceRenderState.sky(true);float fogStart=RenderSystem.getShaderFogStart(),fogEnd=RenderSystem.getShaderFogEnd();
         try{
             if(quad==null){var b=Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION);b.addVertex(-1,-1,0);b.addVertex(1,-1,0);b.addVertex(1,1,0);b.addVertex(-1,1,0);quad=new VertexBuffer(VertexBuffer.Usage.STATIC);quad.bind();quad.upload(b.buildOrThrow());VertexBuffer.unbind();}

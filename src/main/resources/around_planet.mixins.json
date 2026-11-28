@@ -73,7 +73,13 @@
     "PondusInventoryLedgerMixin",
     "PondusInventorySeedMixin",
     "AeroLunarWindMixin",
-    "AeroLunarFieldMixin"
+    "AeroLunarFieldMixin",
+    "VacuumBlockEntityMixin",
+    "VacuumBlockTicksMixin",
+    "VacuumFireMixin",
+    "VacuumBucketMixin",
+    "VacuumAeroCombustorMixin",
+    "VacuumAeroAfterburnerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

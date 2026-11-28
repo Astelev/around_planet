@@ -1,3 +1,5 @@
+Обновление 0.11.0-alpha.79: [лунная кривизна, кислородозависимые блоки, вода в вакууме и сыпучий реголит](docs/lunar-curvature-and-vacuum-blocks.md).
+
 Обновление 0.11.0-alpha.78: [защита облачных обработчиков DH от неготового пайплайна Simple Clouds](docs/cloud-dh-pipeline-readiness.md).
 
 Обновление 0.11.0-alpha.77: [лунные переходы через границы и единственный фильтр в меню станка](docs/lunar-seams-and-machine-menu.md).

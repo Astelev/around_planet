@@ -22,6 +22,7 @@ public final class SpaceSkyRenderer {
         var cam=camera.getPosition();var observer=SpaceEnvironment.observer(state,p.frame(),new SpaceVector(cam.x,cam.y,cam.z),p.anchor());
         var basis=p.frame();var inverse=inverse(basis);var sky=new Matrix4f(view).mul(inverse);
         float fogStart=RenderSystem.getShaderFogStart(),fogEnd=RenderSystem.getShaderFogEnd();
+        SurfaceRenderState.sky(true);
         try {
             RenderSystem.setShaderFogStart(Float.MAX_VALUE/2);RenderSystem.setShaderFogEnd(Float.MAX_VALUE);RenderSystem.setShaderColor(1,1,1,1);RenderSystem.depthMask(false);RenderSystem.disableDepthTest();RenderSystem.disableCull();RenderSystem.setShader(GameRenderer::getPositionColorShader);draw(stars,sky,projection);
             var bodies=new java.util.ArrayList<SkyBody>();
@@ -36,7 +37,7 @@ public final class SpaceSkyRenderer {
                 if(planetShader!=null){if(lunar)MoonAtlasTexture.bind(planetShader);else PlanetAtlasTexture.bind(planetShader);planetShader.safeGetUniform("PlanetSpin").set(lunar?0f:(float)PlanetDaylight.spin(mc.level,partial).angle());var light=sys==null?SpaceEnvironment.SUN_DIRECTION:sys.sunlight(body.primary(),SpaceVector.ZERO,tick);planetShader.safeGetUniform("SunDirection").set((float)light.x(),(float)light.y(),(float)light.z());RenderSystem.setShader(()->planetShader);var mesh=lunar?moon:planet;mesh.bind();mesh.drawWithShader(model,projection,planetShader);if(!lunar)AtmosphereRenderer.render(sky,projection,body.observer(),body.radius(),p.atmosphereTop(),light);}
             }
             RenderSystem.setShader(GameRenderer::getPositionColorShader);frames++;planetFrames++;
-        } finally {VertexBuffer.unbind();RenderSystem.depthMask(true);RenderSystem.enableDepthTest();RenderSystem.enableCull();RenderSystem.disableBlend();RenderSystem.setShaderColor(1,1,1,1);RenderSystem.setShaderFogStart(fogStart);RenderSystem.setShaderFogEnd(fogEnd);}
+        } finally {SurfaceRenderState.sky(false);VertexBuffer.unbind();RenderSystem.depthMask(true);RenderSystem.enableDepthTest();RenderSystem.enableCull();RenderSystem.disableBlend();RenderSystem.setShaderColor(1,1,1,1);RenderSystem.setShaderFogStart(fogStart);RenderSystem.setShaderFogEnd(fogEnd);}
     }
     private record SkyBody(String primary,SpaceVector observer,double radius){}
     private static void drawSun(Matrix4f sky,Matrix4f projection,SpaceVector observer,double radius){var direction=observer.scale(-1/observer.length());var rotation=new org.joml.Quaternionf().rotationTo(0,1,0,(float)direction.x(),(float)direction.y(),(float)direction.z());float scale=(float)(90*Math.tan(Math.asin(Math.min(.9999,radius/observer.length())))/1.2);RenderSystem.setShader(GameRenderer::getPositionColorShader);RenderSystem.disableCull();RenderSystem.enableBlend();RenderSystem.defaultBlendFunc();draw(sun,new Matrix4f(sky).rotate(rotation).scale(scale,1,scale),projection);}

@@ -35,6 +35,12 @@ public final class DeepSeasVacuumGameTests {
    try{
     var local=diffuser.getBlockPos();var first=ship.logicalPose().transformPosition(new org.joml.Vector3d(local.getX()+.5,local.getY()+1.1,local.getZ()+.5));observer.setPos(first.x,first.y-observer.getEyeHeight(),first.z);
     h.assertTrue(CompartmentTracker.hasAnySealed(ship.getUniqueId()),"Deep Seas did not scan the real powered cabin");h.assertTrue(DeepSeasAir.breathable(observer),"Oxygenated sealed room was not breathable");
+    var airPos=local.above();
+    h.assertTrue(!io.github.astelev.around_planet.lifesupport.VacuumEnvironment.vacuum(l,airPos,false),"Oxygenated room did not protect block position");
+    h.assertTrue(!io.github.astelev.around_planet.lifesupport.VacuumBlocks.blocked(l,local,Blocks.FURNACE.defaultBlockState()),"Machine in supplied room was stopped");
+    ((net.minecraft.world.item.BucketItem)net.minecraft.world.item.Items.WATER_BUCKET).emptyContents(null,l,airPos,null,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WATER_BUCKET));
+    h.assertTrue(l.getBlockState(airPos).is(Blocks.WATER),"Water evaporated in oxygenated cabin");l.removeBlock(airPos,false);
+
     observer.setPos(local.getX()+.5,local.getY()+1.1-observer.getEyeHeight(),local.getZ()+.5);h.assertTrue(io.github.astelev.around_planet.lifesupport.VacuumEnvironment.outside(observer)&&DeepSeasAir.breathable(observer),"Sable plot coordinates were mistaken for surface air or another room");
     var second=ship.logicalPose().transformPosition(new org.joml.Vector3d(local.getX()+4.5,local.getY()+1.1,local.getZ()+.5));observer.setPos(second.x,second.y-observer.getEyeHeight(),second.z);h.assertTrue(!DeepSeasAir.breathable(observer),"Diffuser supplied a different sealed room");observer.setPos(first.x,first.y-observer.getEyeHeight(),first.z);
     if(diffuser instanceof OxygeneDiffuserBlockEntity ordinary){
