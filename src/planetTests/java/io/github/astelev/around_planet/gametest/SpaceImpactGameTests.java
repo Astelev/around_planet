@@ -22,8 +22,13 @@ public final class SpaceImpactGameTests {
  public static void awakeMembersProtectWholeReturningSpace(GameTestHelper h){run(h,false,true);}
  @GameTest(template="empty",templateNamespace="around_planet",batch="impactColdCoast",timeoutTicks=120)
  public static void coldCircularCoastDoesNotImpactAlongOldEpochChord(GameTestHelper h){run(h,false,false,true);}
+ @GameTest(template="empty",templateNamespace="around_planet",batch="impactColdDormant",timeoutTicks=160)
+ public static void coldDormantEarthBindingSurvivesReentryAndDeletionChecks(GameTestHelper h){run(h,false,false,true,1);}
+ @GameTest(template="empty",templateNamespace="around_planet",batch="impactColdCell",timeoutTicks=160)
+ public static void coldUnloadedCellSurvivesOrdinaryReentryAndDeletionChecks(GameTestHelper h){run(h,false,false,true,2);}
  private static void run(GameTestHelper h,boolean moon,boolean awake){run(h,moon,awake,false);}
- private static void run(GameTestHelper h,boolean moon,boolean awake,boolean cold){h.runAfterDelay(3,()->{var level=h.getLevel();var c=SubLevelContainer.getContainer(level);var cells=SpaceCells.get(level);var data=SpaceOrbitData.get(level.getServer());var cargo=SpaceCargoData.get(level.getServer());var id=UUID.randomUUID();var nativeIds=new ArrayList<UUID>();SpaceCells.Cell cell=null;var oldSystem=data.system();try{
+ private static void run(GameTestHelper h,boolean moon,boolean awake,boolean cold){run(h,moon,awake,cold,0);}
+ private static void run(GameTestHelper h,boolean moon,boolean awake,boolean cold,int route){h.runAfterDelay(3,()->{var level=h.getLevel();var c=SubLevelContainer.getContainer(level);var cells=SpaceCells.get(level);var data=SpaceOrbitData.get(level.getServer());var cargo=SpaceCargoData.get(level.getServer());var id=UUID.randomUUID();var nativeIds=new ArrayList<UUID>();SpaceCells.Cell cell=null;var oldSystem=data.system();try{
   for(int i=0;i<3;i++){var p=h.absolutePos(new BlockPos(1+i*2,2,1));level.setBlockAndUpdate(p,Blocks.IRON_BLOCK.defaultBlockState());var ship=SubLevelAssemblyHelper.assembleBlocks(level,p,List.of(p),new BoundingBox3i(p.getX(),p.getY(),p.getZ(),p.getX(),p.getY(),p.getZ()));nativeIds.add(ship.getUniqueId());c.physicsSystem().getPipeline().teleport(ship,new Vector3d(i==2?22000:20000+i*4,9000,0),ship.logicalPose().orientation());ship.updateBoundingBox();ship.updateLastPose();}
   cell=new SpaceCells.Cell(id,77,20000,9000,0,0,2200,0,List.of(nativeIds.get(0),nativeIds.get(1)));cells.add(level,cell);
   var planet=new PlanetScale(131072).geometry();var sys=new CelestialSystem(planet.radius(),9.81*planet.radius()*planet.radius(),0);data.system(sys);var body=moon?MoonSurface.geometry(sys):planet;double altitude=moon?io.github.astelev.around_planet.PlanetConfig.MOON_LANDING.get():SpaceAtmosphere.returnAltitude();
@@ -34,8 +39,15 @@ public final class SpaceImpactGameTests {
   if(cold){double r=planet.radius()+8000,mu=sys.earthMu();long halfPeriod=Math.round(Math.PI*Math.sqrt(r*r*r/mu)*20);data.put(id,new SpaceTrajectory(CelestialSystem.EARTH,level.getGameTime()-halfPeriod,new SpaceState(new SpaceVector(0,r,0),new SpaceVector(Math.sqrt(mu/r),0,0)),mu));}
   c.getHoldingChunkMap().saveAll();c.getHoldingChunkMap().getStorage().flush();
   var removedPointers=new HashSet<dev.ryanhcode.sable.sublevel.storage.holding.SavedSubLevelPointer>();if(!awake&&!cold)for(var ship:nativeIds.subList(0,2)){var pointer=storedPointer(c,ship,chunk);h.assertTrue(pointer!=null,"Fixture did not persist native pointer");removedPointers.add(pointer);}
+  if(route==1){
+    cells.remove(level,cell);var members=nativeIds.subList(0,2).stream().map(ship->new SpaceDormantData.Member(ship,new SpaceVector(20000,9000,0),SpaceVector.ZERO,SpaceVector.ZERO)).toList();
+    var registry=SpaceDormantData.get(level.getServer());registry.put(new SpaceDormantData.Binding(id,"cold orbit",new SpaceVector(20000,9000,0),2200,members));
+    var restored=SpaceDormantData.load(registry.save(new net.minecraft.nbt.CompoundTag(),level.registryAccess()),level.registryAccess());registry.put(restored.get(id));
+    SpaceDormant.clear(level);SpaceDormant.check(level,c);
+    h.assertTrue(data.reentry(id).isEmpty(),"Cold dormant conic marked as landing by old epoch chord");
+  }else if(route==2){SpaceReentry.clear(level);SpaceReentry.check(level,c,new HashSet<>(),new HashMap<>());h.assertTrue(data.reentry(id).isEmpty(),"Cold cell marked as landing by old epoch chord");}
   SpaceUnloadedImpact.check(level,c);
-  if(awake||cold){h.assertTrue(data.get(id).isPresent()&&cells.forShip(nativeIds.getFirst())!=null&&storedPointer(c,nativeIds.get(1),chunk)!=null,"Coasting/loaded orbit or stored body was deleted");}
+  if(awake||cold){h.assertTrue(data.get(id).isPresent()&&(route==1?SpaceDormantData.get(level.getServer()).get(id)!=null:cells.forShip(nativeIds.getFirst())!=null)&&storedPointer(c,nativeIds.get(1),chunk)!=null,"Coasting/loaded orbit or stored body was deleted");}
   else{h.assertTrue(data.get(id).isEmpty()&&SpaceDormantData.get(level.getServer()).get(id)==null&&cells.forShip(nativeIds.getFirst())==null,"Impacted orbit remained registered");for(var ship:nativeIds.subList(0,2)){h.assertTrue(c.getHoldingChunkMap().getHoldingSubLevel(ship)==null&&!((SpaceHoldingAccess)c.getHoldingChunkMap()).around_planet$queued(ship),"Impacted native body remained in holding");h.assertTrue(cargo.all().stream().noneMatch(r->r.ship().equals(ship)),"Cargo address remained");}}
   h.assertTrue(storedPointer(c,nativeIds.get(2),chunk)!=null,"Unrelated body in same holding chunk was deleted");
   c.getHoldingChunkMap().saveAll();c.getHoldingChunkMap().getStorage().flush();var saved=c.getHoldingChunkMap().getStorage().attemptLoadHoldingChunk(chunk);
