@@ -215,5 +215,20 @@
   "around_planet.manufacturing.jei_cost": "%s s · %s FE/t · %s FE",
   "around_planet.manufacturing.jei_orbit": "Orbit: %s s · %s FE",
   "around_planet.manufacturing.filter_set": "Output filter: %s",
-  "around_planet.manufacturing.jei_environment": "Environment: %s"
+  "around_planet.manufacturing.jei_environment": "Environment: %s",
+  "around_planet.launch.disabled": "Space transitions are disabled in the config.",
+  "around_planet.launch.dimension": "Launch from the surface of Earth or the Moon.",
+  "around_planet.launch.dimensional": "Launching from the Moon requires Dimensional Sable.",
+  "around_planet.launch.parameters": "Choose an altitude above the Earth atmosphere / Moon landing zone and a finite speed from 0 to 100000 m/s.",
+  "around_planet.launch.ship": "Stand on a physical ship or ride its seat. Sable is required.",
+  "around_planet.launch.already": "The ship is already in space.",
+  "around_planet.launch.anchored": "Disconnect the ship from the world; the assembly must contain at most 256 bodies.",
+  "around_planet.launch.timeout": "Launch cancelled: the complete assembly and destination were not ready within 30 seconds.",
+  "around_planet.launch.wait": "Launch requested; waiting for destination chunks.",
+  "around_planet.launch.done": "Ship launched: altitude %s m, orbital speed %s m/s.",
+  "around_planet.map.entry_coordinates": "X: %s  Y: %s  Z: %s",
+  "around_planet.map.entry_none": "Entry: none within the forecast window",
+  "around_planet.map.entry_body": "Entry: %s · in %s s",
+  "around_planet.map.entry_body_name": "Surface handoff point: %s",
+  "around_planet.map.entry_hint": "Prediction includes rotation and drag. This is not terrain touchdown."
 }

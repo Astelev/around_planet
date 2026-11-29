@@ -21,13 +21,14 @@ public final class SpaceShipTransfers {
     private static final Set<UUID> RETURN=new HashSet<>();
     private static final Map<UUID,Long> RECENT_RETURN=new HashMap<>();
     private static final TicketType<ChunkPos> TICKET=TicketType.create("around_planet_space",Comparator.comparingLong(ChunkPos::toLong),100);
-    public static void clear(ServerLevel level){PENDING.remove(level);MoonLanding.clear(level);SpaceCellHeight.clear(level);RETURN.clear();RECENT_RETURN.clear();SpaceReentry.clear(level);SpacePlanetScale.clear(level);SpaceDetachment.clear(level);SpaceDormant.clear(level);SpaceUnloadedImpact.clear(level);SpaceRendezvous.clear(level);}
+    public static void clear(ServerLevel level){PENDING.remove(level);SpaceDebugLaunch.clear(level);MoonLanding.clear(level);SpaceCellHeight.clear(level);RETURN.clear();RECENT_RETURN.clear();SpaceReentry.clear(level);SpacePlanetScale.clear(level);SpaceDetachment.clear(level);SpaceDormant.clear(level);SpaceUnloadedImpact.clear(level);SpaceRendezvous.clear(level);}
     public static boolean requestReturn(ServerPlayer player) {
         var ship=SablePassengers.ship(player);if(ship==null)return false;
         var cell=SpaceCells.get(player.serverLevel()).forShip(ship.getUniqueId());if(cell==null)return false;
         RETURN.add(cell.id());return true;
     }
     public static void check(ServerLevel level,ServerSubLevelContainer container) {
+        SpaceDebugLaunch.tick(level);
         if(level.dimension().equals(MoonSurface.dimension())){MoonLaunch.check(level,container);return;}
         if(!level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD) || !PlanetConfig.SPEC.isLoaded()
                 )return;
@@ -50,15 +51,17 @@ public final class SpaceShipTransfers {
             }
             if(!valid || mass<=0)continue;center.div(mass);
             var key=group.ships().stream().map(ServerSubLevel::getUniqueId).min(UUID::compareTo).orElseThrow();
+            var debug=SpaceDebugLaunch.pending(level,group.ships());
+            if(debug!=null&&group.ships().stream().anyMatch(s->!container.physicsSystem().getPhysicsHandle(s).isValid()))continue;
             var cell=data.forShip(key);
             if(cell!=null || group.ships().stream().anyMatch(SpaceDormant::bound) || group.ships().stream().anyMatch(s->SpaceDetachment.associated(level,s.getUniqueId())))continue;
             {
-                if(group.ships().stream().anyMatch(s->RECENT_RETURN.getOrDefault(s.getUniqueId(),0L)>level.getGameTime()))continue;
+                if(debug==null && group.ships().stream().anyMatch(s->RECENT_RETURN.getOrDefault(s.getUniqueId(),0L)>level.getGameTime()))continue;
                 if(!PlanetConfig.ENABLED.getAsBoolean() || !PlanetConfig.SPACE.getAsBoolean())continue;
                 if(SpaceCells.contains(level,center.x,center.y,center.z))continue;
-                if(center.y<PlanetConfig.SPACE_ENTRY.getAsInt()) {pending.remove(key);continue;}
+                if(debug==null && center.y<PlanetConfig.SPACE_ENTRY.getAsInt()) {pending.remove(key);continue;}
                 boolean clear=group.ships().stream().allMatch(s->s.boundingBox().minY()>level.getMaxBuildHeight()+24);
-                if(!clear)continue;
+                if(!clear && debug==null)continue;
                 var existing=pending.get(key);
                 if(existing==null) {
                     cell=allocate(level,data,pending,group.ships(),center);if(cell==null)continue;
@@ -79,6 +82,7 @@ public final class SpaceShipTransfers {
             data.add(level,cell);
             move(level,container,group.ships(),roots,delta,data.all());
             SpaceLocalPhysics.enter(level,container,cell,center.y);
+            if(debug!=null)SpaceDebugLaunch.finish(level,level,group.ships(),cell,debug);
             pending.remove(key);
             io.github.astelev.around_planet.AroundPlanet.LOGGER.info("SPACE_TRANSFER enter cell={} ships={} delta={}",cell.id(),group.ships().size(),delta);
         }

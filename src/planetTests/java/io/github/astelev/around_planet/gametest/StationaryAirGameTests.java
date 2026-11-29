@@ -41,7 +41,10 @@ public final class StationaryAirGameTests {
               () -> {
                 h.assertTrue(
                     f.level.getBlockState(water).is(Blocks.WATER),
-                    "Existing water disappeared in supplied room");
+                    "Existing water disappeared in supplied room: "
+                        + f.level.getBlockState(water)
+                        + " air="
+                        + f.air(f.inside()));
                 h.assertTrue(
                     WaterSourceRules.restricted(f.level, water),
                     "Oxygenated base allowed renewable water");
@@ -179,7 +182,7 @@ public final class StationaryAirGameTests {
         ticks,
         () -> {
           try {
-            if (!f.level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(f.source))) {
+            if (f.forced.stream().anyMatch(chunk -> !f.level.areEntitiesLoaded(chunk.toLong()))) {
               later(h, f, 5, check);
               return;
             }
@@ -469,16 +472,21 @@ public final class StationaryAirGameTests {
         f,
         35,
         () -> {
-          try {
-            h.assertTrue(!f.air(f.inside()), "Oversized room bypassed configured safety limit");
-            h.assertTrue(
-                StationaryAir.rejectedRegions > rejected,
-                "Bounded search did not reject oversized region");
-            h.succeed();
-          } finally {
-            PlanetConfig.AIR_ROOM_LIMIT.set(old);
-            f.clean();
-          }
+          awaitRejected(h, f, rejected, old);
         });
+  }
+
+  private static void awaitRejected(GameTestHelper h, Fixture f, long rejected, int old) {
+    if (StationaryAir.rejectedRegions <= rejected) {
+      later(h, f, 5, () -> awaitRejected(h, f, rejected, old));
+      return;
+    }
+    try {
+      h.assertTrue(!f.air(f.inside()), "Oversized room bypassed configured safety limit");
+      h.succeed();
+    } finally {
+      PlanetConfig.AIR_ROOM_LIMIT.set(old);
+      f.clean();
+    }
   }
 }

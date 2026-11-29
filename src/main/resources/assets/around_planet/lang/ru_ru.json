@@ -215,5 +215,20 @@
   "around_planet.manufacturing.jei_cost": "%s с · %s FE/т · %s FE",
   "around_planet.manufacturing.jei_orbit": "Космос: %s с · %s FE",
   "around_planet.manufacturing.filter_set": "Фильтр результата: %s",
-  "around_planet.manufacturing.jei_environment": "Среда: %s"
+  "around_planet.manufacturing.jei_environment": "Среда: %s",
+  "around_planet.launch.disabled": "Космические переходы отключены в конфиге.",
+  "around_planet.launch.dimension": "Запускайте команду на поверхности Земли или Луны.",
+  "around_planet.launch.dimensional": "Для запуска с Луны требуется Dimensional Sable.",
+  "around_planet.launch.parameters": "Укажите высоту выше атмосферы Земли / зоны посадки Луны и конечную скорость от 0 до 100000 м/с.",
+  "around_planet.launch.ship": "Встаньте на физический корабль или сядьте в его кресло. Требуется Sable.",
+  "around_planet.launch.already": "Корабль уже находится в космосе.",
+  "around_planet.launch.anchored": "Отсоедините корабль от мира; группа должна содержать не более 256 конструкций.",
+  "around_planet.launch.timeout": "Запуск отменён: за 30 секунд не удалось подготовить целую конструкцию и область назначения.",
+  "around_planet.launch.wait": "Запуск запрошен; ожидается загрузка области назначения.",
+  "around_planet.launch.done": "Корабль выведен в космос: высота %s м, орбитальная скорость %s м/с.",
+  "around_planet.map.entry_coordinates": "X: %s  Y: %s  Z: %s",
+  "around_planet.map.entry_none": "Вход: не прогнозируется в выбранном горизонте",
+  "around_planet.map.entry_body": "Вход: %s · через %s с",
+  "around_planet.map.entry_body_name": "Точка перехода к поверхности: %s",
+  "around_planet.map.entry_hint": "Прогноз учитывает вращение и торможение. Это не точка касания грунта."
 }
