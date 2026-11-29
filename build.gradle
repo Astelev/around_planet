@@ -155,7 +155,8 @@ if (providers.gradleProperty('planetTests').isPresent()) {
 if (providers.gradleProperty('planetClientSmoke').isPresent()) {
     sourceSets {
         planetClientSmoke {
-            if (project.providers.gradleProperty('planetFogSkySmoke').isPresent()) java.include('**/FogSkyClientSmoke.java','**/StandingLaunchClientSmoke.java','**/SolarClientSmoke.java')
+            if (project.providers.gradleProperty('planetTerrainSmoke').isPresent()) java.include('**/LunarTerrainClientSmoke.java')
+            else if (project.providers.gradleProperty('planetFogSkySmoke').isPresent()) java.include('**/FogSkyClientSmoke.java','**/StandingLaunchClientSmoke.java','**/SolarClientSmoke.java')
             else if (project.providers.gradleProperty('planetStandingLaunchSmoke').isPresent()) java.include('**/StandingLaunchClientSmoke.java','**/SolarClientSmoke.java')
             else if (project.providers.gradleProperty('planetPlannerSurfaceSmoke').isPresent()) java.include('**/PlannerSurfaceClientSmoke.java','**/SolarClientSmoke.java')
             else if (project.providers.gradleProperty('planetSurfaceMapSmoke').isPresent()) java.include('**/SurfaceMapClientSmoke.java','**/SolarClientSmoke.java')
