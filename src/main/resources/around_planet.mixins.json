@@ -57,6 +57,7 @@
     "SpacePhysicsStepMixin",
     "SpaceEntityGravityMixin",
     "SpaceUnloadCaptureMixin",
+    "SpaceObjectRemovalMixin",
     "PlannerGogglesMixin",
     "DimensionalPassengersMixin",
     "DimensionalItemDataMixin",
@@ -91,6 +92,8 @@
     "defaultRequire": 1
   },
   "client": [
+    "SpaceTransferHoldMixin",
+    "SpaceTransferArrivalMixin",
     "AeroOrbitalHudMixin",
     "PlanetClientTimeMixin",
     "PlanetClientLightMixin",

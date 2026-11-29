@@ -42,6 +42,9 @@ public final class SpaceDebugLaunch {
       throw new IllegalArgumentException("around_planet.launch.ship");
     if (SpaceCells.containsShip(level, ship.getUniqueId()) || SpaceDormant.bound(ship))
       throw new IllegalArgumentException("around_planet.launch.already");
+    if(!player.isPassenger() && !(player instanceof net.neoforged.neoforge.common.util.FakePlayer)
+        && !player.connection.hasChannel(io.github.astelev.around_planet.network.SpaceTransferBarrier.Prepare.TYPE))
+      throw new IllegalArgumentException("around_planet.launch.client");
     var c = SubLevelContainer.getContainer(level);
     var group =
         ShipAssemblies.groups(level, c.getAllSubLevels()).stream()

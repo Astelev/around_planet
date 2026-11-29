@@ -10,6 +10,10 @@ import java.util.*;
 public abstract class SpaceUnloadCaptureMixin implements io.github.astelev.around_planet.compat.SpaceHoldingAccess {
     @WrapOperation(method={"processUnload","moveToUnloaded"},at=@At(value="INVOKE",target="Ldev/ryanhcode/sable/sublevel/storage/serialization/SubLevelSerializer;toData(Ldev/ryanhcode/sable/sublevel/ServerSubLevel;Ljava/util/List;)Ldev/ryanhcode/sable/sublevel/storage/serialization/SubLevelData;"))
     private SubLevelData space$beforeSerialize(ServerSubLevel ship,List<UUID> dependencies,Operation<SubLevelData> original){io.github.astelev.around_planet.compat.SpaceDormant.capture(ship,dependencies);io.github.astelev.around_planet.compat.SpaceCargo.capture(ship);return original.call(ship,dependencies);}
+    @org.spongepowered.asm.mixin.injection.Inject(method="moveAndSaveSubLevel(Ldev/ryanhcode/sable/sublevel/ServerSubLevel;Lnet/minecraft/world/level/ChunkPos;Ljava/util/List;)V",at=@At("RETURN"))
+    private void space$savedActive(ServerSubLevel ship,net.minecraft.world.level.ChunkPos pos,List<UUID> dependencies,org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci){io.github.astelev.around_planet.compat.SpaceCargo.savedActive(ship);}
+    @org.spongepowered.asm.mixin.injection.Inject(method="saveAll",at=@At("RETURN"))
+    private void space$flushOrbitMetadata(org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci){if(level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD))level.getDataStorage().save();}
     @Shadow @Final private net.minecraft.server.level.ServerLevel level;
     @org.spongepowered.asm.mixin.injection.Inject(method={"processUnload","moveToUnloaded"},at=@At("RETURN"))
     private void space$holdingSaved(org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci,@com.llamalad7.mixinextras.sugar.Local(argsOnly=true) net.minecraft.world.level.ChunkPos chunk){io.github.astelev.around_planet.compat.SpaceCargo.saved(level,chunk);}

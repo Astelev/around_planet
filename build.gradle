@@ -155,7 +155,8 @@ if (providers.gradleProperty('planetTests').isPresent()) {
 if (providers.gradleProperty('planetClientSmoke').isPresent()) {
     sourceSets {
         planetClientSmoke {
-            if (project.providers.gradleProperty('planetStandingLaunchSmoke').isPresent()) java.include('**/StandingLaunchClientSmoke.java','**/SolarClientSmoke.java')
+            if (project.providers.gradleProperty('planetFogSkySmoke').isPresent()) java.include('**/FogSkyClientSmoke.java','**/StandingLaunchClientSmoke.java','**/SolarClientSmoke.java')
+            else if (project.providers.gradleProperty('planetStandingLaunchSmoke').isPresent()) java.include('**/StandingLaunchClientSmoke.java','**/SolarClientSmoke.java')
             else if (project.providers.gradleProperty('planetPlannerSurfaceSmoke').isPresent()) java.include('**/PlannerSurfaceClientSmoke.java','**/SolarClientSmoke.java')
             else if (project.providers.gradleProperty('planetSurfaceMapSmoke').isPresent()) java.include('**/SurfaceMapClientSmoke.java','**/SolarClientSmoke.java')
             else if (project.providers.gradleProperty('planetEntrySmoke').isPresent()) java.include('**/EntryMapClientSmoke.java','**/SolarClientSmoke.java')
@@ -207,6 +208,7 @@ if (providers.gradleProperty('planetClientSmoke').isPresent()) {
         if (providers.gradleProperty('planetRendezvousReloadSmoke').isPresent()) jvmArguments.add('-Daround_planet.rendezvousReloadSmoke=true')
         if (providers.gradleProperty('planetRendezvousSmoke').isPresent()) jvmArguments.add('-Daround_planet.rendezvousSmoke=true')
         if (providers.gradleProperty('planetMoonSmoke').isPresent()) jvmArguments.add('-Daround_planet.moonSmoke=true')
+        if (providers.gradleProperty('planetFogSkySmoke').isPresent()) jvmArguments.add('-Daround_planet.fogSkySmoke=true')
         if (providers.gradleProperty('planetSeatedLaunchSmoke').isPresent()) jvmArguments.add('-Daround_planet.seatedLaunchSmoke=true')
         if (providers.gradleProperty('planetStandingLaunchSmoke').isPresent()) jvmArguments.add('-Daround_planet.standingLaunchSmoke=true')
         if (providers.gradleProperty('planetPlannerSurfaceSmoke').isPresent()) jvmArguments.add('-Daround_planet.plannerSurfaceSmoke=true')

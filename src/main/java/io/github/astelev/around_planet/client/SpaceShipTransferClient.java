@@ -27,6 +27,7 @@ public final class SpaceShipTransferClient {
             ((ShipClientHistory)ship).around_planet$rebaseRenderCache(old,target,rotation);
             ship.forceUpdateBounds();
         }
+        SpaceTransferHold.commit(packet);
     }
     private SpaceShipTransferClient(){}
 }

@@ -235,5 +235,6 @@
   "around_planet.map.surface_open": "Click the planet to open its surface map.",
   "around_planet.map.surface_title": "Surface map: %s",
   "around_planet.map.surface_focus": "Focus entry site",
-  "around_planet.map.surface_controls": "Drag: pan · Wheel: zoom"
+  "around_planet.map.surface_controls": "Drag: pan · Wheel: zoom",
+  "around_planet.launch.client": "The client needs an updated around_planet version to launch without a seat."
 }

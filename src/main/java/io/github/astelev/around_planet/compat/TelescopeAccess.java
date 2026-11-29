@@ -34,6 +34,7 @@ public final class TelescopeAccess {
         var data=SpaceOrbitData.get(p.getServer());var list=new ArrayList<SpaceMapPayload.Body>();long now=p.level().getGameTime();
         var cells=SpaceCells.get(p.getServer().overworld());var container=dev.ryanhcode.sable.api.sublevel.SubLevelContainer.getContainer(p.getServer().overworld());
         for(var id:new TreeSet<>(data.ids())){
+            if(!SpaceObjectCatalog.backed(p.getServer().overworld(),id))continue;
             var path=data.get(id).orElseThrow();var state=data.sample(id,now);var r=state.position();var v=state.velocity();
             var cell=cells.all().stream().filter(c->c.id().equals(id)).findFirst().orElse(null);var dormant=SpaceDormantData.get(p.getServer()).get(id);
             boolean loaded=cell!=null&&container!=null&&cell.ships().stream().allMatch(ship->container.getSubLevel(ship)!=null);

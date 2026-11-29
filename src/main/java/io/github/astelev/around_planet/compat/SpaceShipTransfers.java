@@ -21,14 +21,15 @@ public final class SpaceShipTransfers {
     private static final Set<UUID> RETURN=new HashSet<>();
     private static final Map<UUID,Long> RECENT_RETURN=new HashMap<>();
     private static final TicketType<ChunkPos> TICKET=TicketType.create("around_planet_space",Comparator.comparingLong(ChunkPos::toLong),100);
-    public static void clear(ServerLevel level){PENDING.remove(level);SpaceDebugLaunch.clear(level);MoonLanding.clear(level);SpaceCellHeight.clear(level);RETURN.clear();RECENT_RETURN.clear();SpaceReentry.clear(level);SpacePlanetScale.clear(level);SpaceDetachment.clear(level);SpaceDormant.clear(level);SpaceUnloadedImpact.clear(level);SpaceRendezvous.clear(level);}
+    public static void clear(ServerLevel level){io.github.astelev.around_planet.network.SpaceTransferBarrier.clear(level);PENDING.remove(level);SpaceDebugLaunch.clear(level);MoonLanding.clear(level);SpaceCellHeight.clear(level);RETURN.clear();RECENT_RETURN.clear();SpaceReentry.clear(level);SpacePlanetScale.clear(level);SpaceDetachment.clear(level);SpaceDormant.clear(level);SpaceUnloadedImpact.clear(level);SpaceRendezvous.clear(level);}
     public static boolean requestReturn(ServerPlayer player) {
         var ship=SablePassengers.ship(player);if(ship==null)return false;
         var cell=SpaceCells.get(player.serverLevel()).forShip(ship.getUniqueId());if(cell==null)return false;
         RETURN.add(cell.id());return true;
     }
     public static void check(ServerLevel level,ServerSubLevelContainer container) {
-        SpaceDebugLaunch.tick(level);
+        if(level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD))SpaceObjectCatalog.tick(level);
+        SpaceDebugLaunch.tick(level);io.github.astelev.around_planet.network.SpaceTransferBarrier.tick(level);
         if(level.dimension().equals(MoonSurface.dimension())){MoonLaunch.check(level,container);return;}
         if(!level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD) || !PlanetConfig.SPEC.isLoaded()
                 )return;
@@ -79,11 +80,12 @@ public final class SpaceShipTransfers {
             for(var e:level.getAllEntities())if(e instanceof net.minecraft.world.entity.Mob m && m.isLeashed() && moving.contains(m)!=moving.contains(m.getLeashHolder())){externalLeash=true;break;}
             if(externalLeash)continue;
             if(!ready(level,group.ships(),delta))continue;
+            if(!io.github.astelev.around_planet.network.SpaceTransferBarrier.ready(level,key,roots))continue;
             data.add(level,cell);
             move(level,container,group.ships(),roots,delta,data.all());
             SpaceLocalPhysics.enter(level,container,cell,center.y);
             if(debug!=null)SpaceDebugLaunch.finish(level,level,group.ships(),cell,debug);
-            pending.remove(key);
+            pending.remove(key);io.github.astelev.around_planet.network.SpaceTransferBarrier.committed(level,key);
             io.github.astelev.around_planet.AroundPlanet.LOGGER.info("SPACE_TRANSFER enter cell={} ships={} delta={}",cell.id(),group.ships().size(),delta);
         }
     }
@@ -120,7 +122,7 @@ public final class SpaceShipTransfers {
         var seated=new IdentityHashMap<Entity,Runnable>();for(var root:roots)if(Sable.HELPER.getContaining(root)!=null)seated.put(root,ShipSeatTransfer.prepare(root,delta.x,delta.y,delta.z));
         var pipeline=container.physicsSystem().getPipeline();
         for(var ship:ships){pipeline.teleport(ship,new Vector3d(ship.logicalPose().position()).add(delta),ship.logicalPose().orientation());((ShipPoseHistory)ship).around_planet$shiftHistory(delta.x,delta.y,delta.z);ship.updateBoundingBox();}
-        for(var root:roots){var seat=seated.get(root);if(seat!=null)seat.run();else TransferService.moveGroup(root,delta.x,delta.y,delta.z);}
+        for(var root:roots){var seat=seated.get(root);if(seat!=null)seat.run();else if(root instanceof ServerPlayer p){var velocity=p.getDeltaMovement();p.teleportTo(p.getX()+delta.x,p.getY()+delta.y,p.getZ()+delta.z);p.setDeltaMovement(velocity);((io.github.astelev.around_planet.mixin.ChunkTrackingAccessor)p.serverLevel().getChunkSource().chunkMap).around_planet$updateChunkTracking(p);p.serverLevel().getChunkSource().move(p);}else TransferService.moveGroup(root,delta.x,delta.y,delta.z);}
     }
     private SpaceShipTransfers(){}
 }

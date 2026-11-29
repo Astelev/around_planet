@@ -11,6 +11,7 @@ public final class SpaceMapSnapshot {
         var data=SpaceOrbitData.get(p.getServer());var nav=data.navigation(focus.id());if(nav.isEmpty())return null;var container=SubLevelContainer.getContainer(level);
         var list=new ArrayList<SpaceMapPayload.Body>();
         for(var id:new TreeSet<>(data.ids())){
+            if(!SpaceObjectCatalog.backed(p.getServer().overworld(),id))continue;
             if(id.equals(focus.id()))continue;var other=data.navigation(id);var orbit=data.get(id).orElseThrow();
             if(other.isEmpty() || !other.get().planet().equals(nav.get().planet()) || !OrbitChart.shared(data.system(),orbit.primary(),data.get(focus.id()).orElseThrow().primary()))continue;
             var cell=cells.all().stream().filter(c->c.id().equals(id)).findFirst().orElse(null);var dormant=SpaceDormantData.get(p.getServer()).get(id);boolean loaded=cell!=null && cell.ships().stream().allMatch(ship->container.getSubLevel(ship)!=null);

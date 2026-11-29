@@ -235,5 +235,6 @@
   "around_planet.map.surface_open": "Нажмите на планету, чтобы открыть карту поверхности.",
   "around_planet.map.surface_title": "Карта поверхности: %s",
   "around_planet.map.surface_focus": "К месту входа",
-  "around_planet.map.surface_controls": "Перетаскивание: сдвиг · Колесо: масштаб"
+  "around_planet.map.surface_controls": "Перетаскивание: сдвиг · Колесо: масштаб",
+  "around_planet.launch.client": "Для запуска без сиденья обновите around_planet на клиенте."
 }
