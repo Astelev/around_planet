@@ -230,5 +230,10 @@
   "around_planet.map.entry_none": "Entry: none within the forecast window",
   "around_planet.map.entry_body": "Entry: %s · in %s s",
   "around_planet.map.entry_body_name": "Surface handoff point: %s",
-  "around_planet.map.entry_hint": "Prediction includes rotation and drag. This is not terrain touchdown."
+  "around_planet.map.entry_hint": "Prediction includes rotation and drag. This is not terrain touchdown.",
+  "around_planet.map.surface_entry": "Surface entry site",
+  "around_planet.map.surface_open": "Click the planet to open its surface map.",
+  "around_planet.map.surface_title": "Surface map: %s",
+  "around_planet.map.surface_focus": "Focus entry site",
+  "around_planet.map.surface_controls": "Drag: pan · Wheel: zoom"
 }

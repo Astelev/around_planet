@@ -230,5 +230,10 @@
   "around_planet.map.entry_none": "Вход: не прогнозируется в выбранном горизонте",
   "around_planet.map.entry_body": "Вход: %s · через %s с",
   "around_planet.map.entry_body_name": "Точка перехода к поверхности: %s",
-  "around_planet.map.entry_hint": "Прогноз учитывает вращение и торможение. Это не точка касания грунта."
+  "around_planet.map.entry_hint": "Прогноз учитывает вращение и торможение. Это не точка касания грунта.",
+  "around_planet.map.surface_entry": "Место входа на поверхности",
+  "around_planet.map.surface_open": "Нажмите на планету, чтобы открыть карту поверхности.",
+  "around_planet.map.surface_title": "Карта поверхности: %s",
+  "around_planet.map.surface_focus": "К месту входа",
+  "around_planet.map.surface_controls": "Перетаскивание: сдвиг · Колесо: масштаб"
 }

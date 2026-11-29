@@ -53,6 +53,34 @@ final class EntryMapLayer {
                 sample.system(), contact.primary(), map.viewPrimary(), Math.round(contact.tick())));
   }
 
+  private PlanetGeometry geometry(String primary) {
+    double radius =
+        sample == null
+            ? map.viewRadius()
+            : sample.system() == null ? sample.radius() : sample.system().earthRadius();
+    return CelestialSystem.MOON.equals(primary) && sample != null && sample.system() != null
+        ? MoonSurface.geometry(sample.system())
+        : new PlanetGeometry(Math.PI * radius, Math.PI * radius);
+  }
+
+  SpaceVector surfacePosition(EntryForecast.Contact contact) {
+    return SurfaceMapGeometry.surface(
+            geometry(contact.primary()),
+            contact.surface(),
+            PlanetDaylight.spin(map.getMinecraft().level),
+            CelestialSystem.MOON.equals(contact.primary()))
+        .add(
+            OrbitChart.offset(
+                sample.system(), contact.primary(), map.viewPrimary(), ManeuverClient.now()));
+  }
+
+  SurfaceMapTarget target(String primary, SpaceVector focus) {
+    var contact =
+        contacts.stream().filter(c -> c.primary().equals(primary)).findFirst().orElse(null);
+    return new SurfaceMapTarget(
+        primary, geometry(primary), contact == null ? focus : contact.surface(), contact);
+  }
+
   private static Component body(EntryForecast.Contact c) {
     return Component.translatable(
         "around_planet.celestial." + (CelestialSystem.MOON.equals(c.primary()) ? "moon" : "earth"));
@@ -61,9 +89,9 @@ final class EntryMapLayer {
   private Component coordinates(EntryForecast.Contact c) {
     return Component.translatable(
         "around_planet.map.entry_coordinates",
-        Math.round(c.surface().x()),
+        (long) Math.floor(c.surface().x()),
         Math.round(c.surface().y()),
-        Math.round(c.surface().z()));
+        (long) Math.floor(c.surface().z()));
   }
 
   private Component time(EntryForecast.Contact c) {
@@ -74,13 +102,23 @@ final class EntryMapLayer {
 
   void markers(GuiGraphics g) {
     for (var c : contacts)
-      if (OrbitChart.visible(c.primary(), map.viewPrimary()))
+      if (OrbitChart.visible(c.primary(), map.viewPrimary())) {
+        map.marker(
+            g,
+            surfacePosition(c),
+            0xff70f1dd,
+            Component.translatable("around_planet.map.surface_entry").getString());
+        if (map.visible(surfacePosition(c))) {
+          var p = map.project(surfacePosition(c));
+          PlanetSurfaceMapScreen.drawPin(g, (int) p.x(), (int) p.y());
+        }
         map.marker(
             g,
             display(c),
             0xffffae68,
             (c.planned() ? "Δv " : "")
                 + Component.translatable("around_planet.map.entry").getString());
+      }
   }
 
   void panel(GuiGraphics g, int left, int top, int right, int bottom) {
@@ -115,6 +153,22 @@ final class EntryMapLayer {
   }
 
   boolean tooltip(GuiGraphics g, int mx, int my) {
+    for (var c : contacts)
+      if (OrbitChart.visible(c.primary(), map.viewPrimary()) && map.visible(surfacePosition(c))) {
+        var p = map.project(surfacePosition(c));
+        if (Math.hypot(p.x() - mx, p.y() - my) <= 10) {
+          g.renderComponentTooltip(
+              map.getMinecraft().font,
+              List.of(
+                  Component.translatable("around_planet.map.surface_entry"),
+                  coordinates(c),
+                  time(c),
+                  Component.translatable("around_planet.map.surface_open")),
+              mx,
+              my);
+          return true;
+        }
+      }
     for (var c : contacts)
       if (OrbitChart.visible(c.primary(), map.viewPrimary()) && map.visible(display(c))) {
         var p = map.project(display(c));

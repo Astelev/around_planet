@@ -155,7 +155,8 @@ if (providers.gradleProperty('planetTests').isPresent()) {
 if (providers.gradleProperty('planetClientSmoke').isPresent()) {
     sourceSets {
         planetClientSmoke {
-            if (project.providers.gradleProperty('planetEntrySmoke').isPresent()) java.include('**/EntryMapClientSmoke.java','**/SolarClientSmoke.java')
+            if (project.providers.gradleProperty('planetSurfaceMapSmoke').isPresent()) java.include('**/SurfaceMapClientSmoke.java','**/SolarClientSmoke.java')
+            else if (project.providers.gradleProperty('planetEntrySmoke').isPresent()) java.include('**/EntryMapClientSmoke.java','**/SolarClientSmoke.java')
             else if (project.providers.gradleProperty('planetShipSyncSmoke').isPresent()) java.include('**/ShipSyncClientSmoke.java')
             else if (project.providers.gradleProperty('planetMoonCurvatureSmoke').isPresent()) java.include('**/MoonCurvatureClientSmoke.java')
             else if (project.providers.gradleProperty('planetCloudDhSmoke').isPresent()) java.include('**/CloudDhClientSmoke.java')
