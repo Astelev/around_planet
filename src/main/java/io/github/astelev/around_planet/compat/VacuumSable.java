@@ -5,6 +5,11 @@ import net.minecraft.world.entity.Entity;
 import org.joml.Vector3d;
 
 public final class VacuumSable {
+  public static boolean isShip(
+      net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
+    return Sable.HELPER.getContaining(level, pos) != null;
+  }
+
   public static Vector3d worldPosition(
       net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
     var ship = Sable.HELPER.getContaining(level, pos);

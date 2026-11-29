@@ -83,7 +83,9 @@
     "StationaryDiffuserMixin",
     "StationaryOxygenatorMixin",
     "StationaryAirBlocksMixin",
-    "ShutdownWatchMixin"
+    "ShutdownWatchMixin",
+    "DeepSeasElectrolyzerMixin",
+    "FiniteWaterSourcesMixin"
   ],
   "injectors": {
     "defaultRequire": 1

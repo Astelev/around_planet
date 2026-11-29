@@ -9,7 +9,11 @@ import net.minecraft.world.level.Level;
 public final class VacuumEnvironment {
   public static boolean outside(
       net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
-    if (!PlanetConfig.VACUUM.get()) return false;
+    return PlanetConfig.VACUUM.get() && naturallyAirless(level, pos);
+  }
+
+  /** Region classification independent of oxygenators and the breathing-damage switch. */
+  public static boolean naturallyAirless(Level level, net.minecraft.core.BlockPos pos) {
     if (level.dimension().equals(MoonSurface.dimension())) return true;
     if (!level.dimension().equals(Level.OVERWORLD)) return false;
     if (SpaceCells.contains(level, pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5)) return true;

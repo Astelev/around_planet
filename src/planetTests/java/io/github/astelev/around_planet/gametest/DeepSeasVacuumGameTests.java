@@ -21,6 +21,8 @@ public final class DeepSeasVacuumGameTests {
   for(int x=0;x<=8;x++)for(int y=0;y<=4;y++)for(int z=0;z<=4;z++)if(x==0||x==4||x==8||y==0||y==4||z==0||z==4){var at=p.offset(x,y,z);l.setBlockAndUpdate(at,Blocks.IRON_BLOCK.defaultBlockState());blocks.add(at);}
   var machine=p.offset(2,1,2);var power=machine.west();if(!creative){l.setBlockAndUpdate(power,Blocks.REDSTONE_BLOCK.defaultBlockState());blocks.add(power);}
   l.setBlockAndUpdate(machine,net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse(creative?"create_submarine:creative_oxygenator":"create_submarine:oxygene_diffuser")).defaultBlockState());blocks.add(machine);
+  // A small basin prevents frozen spill water from plugging the deliberate hull breach.
+  for(var basinSide:java.util.List.of(machine.east().north(),machine.east().south())){l.setBlockAndUpdate(basinSide,Blocks.IRON_BLOCK.defaultBlockState());blocks.add(basinSide);}
   var oxy=net.minecraft.core.registries.BuiltInRegistries.FLUID.get(net.minecraft.resources.ResourceLocation.parse("create_submarine:oxygen"));if(!creative)((OxygeneDiffuserBlockEntity)l.getBlockEntity(machine)).oxygenTank.fill(new net.neoforged.neoforge.fluids.FluidStack(oxy,10000),net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
   double cellX=creative?24000:12000;
   var c=SubLevelContainer.getContainer(l);var ship=SubLevelAssemblyHelper.assembleBlocks(l,p,blocks,new BoundingBox3i(p.getX(),p.getY(),p.getZ(),p.getX()+8,p.getY()+4,p.getZ()+4));c.physicsSystem().getPipeline().teleport(ship,new org.joml.Vector3d(cellX,6144,0),ship.logicalPose().orientation());ship.updateBoundingBox();ship.updateLastPose();c.physicsSystem().getPipeline().resetVelocity(ship);c.addForceLoadTicket(ship,dev.ryanhcode.sable.api.sublevel.ticket.SubLevelLoadingTicketType.COMMAND_FORCED,net.minecraft.util.Unit.INSTANCE);
@@ -28,8 +30,12 @@ public final class DeepSeasVacuumGameTests {
   var diffuser=ship.getPlot().getLoadedChunks().stream().flatMap(ch->ch.getChunk().getBlockEntities().values().stream()).filter(be->creative?be instanceof com.maxenonyme.createsubmarine.submarine.block.entity.HullControllerBlockEntity:be instanceof OxygeneDiffuserBlockEntity).findFirst().orElseThrow();
   var observer=net.neoforged.neoforge.common.util.FakePlayerFactory.get(l,new com.mojang.authlib.GameProfile(UUID.randomUUID(),"RoomAir"));observer.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
   Runnable breachAndCheck=()->{try{
-   var local=diffuser.getBlockPos();l.removeBlock(local.offset(-2,1,0),false);
-   h.runAfterDelay(40,()->{try{var at=ship.logicalPose().transformPosition(new org.joml.Vector3d(local.getX()+.5,local.getY()+1.1,local.getZ()+.5));observer.setPos(at.x,at.y-observer.getEyeHeight(),at.z);h.assertTrue(!DeepSeasAir.breathable(observer),"Breached room remained breathable");h.succeed();}finally{cleanup(l,c,ship,cell);}});
+   var local=diffuser.getBlockPos();
+   var water=local.east();
+   ((net.minecraft.world.item.BucketItem)net.minecraft.world.item.Items.WATER_BUCKET).emptyContents(null,l,water,null,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WATER_BUCKET));
+   h.assertTrue(l.getBlockState(water).is(Blocks.WATER),"Ship water did not start inside supplied room");
+   l.removeBlock(local.offset(-2,1,0),false);
+   h.runAfterDelay(40,()->{try{var at=ship.logicalPose().transformPosition(new org.joml.Vector3d(local.getX()+.5,local.getY()+1.1,local.getZ()+.5));observer.setPos(at.x,at.y-observer.getEyeHeight(),at.z);h.assertTrue(!DeepSeasAir.breathable(observer),"Breached room remained breathable");h.assertTrue(!l.getBlockState(water).is(Blocks.WATER),"Water survived breached physical ship");h.succeed();}finally{cleanup(l,c,ship,cell);}});
   }catch(Throwable failure){cleanup(l,c,ship,cell);throw failure;}};
   h.runAfterDelay(160,()->{
    try{
@@ -37,6 +43,7 @@ public final class DeepSeasVacuumGameTests {
     h.assertTrue(CompartmentTracker.hasAnySealed(ship.getUniqueId()),"Deep Seas did not scan the real powered cabin");h.assertTrue(DeepSeasAir.breathable(observer),"Oxygenated sealed room was not breathable");
     var airPos=local.above();
     h.assertTrue(!io.github.astelev.around_planet.lifesupport.VacuumEnvironment.vacuum(l,airPos,false),"Oxygenated room did not protect block position");
+    h.assertTrue(io.github.astelev.around_planet.lifesupport.WaterSourceRules.restricted(l,airPos),"Oxygenated orbital ship allowed renewable water using plot coordinates");
     h.assertTrue(!io.github.astelev.around_planet.lifesupport.VacuumBlocks.blocked(l,local,Blocks.FURNACE.defaultBlockState()),"Machine in supplied room was stopped");
     ((net.minecraft.world.item.BucketItem)net.minecraft.world.item.Items.WATER_BUCKET).emptyContents(null,l,airPos,null,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WATER_BUCKET));
     h.assertTrue(l.getBlockState(airPos).is(Blocks.WATER),"Water evaporated in oxygenated cabin");l.removeBlock(airPos,false);

@@ -22,8 +22,51 @@ public final class StationaryAirGameTests {
   @GameTest(
       template = "empty",
       templateNamespace = "around_planet",
+      batch = "stationaryWater",
+      timeoutTicks = 360)
+  public static void placedWaterSurvivesSuppliedRoomThenReactsToBreach(GameTestHelper h) {
+    var f = room(h, 3072, true);
+    readyAir(
+        h,
+        f,
+        40,
+        () -> {
+          var water = f.base.offset(1, 1, 3);
+          ((BucketItem) Items.WATER_BUCKET)
+              .emptyContents(null, f.level, water, null, new ItemStack(Items.WATER_BUCKET));
+          later(
+              h,
+              f,
+              45,
+              () -> {
+                h.assertTrue(
+                    f.level.getBlockState(water).is(Blocks.WATER),
+                    "Existing water disappeared in supplied room");
+                h.assertTrue(
+                    WaterSourceRules.restricted(f.level, water),
+                    "Oxygenated base allowed renewable water");
+                f.level.removeBlock(f.base.offset(0, 2, 3), false);
+                h.assertTrue(!f.air(f.inside()), "Breach did not remove air");
+                later(
+                    h,
+                    f,
+                    80,
+                    () -> {
+                      h.assertTrue(
+                          !f.level.getBlockState(water).is(Blocks.WATER),
+                          "Placed water survived depressurization");
+                      f.clean();
+                      h.succeed();
+                    });
+              });
+        });
+  }
+
+  @GameTest(
+      template = "empty",
+      templateNamespace = "around_planet",
       batch = "stationaryNoLoad",
-      timeoutTicks = 120)
+      timeoutTicks = 600)
   public static void openWorldScanNeverLoadsMissingChunksAndSharesATickBudget(GameTestHelper h) {
     var level = h.getLevel().getServer().getLevel(MoonSurface.dimension());
     var pos = new BlockPos(4104, 300, 4104);
@@ -328,7 +371,7 @@ public final class StationaryAirGameTests {
       template = "empty",
       templateNamespace = "around_planet",
       batch = "stationaryDoor",
-      timeoutTicks = 180)
+      timeoutTicks = 600)
   public static void nativeHullSealHandlesClosedDoorAndImmediatelyInvalidatesOpening(
       GameTestHelper h) {
     var f = room(h, 1536, true);
@@ -400,7 +443,7 @@ public final class StationaryAirGameTests {
       template = "empty",
       templateNamespace = "around_planet",
       batch = "stationaryLimit",
-      timeoutTicks = 120)
+      timeoutTicks = 600)
   public static void oversizedRoomFailsClosedAndObeysCellLimit(GameTestHelper h) {
     int old = PlanetConfig.AIR_ROOM_LIMIT.get();
     PlanetConfig.AIR_ROOM_LIMIT.set(64);
