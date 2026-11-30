@@ -31,7 +31,7 @@ public abstract class DeepSeasElectrolyzerMixin implements HydrogenOutput {
     around_planet$gas=new FluidTank(8000, s->s.is(CryogenicFluids.HYDROGEN_GAS.get())){
       @Override protected void onContentsChanged(){owner.setChanged();}
     };
-    combinedFluidHandler=new ElectrolyzerGasHandler(combinedFluidHandler,around_planet$gas);
+    combinedFluidHandler=new ElectrolyzerGasHandler(combinedFluidHandler,around_planet$gas,()->owner.getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING).getCounterClockWise());
   }
 
   // This is the native input guard, after alternator generation and before any consumption.

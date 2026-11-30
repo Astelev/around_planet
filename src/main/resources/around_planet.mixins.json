@@ -86,6 +86,7 @@
     "StationaryAirBlocksMixin",
     "ShutdownWatchMixin",
     "DeepSeasElectrolyzerMixin",
+    "DeepSeasElectrolyzerPortsMixin",
     "FiniteWaterSourcesMixin"
   ],
   "injectors": {

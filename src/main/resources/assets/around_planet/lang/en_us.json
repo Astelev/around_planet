@@ -240,5 +240,5 @@
   "block.around_planet.liquefier": "Gas Liquefier",
   "fluid_type.around_planet.hydrogen": "Hydrogen Gas",
   "item.around_planet.hydrogen_bucket": "Hydrogen Gas Bucket",
-  "around_planet.hydrogen.status": "Hydrogen: %s / %s mB"
+  "around_planet.hydrogen.status": "Hydrogen, right side outlet: %s / %s mB"
 }
