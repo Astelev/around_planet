@@ -236,5 +236,9 @@
   "around_planet.map.surface_title": "Surface map: %s",
   "around_planet.map.surface_focus": "Focus entry site",
   "around_planet.map.surface_controls": "Drag: pan · Wheel: zoom",
-  "around_planet.launch.client": "The client needs an updated around_planet version to launch without a seat."
+  "around_planet.launch.client": "The client needs an updated around_planet version to launch without a seat.",
+  "block.around_planet.liquefier": "Gas Liquefier",
+  "fluid_type.around_planet.hydrogen": "Hydrogen Gas",
+  "item.around_planet.hydrogen_bucket": "Hydrogen Gas Bucket",
+  "around_planet.hydrogen.status": "Hydrogen: %s / %s mB"
 }

@@ -13,6 +13,7 @@ public final class PlanetConfig {
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> OXYGEN_BLOCKS;
     public static final ModConfigSpec.BooleanValue VACUUM_WATER;
     public static final ModConfigSpec.IntValue DEEP_SEAS_OXYGEN_PER_WATER;
+    public static final ModConfigSpec.BooleanValue ELECTROLYZER_HYDROGEN,LIQUEFIER_ENABLED,BUILTIN_LIQUEFACTION;
     public static final ModConfigSpec.BooleanValue FINITE_WATER_SPACE;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> FINITE_WATER_DIMENSIONS;
     public static final ModConfigSpec.BooleanValue STATIONARY_AIR;
@@ -85,6 +86,11 @@ public final class PlanetConfig {
         b.pop();b.push("moon");MOON_LANDING=b.comment("Lunar altitude for transfer to the Moon dimension. No atmospheric braking or speed clamp. Requires Dimensional Sable 1.1.0.").defineInRange("landingAltitude",800,400,3000);b.pop();
         b.push("fuel");
         FUEL_EFFICIENCY_MULTIPLIER=b.comment("Global useful fuel energy multiplier, applied after mixture energy/efficiency. Exhaust speed scales with its square root. Default 0.25 halves alpha.55 exhaust speed to about 1041 m/s; 1 restores about 2082 m/s. Does not change Pondus mass.").defineInRange("efficiencyMultiplier",.25,.000001,100.0);
+        b.push("production");
+        ELECTROLYZER_HYDROGEN=b.comment("Produce hydrogen alongside Deep Seas oxygen (2 gas volumes per oxygen volume); full hydrogen output pauses electrolysis. Disable to restore oxygen-only behavior. Stored gas can still be extracted.").define("electrolyzerHydrogen",true);
+        LIQUEFIER_ENABLED=b.comment("Enable FE liquefier processing. Disabling preserves tanks/energy and permits extraction, but rejects new input.").define("liquefierEnabled",true);
+        BUILTIN_LIQUEFACTION=b.comment("Enable recipes marked builtin in the liquefaction recipe type. Disable for modpack gas/recipe replacements; custom recipes remain usable.").define("builtinLiquefactionRecipes",true);
+        b.pop();
         b.push("hydrolox");
         HYDROLOX_ENERGY=b.comment("Chemical energy per kilogram of the complete hydrogen/oxygen mixture (not hydrogen alone). Exhaust speed = sqrt(2 * energy * efficiency). Does not change Pondus mass.").defineInRange("energyJoulesPerKg",120_000_000.0/9,1.0,1.0e9);
         HYDROLOX_EFFICIENCY=b.comment("Mixture energy conversion efficiency. Before the global multiplier: 0.1625 gives about 2082 m/s; 0.65 gives about 4163 m/s. Fuel parameter, not an engine upgrade.").defineInRange("efficiency",.1625,.000001,1.0);

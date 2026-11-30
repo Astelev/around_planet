@@ -10,6 +10,7 @@ public final class ManufacturingClient {
   @net.neoforged.bus.api.SubscribeEvent
   public static void screens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) {
     e.register(ManufacturingRegistry.MENU.get(), ManufacturingScreen::new);
+    e.register(io.github.astelev.around_planet.fuel.LiquefactionRegistry.MENU.get(), LiquefierScreen::new);
   }
 
   @net.neoforged.bus.api.SubscribeEvent

@@ -9,6 +9,7 @@
     "around_planet:rsu_distributor",
     "around_planet:lathe",
     "around_planet:mill",
-    "around_planet:printer"
+    "around_planet:printer",
+    "around_planet:liquefier"
   ]
 }

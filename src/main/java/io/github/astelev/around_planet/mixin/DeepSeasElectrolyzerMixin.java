@@ -5,13 +5,53 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import org.spongepowered.asm.mixin.*;
+import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import io.github.astelev.around_planet.fuel.*;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 /** Change both output capacity guard and actual output, leaving input and FE per cycle native. */
 @Pseudo
 @Mixin(
     targets = "com.maxenonyme.createsubmarine.submarine.block.entity.ElectrolyzerBlockEntity",
     remap = false)
-public abstract class DeepSeasElectrolyzerMixin {
+public abstract class DeepSeasElectrolyzerMixin implements HydrogenOutput {
+  @Shadow @Final @Mutable public IFluidHandler combinedFluidHandler;
+  @Unique private FluidTank around_planet$gas;
+  @Override public FluidTank around_planet$hydrogen(){return around_planet$gas;}
+
+  @Inject(method="<init>",at=@At("RETURN"))
+  private void around_planet$gasTank(CallbackInfo ci){
+    var owner=(net.minecraft.world.level.block.entity.BlockEntity)(Object)this;
+    around_planet$gas=new FluidTank(8000, s->s.is(CryogenicFluids.HYDROGEN_GAS.get())){
+      @Override protected void onContentsChanged(){owner.setChanged();}
+    };
+    combinedFluidHandler=new ElectrolyzerGasHandler(combinedFluidHandler,around_planet$gas);
+  }
+
+  // This is the native input guard, after alternator generation and before any consumption.
+  @Redirect(method="tick",at=@At(value="INVOKE",target="Lnet/neoforged/neoforge/fluids/capability/templates/FluidTank;getFluidAmount()I",ordinal=0))
+  private int around_planet$requireBothOutputs(FluidTank tank){
+    if(PlanetConfig.ELECTROLYZER_HYDROGEN.get()&&around_planet$gas.getSpace()<20*PlanetConfig.DEEP_SEAS_OXYGEN_PER_WATER.get())return 0;
+    return tank.getFluidAmount();
+  }
+
+  @Redirect(method="tick",at=@At(value="INVOKE",target="Lnet/neoforged/neoforge/fluids/capability/templates/FluidTank;fill(Lnet/neoforged/neoforge/fluids/FluidStack;Lnet/neoforged/neoforge/fluids/capability/IFluidHandler$FluidAction;)I"))
+  private int around_planet$pairedGas(FluidTank tank,FluidStack stack,IFluidHandler.FluidAction action){
+    int made=tank.fill(stack,action);
+    if(PlanetConfig.ELECTROLYZER_HYDROGEN.get()&&made>0)around_planet$gas.fill(new FluidStack(CryogenicFluids.HYDROGEN_GAS.get(),made*2),action);
+    return made;
+  }
+
+  @Inject(method="write",at=@At("RETURN"))
+  private void around_planet$saveGas(CompoundTag n,HolderLookup.Provider r,boolean packet,CallbackInfo ci){n.put("AroundPlanetHydrogen",around_planet$gas.writeToNBT(r,new CompoundTag()));}
+  @Inject(method="read",at=@At("RETURN"))
+  private void around_planet$loadGas(CompoundTag n,HolderLookup.Provider r,boolean packet,CallbackInfo ci){around_planet$gas.readFromNBT(r,n.getCompound("AroundPlanetHydrogen"));}
   @ModifyConstant(
       method = "tick",
       constant = {@Constant(intValue = 10, ordinal = 1), @Constant(intValue = 10, ordinal = 3)},
