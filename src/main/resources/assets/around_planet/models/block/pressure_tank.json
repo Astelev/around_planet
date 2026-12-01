@@ -2,8 +2,8 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "particle": "minecraft:block/copper_block",
-    "metal": "minecraft:block/copper_block",
+    "particle": "minecraft:block/netherite_block",
+    "metal": "minecraft:block/netherite_block",
     "glass": "minecraft:block/glass"
   },
   "elements": [

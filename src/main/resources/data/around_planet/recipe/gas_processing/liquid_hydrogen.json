@@ -3,10 +3,10 @@
   "ingredient": {
     "tag": "c:hydrogen"
   },
-  "min_pressure": 16,
+  "min_pressure": 12,
   "max_pressure": 1000000,
   "min_temperature": -272.15,
-  "max_temperature": -40,
+  "max_temperature": -120,
   "result_per_bucket": {
     "id": "around_planet:liquid_hydrogen",
     "amount": 125

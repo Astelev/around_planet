@@ -15,6 +15,38 @@ import java.util.*;
 
 @net.neoforged.neoforge.gametest.PrefixGameTestTemplate(false)
 public final class PressureTankShipGameTests {
+ @GameTest(template="empty",templateNamespace="around_planet",batch="pressureGasNativeTank",timeoutTicks=200)
+ public static void hydrogenGasMassAppliesToOrdinaryCreateTankToo(GameTestHelper h){
+   var level=h.getLevel();var p=h.absolutePos(new BlockPos(2,3,2));
+   level.setBlockAndUpdate(p,net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("create:fluid_tank")).defaultBlockState());
+   var container=SubLevelContainer.getContainer(level);var ship=SubLevelAssemblyHelper.assembleBlocks(level,p,List.of(p),new BoundingBox3i(p.getX(),p.getY(),p.getZ(),p.getX(),p.getY(),p.getZ()));
+   container.addForceLoadTicket(ship,dev.ryanhcode.sable.api.sublevel.ticket.SubLevelLoadingTicketType.COMMAND_FORCED,net.minecraft.util.Unit.INSTANCE);
+   h.runAfterDelay(25,()->{try{
+     var cell=ship.getPlot().getLoadedChunks().stream().flatMap(ch->ch.getChunk().getBlockEntities().values().stream()).filter(com.simibubi.create.content.fluids.tank.FluidTankBlockEntity.class::isInstance).map(com.simibubi.create.content.fluids.tank.FluidTankBlockEntity.class::cast).findFirst().orElseThrow();
+     ship.buildMassTracker();double dry=ship.getSelfMassTracker().getMass();var fluid=cell.getTankInventory();
+     h.assertTrue(fluid.fill(new FluidStack(CryogenicFluids.HYDROGEN_GAS.get(),8000),FluidAction.EXECUTE)==8000,"Create tank rejected hydrogen gas");
+     ship.buildMassTracker();double gas=ship.getSelfMassTracker().getMass();h.assertTrue(gas>dry,"Native Create tank ignores hydrogen mass");
+     fluid.drain(Integer.MAX_VALUE,FluidAction.EXECUTE);fluid.fill(new FluidStack(CryogenicFluids.HYDROGEN.get(),1000),FluidAction.EXECUTE);ship.buildMassTracker();double liquid=ship.getSelfMassTracker().getMass();
+     h.assertTrue(Math.abs(gas-liquid)<1e-7,"Gas mass in Create tank disagrees with phase ratio");
+     io.github.astelev.around_planet.AroundPlanet.LOGGER.info("HYDROGEN_NATIVE_TANK_MASS_PASS gasMass={} liquidMass={}",gas-dry,liquid-dry);h.succeed();
+   }finally{if(!ship.isRemoved())container.removeSubLevel(ship,dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason.REMOVED);}});
+ }
+ @GameTest(template="empty",templateNamespace="around_planet",batch="pressureGasMass",timeoutTicks=200)
+ public static void hydrogenGasHasNativePondusMassAndLiquefactionPreservesIt(GameTestHelper h){
+   var level=h.getLevel();var p=h.absolutePos(new BlockPos(2,3,2));var positions=PressureTankGameTests.build(level,p,1,1);
+   var tank=PressureTankGameTests.root(level,p);tank.tank.fill(new FluidStack(CryogenicFluids.HYDROGEN_GAS.get(),8000),FluidAction.EXECUTE);
+   var container=SubLevelContainer.getContainer(level);var ship=SubLevelAssemblyHelper.assembleBlocks(level,p,positions,new BoundingBox3i(p.getX(),p.getY(),p.getZ(),p.getX(),p.getY(),p.getZ()));
+   container.addForceLoadTicket(ship,dev.ryanhcode.sable.api.sublevel.ticket.SubLevelLoadingTicketType.COMMAND_FORCED,net.minecraft.util.Unit.INSTANCE);
+   h.runAfterDelay(25,()->{try{
+     var cell=ship.getPlot().getLoadedChunks().stream().flatMap(ch->ch.getChunk().getBlockEntities().values().stream()).filter(PressureTankBlockEntity.class::isInstance).map(PressureTankBlockEntity.class::cast).findFirst().orElseThrow();
+     cell.initialize();ship.buildMassTracker();double gas=ship.getSelfMassTracker().getMass();
+     cell.fluids.drain(Integer.MAX_VALUE,FluidAction.EXECUTE);ship.buildMassTracker();double dry=ship.getSelfMassTracker().getMass();
+     h.assertTrue(gas>dry,"Hydrogen gas has no Pondus mass");
+     cell.fluids.fill(new FluidStack(CryogenicFluids.HYDROGEN.get(),1000),FluidAction.EXECUTE);ship.buildMassTracker();double liquid=ship.getSelfMassTracker().getMass();
+     h.assertTrue(Math.abs(gas-liquid)<1e-7,"Stock 8:1 phase change creates mass: gas="+gas+" liquid="+liquid);
+     io.github.astelev.around_planet.AroundPlanet.LOGGER.info("HYDROGEN_GAS_MASS_PASS gasMass={} liquidMass={}",gas-dry,liquid-dry);h.succeed();
+   }finally{if(!ship.isRemoved())container.removeSubLevel(ship,dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason.REMOVED);}});
+ }
  @GameTest(template="empty",templateNamespace="around_planet",batch="pressureDimension",timeoutTicks=300)
  public static void dimensionalSableRetainsTankLinksAndGasStateOnMoonTransfer(GameTestHelper h){
    if(!io.github.astelev.around_planet.compat.DimensionalTransfers.available()){h.succeed();return;}

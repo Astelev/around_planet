@@ -65,8 +65,15 @@ public final class PressureTankGameTests {
  @GameTest(template="empty",templateNamespace="around_planet",batch="pressureRecipes",timeoutTicks=200)
  public static void coldCompressionLiquefiesHydrogenAndVacuumBoilsWaterWithoutOscillation(GameTestHelper h){
    var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,3,2));var positions=build(l,p,1,1);var c=root(l,p);boolean old=PlanetConfig.GAS_RECIPES.get();
-   try{PlanetConfig.GAS_RECIPES.set(true);l.setBlockAndUpdate(p.below(),Blocks.BLUE_ICE.defaultBlockState());positions.add(p.below());c.fluids.fill(new FluidStack(CryogenicFluids.HYDROGEN_GAS.get(),8000),FluidAction.EXECUTE);c.fraction=.04;for(int i=0;i<25;i++)c.tick();
-     h.assertTrue(c.tank.getFluid().is(CryogenicFluids.HYDROGEN.get())&&c.tank.getFluidAmount()==1000,"Cold compressed hydrogen did not liquefy: "+c.tank.getFluid()+" T="+c.kelvin+" p="+c.pressure());clean(l,positions);
+   try{PlanetConfig.GAS_RECIPES.set(true);l.setBlockAndUpdate(p.below(),Blocks.ICE.defaultBlockState());positions.add(p.below());c.fluids.fill(new FluidStack(CryogenicFluids.HYDROGEN_GAS.get(),8000),FluidAction.EXECUTE);
+     c.fraction=.01;for(int i=0;i<25;i++)c.tick();
+     h.assertTrue(c.tank.getFluid().is(CryogenicFluids.HYDROGEN_GAS.get()),"Ice alone liquefied hydrogen");
+     for(var side:Direction.Plane.HORIZONTAL){l.setBlockAndUpdate(p.relative(side),Blocks.WHITE_WOOL.defaultBlockState());positions.add(p.relative(side));}
+     l.removeBlock(p.below(),false);c.refreshEnvironment();h.assertTrue(c.adiabatic,"Insulated expansion did not become adiabatic");
+     c.setSpeed(-64);while(c.fraction<.04)c.advancePiston();c.setSpeed(0);
+     h.assertTrue(c.kelvin<153.15&&c.pressure()>12,"Ice/precompression/adiabatic cycle cannot reach recipe: T="+c.kelvin+" p="+c.pressure());
+     for(int i=0;i<25;i++)c.tick();
+     h.assertTrue(c.tank.getFluid().is(CryogenicFluids.HYDROGEN.get())&&c.tank.getFluidAmount()==1000,"Adiabatic cooling did not liquefy hydrogen: "+c.tank.getFluid()+" T="+c.kelvin+" p="+c.pressure());clean(l,positions);
      positions=build(l,p,2,2);c=root(l,p);c.fluids.fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER,1000),FluidAction.EXECUTE);for(int i=0;i<25;i++)c.tick();
      h.assertTrue(c.tank.getFluid().is(CryogenicFluids.STEAM.get())&&c.tank.getFluidAmount()==8000,"Low pressure failed to evaporate water");for(int i=0;i<60;i++)c.tick();h.assertTrue(c.tank.getFluid().is(CryogenicFluids.STEAM.get()),"Boiling/condensation oscillated at ambient conditions");
      c.fraction=.125;for(int i=0;i<25;i++)c.tick();h.assertTrue(c.tank.getFluid().is(net.minecraft.world.level.material.Fluids.WATER)&&c.tank.getFluidAmount()==1000,"Steam failed to condense on compression");h.succeed();
@@ -75,8 +82,8 @@ public final class PressureTankGameTests {
  @GameTest(template="empty",templateNamespace="around_planet",batch="pressureSave",timeoutTicks=100)
  public static void stateAndRecipeProgressSurviveReloadWithoutThermalReset(GameTestHelper h){
    var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,3,2));var positions=build(l,p,1,1);var c=root(l,p);
-   try{l.setBlockAndUpdate(p.below(),Blocks.BLUE_ICE.defaultBlockState());positions.add(p.below());c.fluids.fill(new FluidStack(CryogenicFluids.HYDROGEN_GAS.get(),8000),FluidAction.EXECUTE);c.fraction=.04;for(int i=0;i<10;i++)c.tick();h.assertTrue(c.progress==10,"Recipe fixture did not start");var n=c.saveWithFullMetadata(l.registryAccess());
-     l.removeBlock(p,false);l.setBlockAndUpdate(p,PressureTankRegistry.BLOCK.get().defaultBlockState());c=(PressureTankBlockEntity)l.getBlockEntity(p);c.loadWithComponents(n,l.registryAccess());h.assertTrue(c.progress==10&&c.fraction==.04&&Math.abs(c.kelvin-213.15)<1e-6,"Saved state changed: progress="+c.progress+" fraction="+c.fraction+" T="+c.kelvin);for(int i=0;i<10;i++)c.tick();h.assertTrue(c.tank.getFluid().is(CryogenicFluids.HYDROGEN.get())&&c.tank.getFluidAmount()==1000,"Reload lost compatible recipe progress");h.succeed();
+   try{for(var side:Direction.Plane.HORIZONTAL){l.setBlockAndUpdate(p.relative(side),Blocks.WHITE_WOOL.defaultBlockState());positions.add(p.relative(side));}c.fluids.fill(new FluidStack(CryogenicFluids.HYDROGEN_GAS.get(),8000),FluidAction.EXECUTE);c.kelvin=150;c.fraction=.04;for(int i=0;i<10;i++)c.tick();h.assertTrue(c.progress==10,"Recipe fixture did not start");var n=c.saveWithFullMetadata(l.registryAccess());
+     l.removeBlock(p,false);l.setBlockAndUpdate(p,PressureTankRegistry.BLOCK.get().defaultBlockState());c=(PressureTankBlockEntity)l.getBlockEntity(p);c.loadWithComponents(n,l.registryAccess());h.assertTrue(c.progress==10&&c.fraction==.04&&Math.abs(c.kelvin-150)<1e-6,"Saved state changed: progress="+c.progress+" fraction="+c.fraction+" T="+c.kelvin);for(int i=0;i<10;i++)c.tick();h.assertTrue(c.tank.getFluid().is(CryogenicFluids.HYDROGEN.get())&&c.tank.getFluidAmount()==1000,"Reload lost compatible recipe progress");h.succeed();
    }finally{clean(l,positions);}
  }
  @GameTest(template="empty",templateNamespace="around_planet",batch="pressureRupture",timeoutTicks=100)
