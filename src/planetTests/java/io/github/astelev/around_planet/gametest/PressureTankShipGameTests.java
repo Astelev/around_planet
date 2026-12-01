@@ -15,6 +15,37 @@ import java.util.*;
 
 @net.neoforged.neoforge.gametest.PrefixGameTestTemplate(false)
 public final class PressureTankShipGameTests {
+ @GameTest(template="empty",templateNamespace="around_planet",batch="gaugeAssembly",timeoutTicks=300)
+ public static void gaugesKeepSettingsAndConnectionAcrossAssemblyAndRotatedDisassembly(GameTestHelper h){
+   if(!net.neoforged.fml.ModList.get().isLoaded("simulated")){h.succeed();return;}
+   var level=h.getLevel();var p=h.absolutePos(new BlockPos(3,3,3));var positions=PressureTankGameTests.build(level,p,1,1);
+   for(var side:Direction.Plane.HORIZONTAL){level.setBlockAndUpdate(p.relative(side),Blocks.WHITE_WOOL.defaultBlockState());positions.add(p.relative(side));}
+   var bar=TankGaugeGameTests.place(level,p.west(2),Direction.WEST,GaugeKind.BAROMETER);var thermo=TankGaugeGameTests.place(level,p.east(2),Direction.EAST,GaugeKind.THERMOMETER);positions.add(p.west(2));positions.add(p.east(2));
+   var tank=PressureTankGameTests.root(level,p);tank.tank.fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER,8000),FluidAction.EXECUTE);tank.kelvin=150;tank.fraction=.04;tank.refreshEnvironment();bar.configure(12.345,false);thermo.configure(-120.25,true);
+   var container=SubLevelContainer.getContainer(level);var ship=SubLevelAssemblyHelper.assembleBlocks(level,p,positions,new BoundingBox3i(p.getX()-2,p.getY(),p.getZ()-1,p.getX()+2,p.getY(),p.getZ()+1));
+   container.addForceLoadTicket(ship,dev.ryanhcode.sable.api.sublevel.ticket.SubLevelLoadingTicketType.COMMAND_FORCED,net.minecraft.util.Unit.INSTANCE);
+   var destinationPositions=new ArrayList<BlockPos>();
+   h.runAfterDelay(30,()->{try{
+     var gauges=ship.getPlot().getLoadedChunks().stream().flatMap(ch->ch.getChunk().getBlockEntities().values().stream()).filter(TankGaugeBlockEntity.class::isInstance).map(TankGaugeBlockEntity.class::cast).toList();h.assertTrue(gauges.size()==2,"Assembly lost gauges");
+     for(var gauge:gauges){gauge.sample();h.assertTrue(gauge.valid&&level.getSignal(gauge.getBlockPos(),Direction.UP)==15,"Assembled gauge lost tank/power");h.assertTrue(gauge.threshold==(gauge.kind()==GaugeKind.BAROMETER?12.345:-120.25),"Assembly lost gauge configuration");}
+     var b=ship.getPlot().getBoundingBox();var min=new BlockPos(b.minX(),b.minY(),b.minZ());var target=p.above(35);var rotation=net.minecraft.world.level.block.Rotation.CLOCKWISE_90;
+     var transform=new SubLevelAssemblyHelper.AssemblyTransform(min,target,3,rotation,level);
+     var moved=new HashMap<GaugeKind,BlockPos>();for(var gauge:gauges)moved.put(gauge.kind(),transform.apply(gauge.getBlockPos()));
+     var plotRoot=gauges.getFirst().tank().getBlockPos();for(var old:positions)destinationPositions.add(transform.apply(plotRoot.offset(old.subtract(p))));
+     Class.forName("dev.simulated_team.simulated.util.SimAssemblyHelper").getMethod("disassembleSubLevel",net.minecraft.world.level.Level.class,dev.ryanhcode.sable.sublevel.SubLevel.class,BlockPos.class,BlockPos.class,net.minecraft.world.level.block.Rotation.class,boolean.class)
+       .invoke(null,level,ship,min,target,rotation,false);
+     h.runAfterDelay(30,()->{try{
+       h.assertTrue(ship.isRemoved(),"Gauge disassembly kept source ship alive");
+       for(var entry:moved.entrySet()){
+         h.assertTrue(level.getBlockEntity(entry.getValue()) instanceof TankGaugeBlockEntity,"Rotated world gauge missing");var gauge=(TankGaugeBlockEntity)level.getBlockEntity(entry.getValue());gauge.sample();
+         h.assertTrue(gauge.valid&&gauge.tank().adiabatic&&level.getSignal(gauge.getBlockPos(),Direction.UP)==15,"Rotated gauge failed to reconnect through wool");
+         h.assertTrue(gauge.threshold==(entry.getKey()==GaugeKind.BAROMETER?12.345:-120.25)&&gauge.below==(entry.getKey()==GaugeKind.THERMOMETER),"Disassembly lost threshold/mode");
+         h.assertTrue(gauge.getBlockState().getValue(TankGaugeBlock.FACING)==rotation.rotate(entry.getKey()==GaugeKind.BAROMETER?Direction.WEST:Direction.EAST),"Gauge did not rotate with ship blocks");
+       }
+       h.succeed();
+     }finally{if(!ship.isRemoved())container.removeSubLevel(ship,dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason.REMOVED);for(var pos:destinationPositions)level.removeBlock(pos,false);}});
+   }catch(Throwable failure){if(!ship.isRemoved())container.removeSubLevel(ship,dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason.REMOVED);for(var pos:destinationPositions)level.removeBlock(pos,false);throw new AssertionError("Gauge assembly/disassembly failed",failure);}});
+ }
  @GameTest(template="empty",templateNamespace="around_planet",batch="pressureDisassembly",timeoutTicks=300)
  public static void simulatedAssemblerDisassemblyLeavesWorldTankAndNoGhostShip(GameTestHelper h){
    if(!net.neoforged.fml.ModList.get().isLoaded("simulated")){h.succeed();return;}

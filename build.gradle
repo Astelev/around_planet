@@ -157,7 +157,8 @@ if (providers.gradleProperty('planetTests').isPresent()) {
 if (providers.gradleProperty('planetClientSmoke').isPresent()) {
     sourceSets {
         planetClientSmoke {
-            if (project.providers.gradleProperty('planetShipMiningSmoke').isPresent()) java.include('**/ShipMiningClientSmoke.java')
+            if (project.providers.gradleProperty('planetGaugeSmoke').isPresent()) java.include('**/TankGaugeClientSmoke.java')
+            else if (project.providers.gradleProperty('planetShipMiningSmoke').isPresent()) java.include('**/ShipMiningClientSmoke.java')
             else if (project.providers.gradleProperty('planetPressureSmoke').isPresent()) java.include('**/PressureTankClientSmoke.java')
             else if (project.providers.gradleProperty('planetFuelProductionSmoke').isPresent()) java.include('**/FuelProductionClientSmoke.java')
             else if (project.providers.gradleProperty('planetTerrainSmoke').isPresent()) java.include('**/LunarTerrainClientSmoke.java')

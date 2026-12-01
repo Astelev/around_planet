@@ -255,5 +255,16 @@
   "around_planet.gas.processing": "Преобразование содержимого",
   "around_planet.gas.waiting": "Ожидание условий",
   "around_planet.gas.reading": "p %s атм · T %s °C · V %s м³ · n %s вёдер",
-  "around_planet.gas.jei_time": "Удерживать условия %s с"
+  "around_planet.gas.jei_time": "Удерживать условия %s с",
+  "block.around_planet.barometer": "Барометр бака",
+  "block.around_planet.thermometer": "Термометр бака",
+  "around_planet.gauge.reading": "Текущее: %s %s",
+  "around_planet.gauge.no_tank": "Бак не подключён",
+  "around_planet.gauge.threshold": "Порог: %s %s %s",
+  "around_planet.gauge.value": "Порог",
+  "around_planet.gauge.above": "Не ниже (≥)",
+  "around_planet.gauge.below": "Не выше (≤)",
+  "around_planet.gauge.apply": "Применить",
+  "around_planet.gauge.signal": "Редстоун: %s / 15",
+  "around_planet.gauge.invalid": "Введите допустимое число"
 }

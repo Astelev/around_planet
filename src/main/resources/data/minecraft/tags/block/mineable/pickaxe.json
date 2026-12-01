@@ -14,6 +14,14 @@
     {
       "id": "around_planet:pressure_tank",
       "required": false
+    },
+    {
+      "id": "around_planet:barometer",
+      "required": false
+    },
+    {
+      "id": "around_planet:thermometer",
+      "required": false
     }
   ]
 }

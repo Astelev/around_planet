@@ -255,5 +255,16 @@
   "around_planet.gas.processing": "Converting contents",
   "around_planet.gas.waiting": "Waiting for conditions",
   "around_planet.gas.reading": "p %s atm · T %s °C · V %s m³ · n %s B",
-  "around_planet.gas.jei_time": "Conditions must hold for %s s"
+  "around_planet.gas.jei_time": "Conditions must hold for %s s",
+  "block.around_planet.barometer": "Tank Barometer",
+  "block.around_planet.thermometer": "Tank Thermometer",
+  "around_planet.gauge.reading": "Reading: %s %s",
+  "around_planet.gauge.no_tank": "No connected tank",
+  "around_planet.gauge.threshold": "Threshold: %s %s %s",
+  "around_planet.gauge.value": "Threshold",
+  "around_planet.gauge.above": "At least (≥)",
+  "around_planet.gauge.below": "At most (≤)",
+  "around_planet.gauge.apply": "Apply",
+  "around_planet.gauge.signal": "Redstone: %s / 15",
+  "around_planet.gauge.invalid": "Enter a valid value"
 }
