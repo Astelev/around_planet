@@ -10,6 +10,10 @@
     "around_planet:lathe",
     "around_planet:mill",
     "around_planet:printer",
-    "around_planet:liquefier"
+    "around_planet:liquefier",
+    {
+      "id": "around_planet:pressure_tank",
+      "required": false
+    }
   ]
 }

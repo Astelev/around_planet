@@ -240,5 +240,20 @@
   "block.around_planet.liquefier": "Сжижитель газов",
   "fluid_type.around_planet.hydrogen": "Газообразный водород",
   "item.around_planet.hydrogen_bucket": "Ведро газообразного водорода",
-  "around_planet.hydrogen.status": "Водород, выход справа: %s / %s мБ"
+  "around_planet.hydrogen.status": "Водород, выход справа: %s / %s мБ",
+  "block.around_planet.pressure_tank": "Бак преобразования газов",
+  "fluid_type.around_planet.steam": "Водяной пар",
+  "item.around_planet.steam_bucket": "Ведро водяного пара",
+  "around_planet.gas.pressure": "p: %s атм",
+  "around_planet.gas.temperature": "T: %s °C",
+  "around_planet.gas.volume": "V: %s м³",
+  "around_planet.gas.amount": "n: %s / %s мБ",
+  "around_planet.gas.isothermal": "Изотермический процесс",
+  "around_planet.gas.adiabatic": "Адиабатический процесс",
+  "around_planet.gas.rpm": "Привод: %s об/мин",
+  "around_planet.gas.output_blocked": "Нет места / дробный выход",
+  "around_planet.gas.processing": "Преобразование содержимого",
+  "around_planet.gas.waiting": "Ожидание условий",
+  "around_planet.gas.reading": "p %s атм · T %s °C · V %s м³ · n %s вёдер",
+  "around_planet.gas.jei_time": "Удерживать условия %s с"
 }

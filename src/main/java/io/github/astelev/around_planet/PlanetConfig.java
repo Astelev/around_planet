@@ -14,6 +14,8 @@ public final class PlanetConfig {
     public static final ModConfigSpec.BooleanValue VACUUM_WATER;
     public static final ModConfigSpec.IntValue DEEP_SEAS_OXYGEN_PER_WATER;
     public static final ModConfigSpec.BooleanValue ELECTROLYZER_HYDROGEN,LIQUEFIER_ENABLED,BUILTIN_LIQUEFACTION;
+    public static final ModConfigSpec.BooleanValue GAS_RECIPES;
+    public static final ModConfigSpec.DoubleValue GAS_MAX_PRESSURE,GAS_MIN_VOLUME,GAS_GAMMA,GAS_STROKE;
     public static final ModConfigSpec.BooleanValue FINITE_WATER_SPACE;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> FINITE_WATER_DIMENSIONS;
     public static final ModConfigSpec.BooleanValue STATIONARY_AIR;
@@ -87,9 +89,16 @@ public final class PlanetConfig {
         b.push("fuel");
         FUEL_EFFICIENCY_MULTIPLIER=b.comment("Global useful fuel energy multiplier, applied after mixture energy/efficiency. Exhaust speed scales with its square root. Default 0.25 halves alpha.55 exhaust speed to about 1041 m/s; 1 restores about 2082 m/s. Does not change Pondus mass.").defineInRange("efficiencyMultiplier",.25,.000001,100.0);
         b.push("production");
+        b.push("pressureTank");
+        GAS_RECIPES=b.comment("Enable built-in pressure/temperature gas recipes; custom recipes remain available.").define("builtinRecipes",true);
+        GAS_MAX_PRESSURE=b.comment("Absolute pressure in atm above which a pressure-tank multiblock ruptures and explodes.").defineInRange("maxPressureAtm",100.0,1.0,1000000.0);
+        GAS_MIN_VOLUME=b.comment("Smallest piston volume fraction; nominal volume is 8 m3 per block.").defineInRange("minimumVolumeFraction",.005,.0001,.9);
+        GAS_GAMMA=b.comment("Adiabatic heat-capacity ratio (ideal diatomic gas default). No compression heating in the isothermal mode.").defineInRange("adiabaticGamma",1.4,1.01,2.0);
+        GAS_STROKE=b.comment("Piston stroke fraction per shaft revolution. Positive rotation compresses, negative expands.").defineInRange("strokePerRevolution",.01,.00001,1.0);
+        b.pop();
         ELECTROLYZER_HYDROGEN=b.comment("Produce hydrogen alongside Deep Seas oxygen (2 gas volumes per oxygen volume); full hydrogen output pauses electrolysis. Disable to restore oxygen-only behavior. Stored gas can still be extracted.").define("electrolyzerHydrogen",true);
-        LIQUEFIER_ENABLED=b.comment("Enable FE liquefier processing. Disabling preserves tanks/energy and permits extraction, but rejects new input.").define("liquefierEnabled",true);
-        BUILTIN_LIQUEFACTION=b.comment("Enable recipes marked builtin in the liquefaction recipe type. Disable for modpack gas/recipe replacements; custom recipes remain usable.").define("builtinLiquefactionRecipes",true);
+        LIQUEFIER_ENABLED=b.comment("Enable FE liquefier processing. Disabling preserves tanks/energy and permits extraction, but rejects new input.").define("liquefierEnabled",false);
+        BUILTIN_LIQUEFACTION=b.comment("Enable recipes marked builtin in the liquefaction recipe type. Disable for modpack gas/recipe replacements; custom recipes remain usable.").define("builtinLiquefactionRecipes",false);
         b.pop();
         b.push("hydrolox");
         HYDROLOX_ENERGY=b.comment("Chemical energy per kilogram of the complete hydrogen/oxygen mixture (not hydrogen alone). Exhaust speed = sqrt(2 * energy * efficiency). Does not change Pondus mass.").defineInRange("energyJoulesPerKg",120_000_000.0/9,1.0,1.0e9);

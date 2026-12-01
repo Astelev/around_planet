@@ -1,0 +1,7 @@
+package io.github.astelev.around_planet.client;
+
+@net.neoforged.fml.common.EventBusSubscriber(modid="around_planet",value=net.neoforged.api.distmarker.Dist.CLIENT,bus=net.neoforged.fml.common.EventBusSubscriber.Bus.MOD)
+public final class PressureTankClient {
+ @net.neoforged.bus.api.SubscribeEvent public static void renderer(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e){if(net.neoforged.fml.ModList.get().isLoaded("create"))e.registerBlockEntityRenderer(io.github.astelev.around_planet.gas.PressureTankRegistry.TYPE.get(),PressureTankRenderer::new);}
+ @net.neoforged.bus.api.SubscribeEvent public static void menu(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e){if(net.neoforged.fml.ModList.get().isLoaded("create"))e.register(io.github.astelev.around_planet.gas.PressureTankRegistry.MENU.get(),PressureTankScreen::new);}
+}

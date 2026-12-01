@@ -1,0 +1,53 @@
+package io.github.astelev.around_planet.gametest;
+
+import io.github.astelev.around_planet.gas.*;
+import io.github.astelev.around_planet.fuel.CryogenicFluids;
+import net.minecraft.core.*;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
+import dev.ryanhcode.sable.companion.math.BoundingBox3i;
+import org.joml.Vector3d;
+import java.util.*;
+
+@net.neoforged.neoforge.gametest.PrefixGameTestTemplate(false)
+public final class PressureTankShipGameTests {
+ @GameTest(template="empty",templateNamespace="around_planet",batch="pressureDimension",timeoutTicks=300)
+ public static void dimensionalSableRetainsTankLinksAndGasStateOnMoonTransfer(GameTestHelper h){
+   if(!io.github.astelev.around_planet.compat.DimensionalTransfers.available()){h.succeed();return;}
+   var l=h.getLevel();var destination=l.getServer().getLevel(io.github.astelev.around_planet.space.MoonSurface.dimension());var p=h.absolutePos(new BlockPos(2,3,2));var positions=PressureTankGameTests.build(l,p,2,2);
+   for(int y=0;y<2;y++)for(int x=0;x<2;x++)for(var at:List.of(p.offset(-1,y,x),p.offset(2,y,x),p.offset(x,y,-1),p.offset(x,y,2))){l.setBlockAndUpdate(at,Blocks.WHITE_WOOL.defaultBlockState());positions.add(at);}
+   var tank=PressureTankGameTests.root(l,p);tank.tank.fill(new FluidStack(CryogenicFluids.OXYGEN.get(),8000),FluidAction.EXECUTE);tank.kelvin=250;tank.fraction=.5;tank.refreshEnvironment();
+   var source=SubLevelContainer.getContainer(l);var dest=SubLevelContainer.getContainer(destination);var ship=SubLevelAssemblyHelper.assembleBlocks(l,p,positions,new BoundingBox3i(p.getX()-1,p.getY(),p.getZ()-1,p.getX()+2,p.getY()+1,p.getZ()+2));var id=ship.getUniqueId();source.addForceLoadTicket(ship,dev.ryanhcode.sable.api.sublevel.ticket.SubLevelLoadingTicketType.COMMAND_FORCED,net.minecraft.util.Unit.INSTANCE);
+   var chunks=new ArrayList<net.minecraft.world.level.ChunkPos>();
+   Runnable cleanup=()->{for(var container:List.of(source,dest))if(container.getSubLevel(id) instanceof dev.ryanhcode.sable.sublevel.ServerSubLevel body&&!body.isRemoved())container.removeSubLevel(body,dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason.REMOVED);for(var ch:chunks)destination.setChunkForced(ch.x,ch.z,false);};
+   h.runAfterDelay(25,()->{try{
+     for(int x=31;x<=33;x++)for(int z=31;z<=33;z++){destination.getChunk(x,z);destination.setChunkForced(x,z,true);chunks.add(new net.minecraft.world.level.ChunkPos(x,z));}
+     io.github.astelev.around_planet.compat.DimensionalTransfers.move(List.of(ship),Set.of(),destination,new Vector3d(ship.logicalPose().position()),new Vector3d(512,310,512),new org.joml.Quaterniond(),new Vector3d());
+     h.runAfterDelay(35,()->{try{
+       h.assertTrue(dest.getSubLevel(id) instanceof dev.ryanhcode.sable.sublevel.ServerSubLevel,"Moon copy missing");var moved=(dev.ryanhcode.sable.sublevel.ServerSubLevel)dest.getSubLevel(id);
+       var cells=moved.getPlot().getLoadedChunks().stream().flatMap(ch->ch.getChunk().getBlockEntities().values().stream()).filter(PressureTankBlockEntity.class::isInstance).map(PressureTankBlockEntity.class::cast).toList();h.assertTrue(cells.size()==8,"Dimension transfer lost cells");for(var cell:cells)cell.initialize();for(var cell:cells)cell.tick();var root=cells.stream().filter(PressureTankBlockEntity::isController).findFirst().orElseThrow();
+       h.assertTrue(root.getWidth()==2&&root.getHeight()==2&&root.tank.getFluidAmount()==8000,"Dimension transfer changed geometry/amount");for(var cell:cells)h.assertTrue(cell.getControllerBE()==root,"Dimension transfer left stale controller");h.assertTrue(root.kelvin==250&&root.fraction==.5&&root.adiabatic,"Dimension transfer reset thermodynamics: "+root.kelvin+" fraction="+root.fraction);h.succeed();
+     }finally{cleanup.run();}});
+   }catch(Throwable failure){cleanup.run();throw failure;}});
+ }
+ @GameTest(template="empty",templateNamespace="around_planet",batch="pressureMass",timeoutTicks=300)
+ public static void assemblyAndNativePondusRebuildPreserveContentsTemperatureMassAndCenter(GameTestHelper h){
+   var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,3,2));var positions=PressureTankGameTests.build(l,p,2,2);
+   for(int y=0;y<2;y++)for(int x=0;x<2;x++)for(var at:List.of(p.offset(-1,y,x),p.offset(2,y,x),p.offset(x,y,-1),p.offset(x,y,2))){l.setBlockAndUpdate(at,Blocks.WHITE_WOOL.defaultBlockState());positions.add(at);}
+   var tank=PressureTankGameTests.root(l,p);tank.tank.fill(new FluidStack(CryogenicFluids.OXYGEN.get(),8000),FluidAction.EXECUTE);tank.kelvin=250;tank.fraction=.5;tank.refreshEnvironment();
+   var c=SubLevelContainer.getContainer(l);var ship=SubLevelAssemblyHelper.assembleBlocks(l,p,positions,new BoundingBox3i(p.getX()-1,p.getY(),p.getZ()-1,p.getX()+2,p.getY()+1,p.getZ()+2));c.addForceLoadTicket(ship,dev.ryanhcode.sable.api.sublevel.ticket.SubLevelLoadingTicketType.COMMAND_FORCED,net.minecraft.util.Unit.INSTANCE);
+   h.runAfterDelay(30,()->{try{
+     var cells=ship.getPlot().getLoadedChunks().stream().flatMap(ch->ch.getChunk().getBlockEntities().values().stream()).filter(PressureTankBlockEntity.class::isInstance).map(PressureTankBlockEntity.class::cast).toList();
+     h.assertTrue(cells.size()==8,"Assembly lost tank cells");for(var cell:cells)cell.initialize();for(var cell:cells)cell.tick();var root=cells.stream().filter(PressureTankBlockEntity::isController).findFirst().orElseThrow();
+     h.assertTrue(root.getWidth()==2&&root.getHeight()==2&&root.tank.getFluidAmount()==8000,"Assembly lost controller/amount: "+root.getWidth()+"x"+root.getHeight()+" fluid="+root.tank.getFluidAmount());for(var cell:cells)h.assertTrue(cell.getControllerBE()==root,"Assembly left stale controller coordinates");h.assertTrue(Math.abs(root.kelvin-250)<1e-6&&root.fraction==.5&&root.adiabatic,"Assembly reset thermodynamic state: "+root.kelvin+" fraction="+root.fraction+" mode="+root.adiabatic);
+     ship.buildMassTracker();double wet=ship.getSelfMassTracker().getMass();var bounds=ship.getPlot().getBoundingBox();var center=new Vector3d((bounds.minX()+bounds.maxX()+1)/2d,(bounds.minY()+bounds.maxY()+1)/2d,(bounds.minZ()+bounds.maxZ()+1)/2d);
+     h.assertTrue(ship.getSelfMassTracker().getCenterOfMass().distance(center)<1e-6,"Pondus duplicated controller COM");root.fluids.drain(Integer.MAX_VALUE,FluidAction.EXECUTE);double dry=ship.getSelfMassTracker().getMass();h.assertTrue(wet>dry,"Pondus ignored tank contents");
+     for(int i=0;i<3;i++){root.fluids.fill(new FluidStack(CryogenicFluids.OXYGEN.get(),8000),FluidAction.EXECUTE);ship.buildMassTracker();h.assertTrue(Math.abs(ship.getSelfMassTracker().getMass()-wet)<1e-6,"Mass accumulated on refill/rebuild");root.fluids.drain(Integer.MAX_VALUE,FluidAction.EXECUTE);ship.buildMassTracker();h.assertTrue(Math.abs(ship.getSelfMassTracker().getMass()-dry)<1e-6,"Drain left stale mass");h.assertTrue(ship.getSelfMassTracker().getCenterOfMass().distance(center)<1e-6,"Rebuild moved dry center");}
+     io.github.astelev.around_planet.AroundPlanet.LOGGER.info("PRESSURE_SHIP_MASS_PASS wet={} dry={} center={}",wet,dry,center);h.succeed();
+   }finally{if(!ship.isRemoved())c.removeSubLevel(ship,dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason.REMOVED);}});
+ }
+}

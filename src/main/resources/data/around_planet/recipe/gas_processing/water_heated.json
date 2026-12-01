@@ -1,0 +1,16 @@
+{
+  "type": "around_planet:gas_processing",
+  "ingredient": {
+    "fluid": "minecraft:water"
+  },
+  "min_pressure": 0,
+  "max_pressure": 2,
+  "min_temperature": 100,
+  "max_temperature": 1500,
+  "result_per_bucket": {
+    "id": "around_planet:steam",
+    "amount": 8000
+  },
+  "processingTime": 20,
+  "builtin": true
+}

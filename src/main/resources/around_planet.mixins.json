@@ -87,7 +87,9 @@
     "ShutdownWatchMixin",
     "DeepSeasElectrolyzerMixin",
     "DeepSeasElectrolyzerPortsMixin",
-    "FiniteWaterSourcesMixin"
+    "FiniteWaterSourcesMixin",
+    "PondusPressureTankMixin",
+    "PondusPressureInventoryMixin"
   ],
   "injectors": {
     "defaultRequire": 1

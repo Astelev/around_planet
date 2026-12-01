@@ -54,6 +54,7 @@ public final class HydrogenElectrolyzerGameTests {
  }
  @GameTest(template="empty",templateNamespace="around_planet",batch="hydrogenPumps",timeoutTicks=400)
  public static void twoActualCreatePumpsExtractBothGasesBeforeEitherTankEmpties(GameTestHelper h){
+   boolean legacy=PlanetConfig.LIQUEFIER_ENABLED.get(),legacyRecipes=PlanetConfig.BUILTIN_LIQUEFACTION.get();PlanetConfig.LIQUEFIER_ENABLED.set(true);PlanetConfig.BUILTIN_LIQUEFACTION.set(true);
    var l=h.getLevel();var p=h.absolutePos(new BlockPos(6,3,2));
    var hp=p.west(2);var op=p.east(2);var hs=p.west(4);var os=p.east(4);
    var pipes=java.util.List.of(p.west(),p.west(3),p.east(),p.east(3));
@@ -85,7 +86,7 @@ public final class HydrogenElectrolyzerGameTests {
        h.assertTrue(hydrogen.input.getFluid().is(CryogenicFluids.HYDROGEN_GAS.get())&&oxidizer.input.getFluid().is(oxygen),"Pump lines mixed gases");
        h.assertTrue(cell.oxygenTank.getFluidAmount()>0&&((HydrogenOutput)cell).around_planet$hydrogen().getFluidAmount()>0,"Pump test waited until one source emptied");
        io.github.astelev.around_planet.AroundPlanet.LOGGER.info("HYDROGEN_PARALLEL_PUMPS_PASS hydrogen={} oxygen={}",hydrogen.input.getFluidAmount(),oxidizer.input.getFluidAmount());h.succeed();
-     }finally{for(var pos:java.util.List.of(hp,op,hs,os,p))l.removeBlock(pos,false);for(var pos:pipes)l.removeBlock(pos,false);for(var chunk:forced)l.setChunkForced(chunk.x,chunk.z,false);}
+     }finally{for(var pos:java.util.List.of(hp,op,hs,os,p))l.removeBlock(pos,false);for(var pos:pipes)l.removeBlock(pos,false);for(var chunk:forced)l.setChunkForced(chunk.x,chunk.z,false);PlanetConfig.LIQUEFIER_ENABLED.set(legacy);PlanetConfig.BUILTIN_LIQUEFACTION.set(legacyRecipes);}
    });
  }
  @GameTest(template="empty",templateNamespace="around_planet",batch="hydrogenChain",timeoutTicks=100)

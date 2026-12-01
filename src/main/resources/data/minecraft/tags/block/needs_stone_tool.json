@@ -1,6 +1,10 @@
 {
   "replace": false,
   "values": [
-    "around_planet:liquefier"
+    "around_planet:liquefier",
+    {
+      "id": "around_planet:pressure_tank",
+      "required": false
+    }
   ]
 }

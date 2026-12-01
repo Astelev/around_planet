@@ -240,5 +240,20 @@
   "block.around_planet.liquefier": "Gas Liquefier",
   "fluid_type.around_planet.hydrogen": "Hydrogen Gas",
   "item.around_planet.hydrogen_bucket": "Hydrogen Gas Bucket",
-  "around_planet.hydrogen.status": "Hydrogen, right side outlet: %s / %s mB"
+  "around_planet.hydrogen.status": "Hydrogen, right side outlet: %s / %s mB",
+  "block.around_planet.pressure_tank": "Gas Conversion Tank",
+  "fluid_type.around_planet.steam": "Steam",
+  "item.around_planet.steam_bucket": "Steam Bucket",
+  "around_planet.gas.pressure": "p: %s atm",
+  "around_planet.gas.temperature": "T: %s °C",
+  "around_planet.gas.volume": "V: %s m³",
+  "around_planet.gas.amount": "n: %s / %s mB",
+  "around_planet.gas.isothermal": "Isothermal process",
+  "around_planet.gas.adiabatic": "Adiabatic process",
+  "around_planet.gas.rpm": "Drive: %s RPM",
+  "around_planet.gas.output_blocked": "Batch does not fit / fraction",
+  "around_planet.gas.processing": "Converting contents",
+  "around_planet.gas.waiting": "Waiting for conditions",
+  "around_planet.gas.reading": "p %s atm · T %s °C · V %s m³ · n %s B",
+  "around_planet.gas.jei_time": "Conditions must hold for %s s"
 }

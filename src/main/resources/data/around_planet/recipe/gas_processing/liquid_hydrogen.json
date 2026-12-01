@@ -1,0 +1,16 @@
+{
+  "type": "around_planet:gas_processing",
+  "ingredient": {
+    "tag": "c:hydrogen"
+  },
+  "min_pressure": 16,
+  "max_pressure": 1000000,
+  "min_temperature": -272.15,
+  "max_temperature": -40,
+  "result_per_bucket": {
+    "id": "around_planet:liquid_hydrogen",
+    "amount": 125
+  },
+  "processingTime": 20,
+  "builtin": true
+}

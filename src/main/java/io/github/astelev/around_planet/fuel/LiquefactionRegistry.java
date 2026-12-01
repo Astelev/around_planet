@@ -27,7 +27,7 @@ public final class LiquefactionRegistry {
      e.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,TYPE.get(),(be,side)->be.energy);
      e.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,TYPE.get(),(be,side)->be.fluids);
    });
-   bus.addListener((net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent e)->{if(e.getTabKey().equals(CreativeModeTabs.REDSTONE_BLOCKS))e.accept(ITEM.get());});
+
  }
  private LiquefactionRegistry(){}
 }
