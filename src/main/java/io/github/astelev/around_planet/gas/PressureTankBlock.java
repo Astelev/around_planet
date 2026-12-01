@@ -21,8 +21,12 @@ public final class PressureTankBlock extends KineticBlock implements IBE<Pressur
  public BlockEntityType<? extends PressureTankBlockEntity> getBlockEntityType(){return PressureTankRegistry.TYPE.get();}
  @Override public void onPlace(BlockState s,Level l,BlockPos p,BlockState old,boolean moving){super.onPlace(s,l,p,old,moving);if(!s.is(old.getBlock()))dirty(l,p);}
  @Override public void onRemove(BlockState s,Level l,BlockPos p,BlockState next,boolean moving){
-   if(!s.is(next.getBlock())&&!l.isClientSide&&l.getBlockEntity(p) instanceof PressureTankBlockEntity be&&!be.isRupturing())ConnectivityHandler.splitMulti(be);
-   super.onRemove(s,l,p,next,moving);if(!s.is(next.getBlock()))dirty(l,p);
+   // As with Create tanks, detach the old BE before splitting. Otherwise connectivity
+   // callbacks can write its cached block state back while the source cell is removed.
+   var removed=!s.is(next.getBlock())&&l.getBlockEntity(p) instanceof PressureTankBlockEntity be?be:null;
+   super.onRemove(s,l,p,next,moving);
+   if(removed!=null&&!l.isClientSide&&!removed.isRupturing())ConnectivityHandler.splitMulti(removed);
+   if(!s.is(next.getBlock()))dirty(l,p);
  }
  private static void dirty(Level l,BlockPos p){if(l.isClientSide)return;for(var d:Direction.values())if(l.hasChunkAt(p.relative(d))&&l.getBlockEntity(p.relative(d)) instanceof PressureTankBlockEntity be)be.connectivityDirty=true;if(l.getBlockEntity(p) instanceof PressureTankBlockEntity be)be.connectivityDirty=true;}
  @Override protected void neighborChanged(BlockState s,Level l,BlockPos p,Block block,BlockPos from,boolean moving){super.neighborChanged(s,l,p,block,from,moving);if(!l.isClientSide&&l.getBlockEntity(p) instanceof PressureTankBlockEntity be){var c=be.getControllerBE();if(c!=null)c.environmentChanged();}}

@@ -21,6 +21,29 @@ public final class PressureTankGameTests {
  static PressureTankBlockEntity root(ServerLevel l,BlockPos p){return ((PressureTankBlockEntity)l.getBlockEntity(p)).getControllerBE();}
  private static long total(ServerLevel l,List<BlockPos> positions){return positions.stream().map(l::getBlockEntity).filter(PressureTankBlockEntity.class::isInstance).map(PressureTankBlockEntity.class::cast).filter(PressureTankBlockEntity::isController).mapToLong(be->be.tank.getFluidAmount()).sum();}
  static void clean(ServerLevel l,List<BlockPos> positions){for(var p:positions)l.removeBlock(p,false);}
+ @GameTest(template="empty",templateNamespace="around_planet",batch="shipMiningCodec",timeoutTicks=100)
+ public static void miningWatchProtocolRetainsRawMetadataAndRejectsUnboundedRetries(GameTestHelper h){
+   var req=new io.github.astelev.around_planet.network.ShipMiningWatchPayload.Request(77,UUID.randomUUID(),new BlockPos(20481033,129,20597770),12345,1);
+   var sample=new io.github.astelev.around_planet.network.ShipMiningWatchPayload.Sample(UUID.randomUUID(),true,12345,0,Long.MIN_VALUE,4096,true);
+   var reply=new io.github.astelev.around_planet.network.ShipMiningWatchPayload.Reply(78,UUID.randomUUID(),new BlockPos(-20481033,-64,20597770),111,1,sample,"START_DESTROY_BLOCK",65537,"DESTROYED",40);
+   var buffer=new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(),h.getLevel().registryAccess());
+   try{
+     io.github.astelev.around_planet.network.ShipMiningWatchPayload.Request.CODEC.encode(buffer,req);
+     h.assertTrue(req.equals(io.github.astelev.around_planet.network.ShipMiningWatchPayload.Request.CODEC.decode(buffer))&&buffer.readableBytes()==0,"Mining request lost plot coordinates/retry identity");
+     io.github.astelev.around_planet.network.ShipMiningWatchPayload.Reply.CODEC.encode(buffer,reply);
+     h.assertTrue(reply.equals(io.github.astelev.around_planet.network.ShipMiningWatchPayload.Reply.CODEC.decode(buffer))&&buffer.readableBytes()==0,"Mining reply lost raw fingerprint/stale empty metadata");
+     boolean rejected=false;try{new io.github.astelev.around_planet.network.ShipMiningWatchPayload.Request(1,UUID.randomUUID(),BlockPos.ZERO,0,2);}catch(IllegalArgumentException expected){rejected=true;}h.assertTrue(rejected,"Unlimited retries accepted");
+     rejected=false;try{new io.github.astelev.around_planet.network.ShipMiningWatchPayload.Sample(UUID.randomUUID(),true,0,0,0,4097,false);}catch(IllegalArgumentException expected){rejected=true;}h.assertTrue(rejected,"Impossible section size accepted");h.succeed();
+   }finally{buffer.release();}
+ }
+ @GameTest(template="empty",templateNamespace="around_planet",batch="pressureStaleCallback",timeoutTicks=100)
+ public static void removedTankCallbacksCannotResurrectSourceOrOverwriteReplacement(GameTestHelper h){
+   var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,3,2));var positions=build(l,p,1,1);var old=root(l,p);
+   try{l.setBlockAndUpdate(p,Blocks.STONE.defaultBlockState());old.notifyMultiUpdated();old.tick();
+     h.assertTrue(l.getBlockState(p).is(Blocks.STONE),"Removed tank callback overwrote replacement");
+     l.removeBlock(p,false);old.notifyMultiUpdated();old.tick();h.assertTrue(l.getBlockState(p).isAir(),"Removed tank callback recreated source");h.succeed();
+   }finally{clean(l,positions);}
+ }
  @GameTest(template="empty",templateNamespace="around_planet",batch="pressureTopology",timeoutTicks=200)
  public static void nativeCreateConnectivitySharesCapacityAndPreservesFluidAcrossSplitMerge(GameTestHelper h){
    var l=h.getLevel();var p=h.absolutePos(new BlockPos(2,3,2));var positions=build(l,p,3,2);

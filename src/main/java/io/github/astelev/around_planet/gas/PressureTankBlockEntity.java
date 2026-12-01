@@ -54,7 +54,7 @@ public final class PressureTankBlockEntity extends KineticBlockEntity implements
    }finally{rebasing=false;}
  }
 
- @Override public void tick(){super.tick();if(level==null||level.isClientSide||rupturing)return;if(connectivityDirty){connectivityDirty=false;if(isController())rebuildConnectivity();}
+ @Override public void tick(){if(isRemoved())return;super.tick();if(level==null||level.isClientSide||rupturing)return;if(connectivityDirty){connectivityDirty=false;if(isController())rebuildConnectivity();}
    if(!isController())return;
    double oldF=fraction,oldT=kelvin;float oldSpeed=driveSpeed;boolean oldMode=adiabatic;int oldProgress=progress,oldStatus=status;
    if(environmentDirty||level.getGameTime()%10==0){refreshEnvironment();environmentDirty=false;}
@@ -152,7 +152,11 @@ public final class PressureTankBlockEntity extends KineticBlockEntity implements
  public BlockPos getLastKnownPos(){return lastPos;}
  public void preventConnectivityUpdate(){connectivityDirty=false;}
  public void notifyMultiUpdated(){
-   environmentDirty=true;invalidateRenderBoundingBox();if(level==null)return;var s=getBlockState().setValue(PressureTankBlock.BOTTOM,worldPosition.getY()==getController().getY()).setValue(PressureTankBlock.TOP,worldPosition.getY()==getController().getY()+height-1);
+   environmentDirty=true;invalidateRenderBoundingBox();
+   // A moving/removing tank can still be referenced by an in-flight split. It must
+   // never recreate a source block or overwrite the replacement using cached state.
+   if(level==null||isRemoved()||level.getBlockEntity(worldPosition)!=this||!level.getBlockState(worldPosition).is(PressureTankRegistry.BLOCK.get()))return;
+   var s=level.getBlockState(worldPosition).setValue(PressureTankBlock.BOTTOM,worldPosition.getY()==getController().getY()).setValue(PressureTankBlock.TOP,worldPosition.getY()==getController().getY()+height-1);
    if(s!=getBlockState())level.setBlock(worldPosition,s,3);invalidateCapabilities();setChanged();sendData();
  }
  public Direction.Axis getMainConnectionAxis(){return Direction.Axis.Y;}

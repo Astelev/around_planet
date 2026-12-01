@@ -89,7 +89,10 @@
     "DeepSeasElectrolyzerPortsMixin",
     "FiniteWaterSourcesMixin",
     "PondusPressureTankMixin",
-    "PondusPressureInventoryMixin"
+    "PondusPressureInventoryMixin",
+    "ShipMiningActionMixin",
+    "ShipMiningResultMixin",
+    "ShipDisassemblyTraceMixin"
   ],
   "injectors": {
     "defaultRequire": 1
@@ -160,6 +163,7 @@
     "PlasmaHullChunksMixin",
     "AeroLunarVisualMixin",
     "CloudPipelineStateMixin",
-    "CloudDhEventsMixin"
+    "CloudDhEventsMixin",
+    "ShipMiningClientMixin"
   ]
 }

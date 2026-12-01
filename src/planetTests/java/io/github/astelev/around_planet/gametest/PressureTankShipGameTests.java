@@ -15,6 +15,26 @@ import java.util.*;
 
 @net.neoforged.neoforge.gametest.PrefixGameTestTemplate(false)
 public final class PressureTankShipGameTests {
+ @GameTest(template="empty",templateNamespace="around_planet",batch="pressureDisassembly",timeoutTicks=300)
+ public static void simulatedAssemblerDisassemblyLeavesWorldTankAndNoGhostShip(GameTestHelper h){
+   if(!net.neoforged.fml.ModList.get().isLoaded("simulated")){h.succeed();return;}
+   var level=h.getLevel();var p=h.absolutePos(new BlockPos(2,3,2));var positions=PressureTankGameTests.build(level,p,2,2);
+   var root=PressureTankGameTests.root(level,p);root.tank.fill(new FluidStack(CryogenicFluids.HYDROGEN_GAS.get(),32000),FluidAction.EXECUTE);root.fraction=.5;
+   var container=SubLevelContainer.getContainer(level);var ship=SubLevelAssemblyHelper.assembleBlocks(level,p,positions,new BoundingBox3i(p.getX(),p.getY(),p.getZ(),p.getX()+1,p.getY()+1,p.getZ()+1));
+   container.addForceLoadTicket(ship,dev.ryanhcode.sable.api.sublevel.ticket.SubLevelLoadingTicketType.COMMAND_FORCED,net.minecraft.util.Unit.INSTANCE);
+   var target=p.above(35);var id=ship.getUniqueId();
+   h.runAfterDelay(30,()->{try{
+     var b=ship.getPlot().getBoundingBox();var min=new BlockPos(b.minX(),b.minY(),b.minZ());
+     Class.forName("dev.simulated_team.simulated.util.SimAssemblyHelper").getMethod("disassembleSubLevel",net.minecraft.world.level.Level.class,dev.ryanhcode.sable.sublevel.SubLevel.class,BlockPos.class,BlockPos.class,net.minecraft.world.level.block.Rotation.class,boolean.class)
+       .invoke(null,level,ship,min,target,net.minecraft.world.level.block.Rotation.NONE,false);
+     h.runAfterDelay(30,()->{try{
+       h.assertTrue(container.getSubLevel(id)==null||container.getSubLevel(id).isRemoved(),"Disassembly kept source ship alive: "+io.github.astelev.around_planet.compat.ShipSyncProbe.capture(ship));
+       var live=PressureTankGameTests.root(level,target);h.assertTrue(live!=null&&live.getWidth()==2&&live.getHeight()==2,"World tank did not form after disassembly");
+       h.assertTrue(live.tank.getFluidAmount()==32000,"Disassembly lost gas: "+live.tank.getFluidAmount());
+       h.succeed();
+     }finally{if(!ship.isRemoved())container.removeSubLevel(ship,dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason.REMOVED);for(int y=0;y<2;y++)for(int x=0;x<2;x++)for(int z=0;z<2;z++)level.removeBlock(target.offset(x,y,z),false);}});
+   }catch(Throwable failure){if(!ship.isRemoved())container.removeSubLevel(ship,dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason.REMOVED);throw new AssertionError("Assembler disassembly failed",failure);}});
+ }
  @GameTest(template="empty",templateNamespace="around_planet",batch="pressureGasNativeTank",timeoutTicks=200)
  public static void hydrogenGasMassAppliesToOrdinaryCreateTankToo(GameTestHelper h){
    var level=h.getLevel();var p=h.absolutePos(new BlockPos(2,3,2));
