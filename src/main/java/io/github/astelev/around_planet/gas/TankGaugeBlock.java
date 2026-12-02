@@ -15,7 +15,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 
 public final class TankGaugeBlock extends BaseEntityBlock implements com.simibubi.create.content.equipment.wrench.IWrenchable {
-    public static final DirectionProperty FACING=BlockStateProperties.HORIZONTAL_FACING;
+    public static final DirectionProperty FACING=DirectionProperty.create("facing",direction->direction!=Direction.DOWN);
     public static final BooleanProperty POWERED=BlockStateProperties.POWERED;
     public final GaugeKind kind;
     public TankGaugeBlock(Properties properties,GaugeKind kind){super(properties);this.kind=kind;registerDefaultState(stateDefinition.any().setValue(FACING,Direction.NORTH).setValue(POWERED,false));}
@@ -31,6 +31,7 @@ public final class TankGaugeBlock extends BaseEntityBlock implements com.simibub
             case SOUTH->Block.box(lo,2,0,hi,14,5);
             case WEST->Block.box(11,2,lo,16,14,hi);
             case EAST->Block.box(0,2,lo,5,14,hi);
+            case UP->Block.box(lo,0,2,hi,5,14);
             default->Shapes.empty();
         };
     }
@@ -46,7 +47,7 @@ public final class TankGaugeBlock extends BaseEntityBlock implements com.simibub
         return null;
     }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context){
-        var face=context.getClickedFace();if(face.getAxis().isVertical())return null;
+        var face=context.getClickedFace();if(face==Direction.DOWN)return null;
         return tankPosition(context.getLevel(),context.getClickedPos(),face)==null?null:defaultBlockState().setValue(FACING,face);
     }
     @Override protected boolean canSurvive(BlockState state,LevelReader level,BlockPos pos){
@@ -57,6 +58,12 @@ public final class TankGaugeBlock extends BaseEntityBlock implements com.simibub
     @Override protected BlockState updateShape(BlockState state,Direction side,BlockState neighbor,LevelAccessor level,BlockPos pos,BlockPos other){
         if(side==state.getValue(FACING).getOpposite()&&!canSurvive(state,level,pos))return Blocks.AIR.defaultBlockState();
         return super.updateShape(state,side,neighbor,level,pos,other);
+    }
+    @Override public BlockState getRotatedBlockState(BlockState state,Direction face){
+        var direction=state.getValue(FACING);
+        if(direction.getAxis()==face.getAxis())return state;
+        var rotated=direction.getClockWise(face.getAxis());
+        return rotated==Direction.DOWN?state:state.setValue(FACING,rotated);
     }
     @Override protected BlockState rotate(BlockState state,Rotation rotation){return state.setValue(FACING,rotation.rotate(state.getValue(FACING)));}
     @Override protected BlockState mirror(BlockState state,Mirror mirror){return rotate(state,mirror.getRotation(state.getValue(FACING)));}

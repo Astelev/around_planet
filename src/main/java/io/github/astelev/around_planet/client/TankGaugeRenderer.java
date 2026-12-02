@@ -12,7 +12,11 @@ public final class TankGaugeRenderer implements BlockEntityRenderer<TankGaugeBlo
     public TankGaugeRenderer(BlockEntityRendererProvider.Context context){}
     @Override public void render(TankGaugeBlockEntity be,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
         if(!be.valid)return;
-        pose.pushPose();pose.translate(.5,0,.5);pose.mulPose(Axis.YP.rotationDegrees(180-be.getBlockState().getValue(TankGaugeBlock.FACING).toYRot()));pose.translate(-.5,0,-.5);
+        pose.pushPose();pose.translate(.5,.5,.5);
+        var facing=be.getBlockState().getValue(TankGaugeBlock.FACING);
+        if(facing==net.minecraft.core.Direction.UP)pose.mulPose(Axis.XP.rotationDegrees(90));
+        else pose.mulPose(Axis.YP.rotationDegrees(180-facing.toYRot()));
+        pose.translate(-.5,-.5,-.5);
         if(be.kind()==GaugeKind.BAROMETER){
             double ratio=Math.clamp(be.reading/io.github.astelev.around_planet.PlanetConfig.GAS_MAX_PRESSURE.get(),0,1);
             pose.pushPose();pose.translate(.5,.5,12.1/16);pose.mulPose(Axis.ZP.rotationDegrees((float)(-135+270*ratio)));

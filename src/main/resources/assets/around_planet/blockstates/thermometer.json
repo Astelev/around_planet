@@ -31,6 +31,14 @@
     "facing=west,powered=true": {
       "model": "around_planet:block/thermometer_on",
       "y": 270
+    },
+    "facing=up,powered=false": {
+      "model": "around_planet:block/thermometer",
+      "x": 270
+    },
+    "facing=up,powered=true": {
+      "model": "around_planet:block/thermometer_on",
+      "x": 270
     }
   }
 }

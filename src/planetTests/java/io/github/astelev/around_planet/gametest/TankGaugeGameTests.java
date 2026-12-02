@@ -17,7 +17,7 @@ public final class TankGaugeGameTests {
         return (TankGaugeBlockEntity)level.getBlockEntity(pos);
     }
     @GameTest(template="empty",templateNamespace="around_planet",batch="gaugePlacement",timeoutTicks=100)
-    public static void realBlockItemsMountOnFourWallsAndThroughWoolButNotRoofOrStone(GameTestHelper h){
+    public static void realBlockItemsMountOnWallsAndTopThroughWoolButNotBottomOrStone(GameTestHelper h){
         var l=h.getLevel();var p=h.absolutePos(new BlockPos(4,3,4));var cells=PressureTankGameTests.build(l,p,1,1);
         var player=net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(l);var oldPos=player.position();
         try{
@@ -37,12 +37,27 @@ public final class TankGaugeGameTests {
                 }
             }
             var stack=new net.minecraft.world.item.ItemStack(PressureTankRegistry.BAROMETER_ITEM.get());
-            var roof=new net.minecraft.world.item.context.BlockPlaceContext(player,net.minecraft.world.InteractionHand.MAIN_HAND,stack,new net.minecraft.world.phys.BlockHitResult(p.getCenter(),Direction.UP,p,false));
-            h.assertTrue(PressureTankRegistry.BAROMETER.get().getStateForPlacement(roof)==null,"Wall instrument mounted on roof");
+            for(var kind:GaugeKind.values()){
+                var item=kind==GaugeKind.BAROMETER?PressureTankRegistry.BAROMETER_ITEM.get():PressureTankRegistry.THERMOMETER_ITEM.get();
+                for(int jacket=0;jacket<2;jacket++){
+                    var support=jacket==0?p:p.above();if(jacket==1)l.setBlockAndUpdate(support,Blocks.WHITE_WOOL.defaultBlockState());
+                    var topStack=new net.minecraft.world.item.ItemStack(item);
+                    var roof=new net.minecraft.world.item.context.BlockPlaceContext(player,net.minecraft.world.InteractionHand.MAIN_HAND,topStack,new net.minecraft.world.phys.BlockHitResult(support.getCenter(),Direction.UP,support,false));
+                    h.assertTrue(item.place(roof).consumesAction(),"Top instrument placement failed "+kind+" jacket="+jacket);
+                    var at=support.above();var gauge=(TankGaugeBlockEntity)l.getBlockEntity(at);gauge.configure(kind==GaugeKind.BAROMETER?0:25,kind==GaugeKind.THERMOMETER);
+                    h.assertTrue(gauge.getBlockState().getValue(TankGaugeBlock.FACING)==Direction.UP&&gauge.valid&&gauge.tank()==PressureTankGameTests.root(l,p),"Top probe lost tank connection");
+                    var shape=l.getBlockState(at).getShape(l,at).bounds();h.assertTrue(shape.minY==0&&shape.maxY<.5,"Top model/collision not flush on roof");
+                    h.assertTrue(l.getSignal(at,Direction.UP)==15,"Top gauge did not emit redstone");
+                    h.assertTrue(((TankGaugeBlock)gauge.getBlockState().getBlock()).getRotatedBlockState(gauge.getBlockState(),Direction.UP).getValue(TankGaugeBlock.FACING)==Direction.UP,"Wrench changed top support axis");
+                    l.removeBlock(at,false);if(jacket==1)l.removeBlock(support,false);
+                }
+            }
+            var bottom=new net.minecraft.world.item.context.BlockPlaceContext(player,net.minecraft.world.InteractionHand.MAIN_HAND,stack,new net.minecraft.world.phys.BlockHitResult(p.getCenter(),Direction.DOWN,p,false));
+            h.assertTrue(PressureTankRegistry.BAROMETER.get().getStateForPlacement(bottom)==null,"Instrument mounted upside down");
             var stone=p.east(4);l.setBlockAndUpdate(stone,Blocks.STONE.defaultBlockState());
             var bad=new net.minecraft.world.item.context.BlockPlaceContext(player,net.minecraft.world.InteractionHand.MAIN_HAND,stack,new net.minecraft.world.phys.BlockHitResult(stone.getCenter(),Direction.NORTH,stone,false));
             h.assertTrue(PressureTankRegistry.BAROMETER.get().getStateForPlacement(bad)==null,"Instrument mounted on unrelated stone");l.removeBlock(stone,false);h.succeed();
-        }finally{player.setPos(oldPos);for(var side:Direction.Plane.HORIZONTAL){l.removeBlock(p.relative(side,2),false);l.removeBlock(p.relative(side),false);}PressureTankGameTests.clean(l,cells);}
+        }finally{player.setPos(oldPos);for(var side:Direction.Plane.HORIZONTAL){l.removeBlock(p.relative(side,2),false);l.removeBlock(p.relative(side),false);}l.removeBlock(p.above(2),false);l.removeBlock(p.above(),false);PressureTankGameTests.clean(l,cells);}
     }
     @GameTest(template="empty",templateNamespace="around_planet",batch="gaugeThreshold",timeoutTicks=100)
     public static void thresholdsDriveActualRedstoneFromNoncontrollerAndDropPowerWhenRemoved(GameTestHelper h){
