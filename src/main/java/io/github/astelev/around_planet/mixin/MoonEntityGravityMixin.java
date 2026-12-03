@@ -7,5 +7,5 @@ import net.minecraft.world.entity.Entity;
 @Mixin(Entity.class)
 public abstract class MoonEntityGravityMixin {
  @ModifyReturnValue(method="getGravity",at=@At("RETURN"))
- private double around_planet$lunarGravity(double gravity){return ((Entity)(Object)this).level().dimension().equals(io.github.astelev.around_planet.space.MoonSurface.dimension())?gravity*(.0123/(.2724*.2724)):gravity;}
+ private double around_planet$lunarGravity(double gravity){return ((Entity)(Object)this).level().dimension().equals(io.github.astelev.around_planet.space.MoonSurface.dimension())?gravity*io.github.astelev.around_planet.space.MoonGravity.EARTH_RATIO:gravity;}
 }

@@ -57,11 +57,24 @@ public final class SpacesuitGameTests {
             h.assertTrue(event.canBreathe()&&OxygenCylinderItem.oxygen(main)==0&&OxygenCylinderItem.oxygen(reserve)==10,"Suit did not consume inventory oxygen once");
             p.tickCount=40;event=new LivingBreatheEvent(p,true,1,4);net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
             h.assertTrue(event.canBreathe()&&OxygenCylinderItem.oxygen(reserve)==9,"Reserve cylinder not selected");
-            for(var chest:java.util.List.of(ItemStack.EMPTY,new ItemStack(Items.IRON_CHESTPLATE),new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("create:copper_backtank"))))){
-                p.setItemSlot(EquipmentSlot.CHEST,chest);p.tickCount=41;
-                event=new LivingBreatheEvent(p,true,1,4);net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
-                h.assertTrue(SpacesuitRegistry.sealed(p)&&event.canBreathe()&&OxygenCylinderItem.oxygen(reserve)==9,"Replacing chest equipment broke sealing or changed oxygen supply");
+            p.tickCount=41;
+            for(var chest:java.util.List.of(ItemStack.EMPTY,new ItemStack(Items.IRON_CHESTPLATE))){
+                p.setItemSlot(EquipmentSlot.CHEST,chest);event=new LivingBreatheEvent(p,true,1,4);net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
+                h.assertTrue(!SpacesuitRegistry.sealed(p)&&!event.canBreathe()&&OxygenCylinderItem.oxygen(reserve)==9,"Empty or unapproved chest equipment sealed the suit");
             }
+            p.setItemSlot(EquipmentSlot.CHEST,new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("create:copper_backtank"))));
+            event=new LivingBreatheEvent(p,true,1,4);net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
+            h.assertTrue(SpacesuitRegistry.sealed(p)&&event.canBreathe()&&OxygenCylinderItem.oxygen(reserve)==9,"Default Create backtank replacement failed");
+            var replacements=PlanetConfig.SPACESUIT_CHEST_REPLACEMENTS.get();
+            try{
+                PlanetConfig.SPACESUIT_CHEST_REPLACEMENTS.set(java.util.List.of("minecraft:iron_chestplate","missing_mod:optional_equipment"));
+                h.assertTrue(!SpacesuitRegistry.sealed(p),"Removed replacement remained allowed after config update");
+                p.setItemSlot(EquipmentSlot.CHEST,new ItemStack(Items.IRON_CHESTPLATE));
+                event=new LivingBreatheEvent(p,true,1,4);net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
+                h.assertTrue(SpacesuitRegistry.sealed(p)&&event.canBreathe(),"Configured replacement did not supply a torso seal");
+                PlanetConfig.SPACESUIT_CHEST_REPLACEMENTS.set(java.util.List.of());p.setItemSlot(EquipmentSlot.CHEST,SpacesuitRegistry.CHEST.toStack());
+                h.assertTrue(SpacesuitRegistry.sealed(p),"Empty replacement list disabled the actual spacesuit chestplate");
+            }finally{PlanetConfig.SPACESUIT_CHEST_REPLACEMENTS.set(replacements);}
             p.setItemSlot(EquipmentSlot.FEET,ItemStack.EMPTY);p.tickCount=60;event=new LivingBreatheEvent(p,true,1,4);net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
             h.assertTrue(!event.canBreathe()&&OxygenCylinderItem.oxygen(reserve)==9,"Unsealed suit provided air or spent oxygen");
             equip(p);OxygenCylinderItem.oxygen(reserve,0);event=new LivingBreatheEvent(p,true,1,4);net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);h.assertTrue(!event.canBreathe(),"Empty cylinder provided infinite air");
