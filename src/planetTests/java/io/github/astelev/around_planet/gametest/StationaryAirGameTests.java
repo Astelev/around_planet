@@ -113,7 +113,7 @@ public final class StationaryAirGameTests {
     }
   }
 
-  private record Fixture(
+  record Fixture(
       ServerLevel level,
       BlockPos base,
       BlockPos source,
@@ -135,7 +135,7 @@ public final class StationaryAirGameTests {
     }
   }
 
-  private static Fixture room(GameTestHelper h, int x, boolean creative) {
+  static Fixture room(GameTestHelper h, int x, boolean creative) {
     var level = h.getLevel().getServer().getLevel(MoonSurface.dimension());
     var base = new BlockPos(x, 280, 512);
     var forced = new HashSet<net.minecraft.world.level.ChunkPos>();
@@ -194,7 +194,7 @@ public final class StationaryAirGameTests {
         });
   }
 
-  private static void readyAir(GameTestHelper h, Fixture f, int delay, Runnable check) {
+  static void readyAir(GameTestHelper h, Fixture f, int delay, Runnable check) {
     later(
         h,
         f,

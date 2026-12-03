@@ -137,6 +137,7 @@ if (providers.gradleProperty('planetTests').isPresent()) {
             if (providers.gradleProperty('planetKubeTests').isPresent()) systemProperty 'around_planet.kubeManufacturingTests', 'true'
             if (providers.gradleProperty('planetMoonBorderTests').isPresent()) systemProperty 'around_planet.moonBorderTests', 'true'
             if (providers.gradleProperty('planetManufacturingTests').isPresent()) systemProperty 'around_planet.manufacturingTests', 'true'
+            if (providers.gradleProperty('planetSpacesuitTests').isPresent()) systemProperty 'around_planet.spacesuitTests', 'true'
             if (providers.gradleProperty('planetPressureTests').isPresent()) systemProperty 'around_planet.pressureTests', 'true'
             if (providers.gradleProperty('planetFuelProductionTests').isPresent()) systemProperty 'around_planet.fuelProductionTests', 'true'
             if (providers.gradleProperty('planetTerrainTests').isPresent()) systemProperty 'around_planet.terrainTests', 'true'
@@ -157,7 +158,8 @@ if (providers.gradleProperty('planetTests').isPresent()) {
 if (providers.gradleProperty('planetClientSmoke').isPresent()) {
     sourceSets {
         planetClientSmoke {
-            if (project.providers.gradleProperty('planetGaugeSmoke').isPresent()) java.include('**/TankGaugeClientSmoke.java')
+            if (project.providers.gradleProperty('planetSpacesuitSmoke').isPresent()) java.include('**/SpacesuitClientSmoke.java')
+            else if (project.providers.gradleProperty('planetGaugeSmoke').isPresent()) java.include('**/TankGaugeClientSmoke.java')
             else if (project.providers.gradleProperty('planetShipMiningSmoke').isPresent()) java.include('**/ShipMiningClientSmoke.java')
             else if (project.providers.gradleProperty('planetPressureSmoke').isPresent()) java.include('**/PressureTankClientSmoke.java')
             else if (project.providers.gradleProperty('planetFuelProductionSmoke').isPresent()) java.include('**/FuelProductionClientSmoke.java')
