@@ -22,6 +22,6 @@ public final class SpacesuitRegistry {
     public static void register(net.neoforged.bus.api.IEventBus bus){MATERIALS.register(bus);ITEMS.register(bus);bus.addListener(SpacesuitRegistry::creative);bus.addListener(SpacesuitRegistry::capabilities);}
     private static void capabilities(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent e){e.registerItem(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.ITEM,(stack,ctx)->new OxygenCylinderItem.Handler(stack),CYLINDER.get());}
     private static void creative(net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent e){if(e.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)){e.accept(HELMET);e.accept(CHEST);e.accept(LEGS);e.accept(BOOTS);e.accept(CYLINDER);}}
-    public static boolean sealed(net.minecraft.world.entity.LivingEntity e){return e.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(HELMET.get())&&e.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(CHEST.get())&&e.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.LEGS).is(LEGS.get())&&e.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET).is(BOOTS.get());}
+    public static boolean sealed(net.minecraft.world.entity.LivingEntity e){return e.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(HELMET.get())&&e.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.LEGS).is(LEGS.get())&&e.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET).is(BOOTS.get());}
     private SpacesuitRegistry(){}
 }
