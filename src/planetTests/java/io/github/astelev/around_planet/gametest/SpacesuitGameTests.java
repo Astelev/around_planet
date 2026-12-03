@@ -69,6 +69,26 @@ public final class SpacesuitGameTests {
         }finally{PlanetConfig.SPACE_ENTRY.set(y);p.discard();}
     }
     @GameTest(template="empty",templateNamespace="around_planet",batch="spacesuit",timeoutTicks=80)
+    public static void sneakBindingPrecedesEquipAndSettingsOnlyUseHotkey(GameTestHelper h){
+        var level=h.getLevel();var pos=h.absolutePos(new BlockPos(2,3,2));
+        level.setBlockAndUpdate(pos,io.github.astelev.around_planet.sensor.OrbitalSensorRegistry.BLOCK.get().defaultBlockState());
+        var p=player(h);var hand=net.minecraft.world.InteractionHand.MAIN_HAND;
+        var item=SpacesuitRegistry.HELMET.toStack();p.setItemInHand(hand,item);p.setShiftKeyDown(true);
+        var hit=new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos),net.minecraft.core.Direction.UP,pos,false);
+        try{
+            var result=p.gameMode.useItemOn(p,level,item,hand,hit);
+            h.assertTrue(result.consumesAction()&&HelmetData.targets(item).equals(java.util.List.of(pos))&&p.getItemBySlot(EquipmentSlot.HEAD).isEmpty()&&p.getMainHandItem()==item,"Sneak-click equipped helmet instead of binding sensor");
+            result=p.gameMode.useItemOn(p,level,item,hand,hit);
+            h.assertTrue(result.consumesAction()&&HelmetData.targets(item).isEmpty()&&p.getItemBySlot(EquipmentSlot.HEAD).isEmpty(),"Repeated sneak-click did not unlink");
+            var use=item.getItem().use(level,p,hand);
+            h.assertTrue(use.getResult()==net.minecraft.world.InteractionResult.PASS&&p.getItemBySlot(EquipmentSlot.HEAD).isEmpty()&&p.containerMenu==p.inventoryMenu,"Sneak-click air equipped helmet or opened menu");
+            p.setShiftKeyDown(false);p.gameMode.useItemOn(p,level,item,hand,hit);
+            h.assertTrue(HelmetData.targets(item).isEmpty(),"Plain block click still binds instruments");
+            use=item.getItem().use(level,p,hand);
+            h.assertTrue(use.getResult().consumesAction()&&p.getItemBySlot(EquipmentSlot.HEAD).is(SpacesuitRegistry.HELMET.get()),"Plain right-click no longer equips helmet");h.succeed();
+        }finally{p.discard();level.removeBlock(pos,false);}
+    }
+    @GameTest(template="empty",templateNamespace="around_planet",batch="spacesuit",timeoutTicks=80)
     public static void helmetLinksPersistAndSettingsRejectForgedInputs(GameTestHelper h){
         var pos=h.absolutePos(new BlockPos(2,3,2));h.getLevel().setBlockAndUpdate(pos,io.github.astelev.around_planet.sensor.OrbitalSensorRegistry.BLOCK.get().defaultBlockState());
         var item=SpacesuitRegistry.HELMET.toStack();var be=h.getLevel().getBlockEntity(pos);h.assertTrue(HelmetData.bind(item,be),"Binding failed");
