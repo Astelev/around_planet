@@ -25,6 +25,13 @@ public abstract class VacuumBlockTicksMixin {
       server.scheduleTick(pos, state.getBlock(), 1);
   }
 
+  @Inject(method = "randomTick", at = @At("HEAD"), cancellable = true)
+  private void around_planet$plants(ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
+    var state = (BlockState) (Object) this;
+    if (io.github.astelev.around_planet.lifesupport.VacuumPlantGrowth.plant(state)
+        && io.github.astelev.around_planet.lifesupport.VacuumPlantGrowth.blocked(level, pos)) ci.cancel();
+  }
+
   @Inject(
       method = {"tick", "randomTick"},
       at = @At("HEAD"),
