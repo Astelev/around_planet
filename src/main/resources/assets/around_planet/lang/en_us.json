@@ -292,5 +292,6 @@
   "around_planet.carbon.tank": "CO₂: %s / %s mB",
   "around_planet.carbon.plants": "Plant units: %s; conversion: %s mB/s",
   "around_planet.carbon.room": "Room: %s m³; CO₂: %s%%",
-  "around_planet.carbon.ports": "South: oxygen output. Other sides: CO₂ output. Both gases can enter any side."
+  "around_planet.carbon.ports": "South: oxygen output. Other sides: CO₂ output. Both gases can enter any side.",
+  "around_planet.carbon.light": "Lit plant units: %s; required light: %s"
 }

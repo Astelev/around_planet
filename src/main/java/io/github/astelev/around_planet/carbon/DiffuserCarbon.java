@@ -16,7 +16,7 @@ public final class DiffuserCarbon {
     public final FluidTank oxygen,carbon;
     public final DiffuserPorts ports;
     public final io.github.astelev.around_planet.compat.DiffuserPhotosynthesis.Scan scan;
-    public double units,credit;
+    public double units,litUnits,credit;
     public int volume,converted;
     private long lastSecond=Long.MIN_VALUE;
     private boolean dirty;
@@ -35,7 +35,7 @@ public final class DiffuserCarbon {
         long now=level.getGameTime();boolean enabled=PlanetConfig.CARBON_CYCLE.get()&&level.hasNeighborSignal(owner.getBlockPos());
         var geometry=enabled?io.github.astelev.around_planet.compat.DiffuserPlantRooms.find(owner):null;
         scan.geometry(geometry,now);volume=geometry==null?0:geometry.volume();
-        if(now/20!=lastSecond){lastSecond=now/20;units=geometry==null?0:scan.units;converted=0;
+        if(now/20!=lastSecond){lastSecond=now/20;units=geometry==null?0:scan.units;litUnits=geometry==null?0:scan.litUnits;converted=0;
             if(geometry!=null){int room=Math.min(carbon.getFluidAmount(),oxygen.getSpace());if(room>0){double earned=io.github.astelev.around_planet.compat.DiffuserPhotosynthesis.allocate(level,scan.plants,Math.max(0,room-credit));credit+=earned;int n=Math.min(room,(int)Math.floor(credit+1e-9));if(n>0){var oxygenFluid=net.minecraft.core.registries.BuiltInRegistries.FLUID.get(net.minecraft.resources.ResourceLocation.parse("create_submarine:oxygen"));converted=oxygen.fill(new FluidStack(oxygenFluid,n),IFluidHandler.FluidAction.EXECUTE);carbon.drain(converted,IFluidHandler.FluidAction.EXECUTE);credit-=converted;}}}
             // Sunlight is never banked beyond the sub-mB fraction of an actual conversion.
             credit=Double.isFinite(credit)?Math.clamp(credit,0,.999999999):0;changed();
@@ -43,6 +43,6 @@ public final class DiffuserCarbon {
         if(dirty&&now%10==0&&present()){dirty=false;var state=level.getBlockState(owner.getBlockPos());level.sendBlockUpdated(owner.getBlockPos(),state,state,2);}
     }
     public double concentration(){return volume<=0?0:Math.min(100,100.0*carbon.getFluidAmount()/(volume*1000.0));}
-    public void save(CompoundTag n,HolderLookup.Provider r){n.put("AroundPlanetCarbon",carbon.writeToNBT(r,new CompoundTag()));n.putDouble("AroundPlanetPhotoCredit",credit);n.putDouble("AroundPlanetPlantUnits",units);n.putInt("AroundPlanetRoomVolume",volume);n.putInt("AroundPlanetPhotoRate",converted);}
-    public void load(CompoundTag n,HolderLookup.Provider r){carbon.readFromNBT(r,n.getCompound("AroundPlanetCarbon"));if(carbon.getFluidAmount()>carbon.getCapacity())carbon.setFluid(carbon.getFluid().copyWithAmount(carbon.getCapacity()));credit=n.getDouble("AroundPlanetPhotoCredit");credit=Double.isFinite(credit)?Math.clamp(credit,0,.999999999):0;units=n.getDouble("AroundPlanetPlantUnits");if(!Double.isFinite(units)||units<0)units=0;volume=Math.max(0,n.getInt("AroundPlanetRoomVolume"));converted=Math.max(0,n.getInt("AroundPlanetPhotoRate"));}
+    public void save(CompoundTag n,HolderLookup.Provider r){n.put("AroundPlanetCarbon",carbon.writeToNBT(r,new CompoundTag()));n.putDouble("AroundPlanetPhotoCredit",credit);n.putDouble("AroundPlanetPlantUnits",units);n.putDouble("AroundPlanetLitPlantUnits",litUnits);n.putInt("AroundPlanetRoomVolume",volume);n.putInt("AroundPlanetPhotoRate",converted);}
+    public void load(CompoundTag n,HolderLookup.Provider r){carbon.readFromNBT(r,n.getCompound("AroundPlanetCarbon"));if(carbon.getFluidAmount()>carbon.getCapacity())carbon.setFluid(carbon.getFluid().copyWithAmount(carbon.getCapacity()));credit=n.getDouble("AroundPlanetPhotoCredit");credit=Double.isFinite(credit)?Math.clamp(credit,0,.999999999):0;units=n.getDouble("AroundPlanetPlantUnits");if(!Double.isFinite(units)||units<0)units=0;litUnits=n.getDouble("AroundPlanetLitPlantUnits");if(!Double.isFinite(litUnits)||litUnits<0)litUnits=0;volume=Math.max(0,n.getInt("AroundPlanetRoomVolume"));converted=Math.max(0,n.getInt("AroundPlanetPhotoRate"));}
 }

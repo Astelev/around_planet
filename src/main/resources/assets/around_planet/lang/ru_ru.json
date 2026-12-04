@@ -292,5 +292,6 @@
   "around_planet.carbon.tank": "CO₂: %s / %s мБ",
   "around_planet.carbon.plants": "Единицы растений: %s; переработка: %s мБ/с",
   "around_planet.carbon.room": "Комната: %s м³; CO₂: %s%%",
-  "around_planet.carbon.ports": "Юг: выход O₂. Остальные стороны: выход CO₂. Вход обоих газов с любой стороны."
+  "around_planet.carbon.ports": "Юг: выход O₂. Остальные стороны: выход CO₂. Вход обоих газов с любой стороны.",
+  "around_planet.carbon.light": "Освещённые единицы: %s; нужен свет: %s"
 }

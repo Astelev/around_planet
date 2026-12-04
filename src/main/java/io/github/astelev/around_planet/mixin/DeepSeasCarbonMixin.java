@@ -32,6 +32,7 @@ public abstract class DeepSeasCarbonMixin implements CarbonCycle {
     @Inject(method="addToGoggleTooltip",at=@At("RETURN")) private void around_planet$goggles(java.util.List<Component> lines,boolean sneak,CallbackInfoReturnable<Boolean> cir){var c=around_planet$cycle;
         lines.add(Component.translatable("around_planet.carbon.tank",c.carbon.getFluidAmount(),c.carbon.getCapacity()).withStyle(net.minecraft.ChatFormatting.GRAY));
         lines.add(Component.translatable("around_planet.carbon.plants",String.format(java.util.Locale.ROOT,"%.2f",c.units),c.converted).withStyle(net.minecraft.ChatFormatting.GREEN));
+        lines.add(Component.translatable("around_planet.carbon.light",String.format(java.util.Locale.ROOT,"%.2f",c.litUnits),io.github.astelev.around_planet.PlanetConfig.PHOTO_LIGHT.get()).withStyle(c.units>0&&c.litUnits==0?net.minecraft.ChatFormatting.GOLD:net.minecraft.ChatFormatting.GRAY));
         lines.add(Component.translatable("around_planet.carbon.room",c.volume,String.format(java.util.Locale.ROOT,"%.2f",c.concentration())).withStyle(net.minecraft.ChatFormatting.GRAY));
         if(sneak)lines.add(Component.translatable("around_planet.carbon.ports").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
     }

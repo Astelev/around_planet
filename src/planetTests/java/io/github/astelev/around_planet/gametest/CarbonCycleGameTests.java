@@ -78,6 +78,23 @@ public final class CarbonCycleGameTests {
         var plant=f.base().offset(3,2,2);f.level().setBlockAndUpdate(plant.below(),Blocks.FARMLAND.defaultBlockState());f.level().setBlockAndUpdate(plant,Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE,7));f.level().setBlockAndUpdate(plant.above(2),Blocks.GLOWSTONE.defaultBlockState());
         StationaryAirGameTests.readyAir(h,f,60,()->{try{h.assertTrue(!io.github.astelev.around_planet.lifesupport.VacuumEnvironment.outside(f.level(),plant),"Test room unexpectedly in vacuum");h.assertTrue(cycle.converted>0&&cycle.units>=1&&cycle.volume>0,"Ordinary terrestrial greenhouse did not recycle imported CO2");h.assertTrue(cycle.oxygen.getFluidAmount()+cycle.carbon.getFluidAmount()==500,"Terrestrial greenhouse created gas from nothing");h.succeed();}finally{f.clean();}});
     }
+    @GameTest(template="empty",templateNamespace="around_planet",batch="carbonLargeRoom",timeoutTicks=480)
+    public static void largeMoonGreenhouseCountsUnlitPlantsAndLampsRestoreConversion(GameTestHelper h){
+        var level=h.getLevel().getServer().getLevel(io.github.astelev.around_planet.space.MoonSurface.dimension());var system=io.github.astelev.around_planet.space.SpaceOrbitData.get(level.getServer()).system();var chart=io.github.astelev.around_planet.space.MoonSurface.geometry(system);
+        var sun=system.sunlight(io.github.astelev.around_planet.space.CelestialSystem.MOON,io.github.astelev.around_planet.space.SpaceVector.ZERO,level.getGameTime());var night=chart.surface(sun.scale(-chart.radius()));var base=new BlockPos((int)chart.wrapX(night.x()+128),280,(int)night.z());
+        var forced=new java.util.HashSet<net.minecraft.world.level.ChunkPos>();for(int x=-16;x<=32;x+=16)for(int z=-16;z<=32;z+=16){var chunk=new net.minecraft.world.level.ChunkPos(base.offset(x,0,z));forced.add(chunk);level.setChunkForced(chunk.x,chunk.z,true);level.getChunk(chunk.x,chunk.z);}
+        for(int x=0;x<=12;x++)for(int y=0;y<=8;y++)for(int z=0;z<=7;z++)level.setBlockAndUpdate(base.offset(x,y,z),(y==0?Blocks.IRON_BLOCK:x==0||x==12||y==8||z==0||z==7?Blocks.GLASS:Blocks.AIR).defaultBlockState());
+        for(int x=1;x<=8;x++)for(int z=1;z<=6;z++){level.setBlockAndUpdate(base.offset(x,1,z),Blocks.FARMLAND.defaultBlockState());level.setBlockAndUpdate(base.offset(x,2,z),Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE,7));}
+        var source=base.offset(10,1,3);var be=diffuser(level,source);level.setBlockAndUpdate(source.west(),Blocks.REDSTONE_BLOCK.defaultBlockState());var cycle=((CarbonCycle)be).around_planet$carbon();cycle.oxygen.fill(new FluidStack(oxygen(),1000),FluidAction.EXECUTE);cycle.carbon.fill(new FluidStack(CryogenicFluids.CARBON_DIOXIDE.get(),3000),FluidAction.EXECUTE);
+        Runnable clean=()->{for(int x=0;x<=12;x++)for(int y=0;y<=8;y++)for(int z=0;z<=7;z++)level.removeBlock(base.offset(x,y,z),false);for(var chunk:forced)level.setChunkForced(chunk.x,chunk.z,false);};
+        h.runAfterDelay(80,()->{try{
+            h.assertTrue(cycle.volume>=400&&cycle.units>=48,"Large greenhouse did not count its plants volume="+cycle.volume+" units="+cycle.units+" scanned="+cycle.scan.plants.size()+" signal="+level.hasNeighborSignal(source)+" oxygen="+cycle.oxygen.getFluidAmount()+" co2="+cycle.carbon.getFluidAmount()+" processed="+io.github.astelev.around_planet.compat.StationaryAir.processedCells+" rooms="+io.github.astelev.around_planet.compat.StationaryAir.completedRooms+" rejected="+io.github.astelev.around_planet.compat.StationaryAir.rejectedRegions);
+            h.assertTrue(cycle.litUnits==0&&cycle.converted==0,"Night-side greenhouse produced oxygen without lamps");
+            var sample=base.offset(4,2,3);h.assertTrue(io.github.astelev.around_planet.carbon.PhotosynthesisLight.at(level,sample)<PlanetConfig.PHOTO_LIGHT.get(),"Moon night followed terrestrial clock instead of ephemeris");
+            for(int x:java.util.List.of(2,5,8))for(int z:java.util.List.of(2,5))level.setBlockAndUpdate(base.offset(x,4,z),Blocks.GLOWSTONE.defaultBlockState());
+            h.runAfterDelay(100,()->{try{h.assertTrue(cycle.units>=48&&cycle.litUnits>=48&&cycle.converted>0,"Artificial light did not enable large greenhouse photosynthesis total="+cycle.units+" lit="+cycle.litUnits+" output="+cycle.converted);h.succeed();}finally{clean.run();}});
+        }catch(Throwable failure){clean.run();throw failure;}});
+    }
     @GameTest(template="empty",templateNamespace="around_planet",batch="carbonWeights",timeoutTicks=60)
     public static void configurableWeightsAgeLightAndSharedPlantBudget(GameTestHelper h){
         var config=PlanetConfig.PHOTO_PLANTS.get();var light=PlanetConfig.PHOTO_LIGHT.get();var rate=PlanetConfig.PHOTO_RATE.get();

@@ -22,7 +22,7 @@ public final class CarbonClientSmoke {
         if(phase==1&&ticks-start>200){var be=mc.level.getBlockEntity(SOURCE);if(!(be instanceof CarbonCycle gas))return;var c=gas.around_planet$carbon();if(c.volume<=0||c.units<=0)return;
             var lines=new ArrayList<net.minecraft.network.chat.Component>();((com.maxenonyme.createsubmarine.submarine.block.entity.OxygeneDiffuserBlockEntity)be).addToGoggleTooltip(lines,true);var text=lines.stream().map(net.minecraft.network.chat.Component::getString).toList().toString();
             if(c.carbon.getFluidAmount()==0||!text.contains("CO₂")||text.contains("translation{"))throw new AssertionError("Carbon tank/tooltips did not synchronize "+text);
-            AroundPlanet.LOGGER.info("CARBON_CLIENT_PASS nativeDiffuser=true oxygen={} co2={} units={} volume={} concentration={} tooltip={}",c.oxygen.getFluidAmount(),c.carbon.getFluidAmount(),c.units,c.volume,c.concentration(),text);shot(mc,"carbon102-greenhouse.png");phase=2;start=ticks;return;}
+            AroundPlanet.LOGGER.info("CARBON_CLIENT_PASS nativeDiffuser=true oxygen={} co2={} units={} litUnits={} volume={} concentration={} tooltip={}",c.oxygen.getFluidAmount(),c.carbon.getFluidAmount(),c.units,c.litUnits,c.volume,c.concentration(),text);shot(mc,"carbon103-greenhouse.png");phase=2;start=ticks;return;}
         if(phase==2&&ticks-start>30){mc.stop();phase=3;}
     }
     private static void setup(Minecraft mc){var l=mc.getSingleplayerServer().getLevel(io.github.astelev.around_planet.space.MoonSurface.dimension());
