@@ -31,6 +31,7 @@ public abstract class DeepSeasCarbonMixin implements CarbonCycle {
     @Inject(method="loadAdditional",at=@At("RETURN")) private void around_planet$load(CompoundTag n,HolderLookup.Provider r,CallbackInfo ci){around_planet$cycle.load(n,r);}
     @Inject(method="addToGoggleTooltip",at=@At("RETURN")) private void around_planet$goggles(java.util.List<Component> lines,boolean sneak,CallbackInfoReturnable<Boolean> cir){var c=around_planet$cycle;
         lines.add(Component.translatable("around_planet.carbon.tank",c.carbon.getFluidAmount(),c.carbon.getCapacity()).withStyle(net.minecraft.ChatFormatting.GRAY));
+        lines.add(Component.translatable("around_planet.carbon.consumption",c.consumed).withStyle(net.minecraft.ChatFormatting.GOLD));
         lines.add(Component.translatable("around_planet.carbon.plants",String.format(java.util.Locale.ROOT,"%.2f",c.units),c.converted).withStyle(net.minecraft.ChatFormatting.GREEN));
         lines.add(Component.translatable("around_planet.carbon.light",String.format(java.util.Locale.ROOT,"%.2f",c.litUnits),io.github.astelev.around_planet.PlanetConfig.PHOTO_LIGHT.get()).withStyle(c.units>0&&c.litUnits==0?net.minecraft.ChatFormatting.GOLD:net.minecraft.ChatFormatting.GRAY));
         lines.add(Component.translatable("around_planet.carbon.room",c.volume,String.format(java.util.Locale.ROOT,"%.2f",c.concentration())).withStyle(net.minecraft.ChatFormatting.GRAY));

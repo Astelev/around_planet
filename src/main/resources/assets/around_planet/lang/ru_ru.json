@@ -299,5 +299,6 @@
   "around_planet.threshold.installed": "Точная шестерня уже установлена.",
   "around_planet.threshold.unfinished": "Нужна готовая точная шестерня из любого материала.",
   "block.around_planet.chlorella": "Хлорелла",
-  "item.around_planet.chlorella_bucket": "Ведро с хлореллой"
+  "item.around_planet.chlorella_bucket": "Ведро с хлореллой",
+  "around_planet.carbon.consumption": "Расход O₂ → CO₂: %s мБ/с"
 }

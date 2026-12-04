@@ -299,5 +299,6 @@
   "around_planet.threshold.installed": "Precision gear is already installed.",
   "around_planet.threshold.unfinished": "Use a finished precision gear made from any material.",
   "block.around_planet.chlorella": "Chlorella",
-  "item.around_planet.chlorella_bucket": "Bucket of Chlorella"
+  "item.around_planet.chlorella_bucket": "Bucket of Chlorella",
+  "around_planet.carbon.consumption": "O₂ → CO₂ consumption: %s mB/s"
 }

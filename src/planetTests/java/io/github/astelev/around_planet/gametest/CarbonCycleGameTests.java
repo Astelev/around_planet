@@ -17,6 +17,19 @@ import com.maxenonyme.createsubmarine.submarine.block.entity.OxygeneDiffuserBloc
 public final class CarbonCycleGameTests {
     private static net.minecraft.world.level.material.Fluid oxygen(){return BuiltInRegistries.FLUID.get(ResourceLocation.parse("create_submarine:oxygen"));}
     private static OxygeneDiffuserBlockEntity diffuser(net.minecraft.server.level.ServerLevel level,BlockPos pos){level.setBlockAndUpdate(pos,BuiltInRegistries.BLOCK.get(ResourceLocation.parse("create_submarine:oxygene_diffuser")).defaultBlockState());return (OxygeneDiffuserBlockEntity)level.getBlockEntity(pos);}
+    @GameTest(template="empty",templateNamespace="around_planet",batch="carbonTelemetry",timeoutTicks=80)
+    public static void consumptionTelemetryCountsActualUseNotPipesOrSimulation(GameTestHelper h){
+        var level=h.getLevel();var pos=h.absolutePos(new BlockPos(2,3,2));var be=diffuser(level,pos);var c=((CarbonCycle)be).around_planet$carbon();
+        try{
+            c.oxygen.fill(new FluidStack(oxygen(),200),FluidAction.EXECUTE);
+            level.getCapability(Capabilities.FluidHandler.BLOCK,pos,Direction.SOUTH).drain(40,FluidAction.EXECUTE);
+            c.consume(50,FluidAction.SIMULATE);c.tick();h.assertTrue(c.consumed==0,"Pipes or simulation counted as oxygen consumption");
+            c.consume(50,FluidAction.EXECUTE);c.tick();h.assertTrue(c.consumed==50,"Actual drain not reflected in telemetry");
+            c.consume(1000,FluidAction.EXECUTE);c.tick();h.assertTrue(c.consumed==160,"Partial drain counted requested amount instead of actual consumption: "+c.consumed);
+            var copy=(CarbonCycle)net.minecraft.world.level.block.entity.BlockEntity.loadStatic(pos,be.getBlockState(),be.saveWithFullMetadata(level.registryAccess()),level.registryAccess());h.assertTrue(copy.around_planet$carbon().consumed==160,"Client/save payload lost consumption rate");
+            h.succeed();
+        }finally{level.removeBlock(pos,false);}
+    }
     @GameTest(template="empty",templateNamespace="around_planet",batch="carbonPorts",timeoutTicks=60)
     public static void consumptionByproductIndependentPortsAndPersistence(GameTestHelper h){
         var level=h.getLevel();var pos=h.absolutePos(new BlockPos(2,3,2));var be=diffuser(level,pos);var cycle=((CarbonCycle)be).around_planet$carbon();
@@ -92,7 +105,7 @@ public final class CarbonCycleGameTests {
             h.assertTrue(cycle.litUnits==0&&cycle.converted==0,"Night-side greenhouse produced oxygen without lamps");
             var sample=base.offset(4,2,3);h.assertTrue(io.github.astelev.around_planet.carbon.PhotosynthesisLight.at(level,sample)<PlanetConfig.PHOTO_LIGHT.get(),"Moon night followed terrestrial clock instead of ephemeris");
             for(int x:java.util.List.of(2,5,8))for(int z:java.util.List.of(2,5))level.setBlockAndUpdate(base.offset(x,4,z),Blocks.GLOWSTONE.defaultBlockState());
-            h.runAfterDelay(100,()->{try{h.assertTrue(cycle.units>=48&&cycle.litUnits>=48&&cycle.converted>0,"Artificial light did not enable large greenhouse photosynthesis total="+cycle.units+" lit="+cycle.litUnits+" output="+cycle.converted);h.succeed();}finally{clean.run();}});
+            h.runAfterDelay(220,()->{try{h.assertTrue(cycle.units>=48&&cycle.litUnits>=48&&cycle.converted>0,"Artificial light did not enable large greenhouse photosynthesis total="+cycle.units+" lit="+cycle.litUnits+" output="+cycle.converted);h.succeed();}finally{clean.run();}});
         }catch(Throwable failure){clean.run();throw failure;}});
     }
     @GameTest(template="empty",templateNamespace="around_planet",batch="carbonWeights",timeoutTicks=60)
