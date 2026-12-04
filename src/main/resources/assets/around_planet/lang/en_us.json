@@ -286,5 +286,11 @@
   "around_planet.suit.hud_off": "HUD: disabled",
   "around_planet.suit.engine": "Engine %s: %s N",
   "around_planet.suit.reserve": "Oxygen reserve: %s s",
-  "key.around_planet.helmet_settings": "Spacesuit helmet settings"
+  "key.around_planet.helmet_settings": "Spacesuit helmet settings",
+  "fluid_type.around_planet.carbon_dioxide": "Carbon Dioxide",
+  "item.around_planet.carbon_dioxide_bucket": "Carbon Dioxide Bucket",
+  "around_planet.carbon.tank": "CO₂: %s / %s mB",
+  "around_planet.carbon.plants": "Plant units: %s; conversion: %s mB/s",
+  "around_planet.carbon.room": "Room: %s m³; CO₂: %s%%",
+  "around_planet.carbon.ports": "South: oxygen output. Other sides: CO₂ output. Both gases can enter any side."
 }

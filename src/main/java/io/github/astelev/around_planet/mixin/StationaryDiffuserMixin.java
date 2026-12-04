@@ -21,5 +21,6 @@ public abstract class StationaryDiffuserMixin {
       OxygeneDiffuserBlockEntity source,
       CallbackInfo ci) {
     io.github.astelev.around_planet.compat.StationaryAir.sourceTick(source);
+    ((io.github.astelev.around_planet.carbon.CarbonCycle)source).around_planet$carbon().tick();
   }
 }

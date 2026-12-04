@@ -286,5 +286,11 @@
   "around_planet.suit.hud_off": "Оверлей: выключен",
   "around_planet.suit.engine": "Двигатель %s: %s Н",
   "around_planet.suit.reserve": "Запас кислорода: %s с",
-  "key.around_planet.helmet_settings": "Настройки шлема скафандра"
+  "key.around_planet.helmet_settings": "Настройки шлема скафандра",
+  "fluid_type.around_planet.carbon_dioxide": "Углекислый газ",
+  "item.around_planet.carbon_dioxide_bucket": "Ведро углекислого газа",
+  "around_planet.carbon.tank": "CO₂: %s / %s мБ",
+  "around_planet.carbon.plants": "Единицы растений: %s; переработка: %s мБ/с",
+  "around_planet.carbon.room": "Комната: %s м³; CO₂: %s%%",
+  "around_planet.carbon.ports": "Юг: выход O₂. Остальные стороны: выход CO₂. Вход обоих газов с любой стороны."
 }

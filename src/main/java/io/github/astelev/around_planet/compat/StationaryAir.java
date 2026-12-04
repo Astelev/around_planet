@@ -30,8 +30,11 @@ public final class StationaryAir {
   public static void sourceTick(BlockEntity be) {
     if (!(be.getLevel() instanceof ServerLevel level)
         || be.isRemoved()
-        || !PlanetConfig.STATIONARY_AIR.get()
-        || !VacuumEnvironment.outside(level, be.getBlockPos())) return;
+        || !PlanetConfig.STATIONARY_AIR.get()) return;
+    boolean carbonRoom=be instanceof OxygeneDiffuserBlockEntity diffuser
+        && PlanetConfig.CARBON_CYCLE.get() && level.hasNeighborSignal(be.getBlockPos())
+        && (diffuser.oxygenTank.getFluidAmount()>0 || ((io.github.astelev.around_planet.carbon.CarbonCycle)be).around_planet$carbon().carbon.getFluidAmount()>0);
+    if(!carbonRoom&&!VacuumEnvironment.outside(level,be.getBlockPos()))return;
     if (Sable.HELPER.getContaining(level, be.getBlockPos()) != null) return;
     boolean creative =
         be instanceof HullControllerBlockEntity
@@ -47,10 +50,21 @@ public final class StationaryAir {
     }
     source.lastTick = level.getGameTime();
     if (!creative && source.live(level) && level.getGameTime() % 20 == 0) {
-      ((OxygeneDiffuserBlockEntity) be).oxygenTank.drain(50, IFluidHandler.FluidAction.EXECUTE);
+      ((io.github.astelev.around_planet.carbon.CarbonCycle)be).around_planet$carbon().consume(50, IFluidHandler.FluidAction.EXECUTE);
       be.setChanged();
     }
     manager.enqueue(source);
+  }
+
+  /** Geometry remains available to a powered greenhouse when its oxygen output is being extracted. */
+  public static DiffuserPlantRooms.Geometry plantRoom(BlockEntity be) {
+    if (!(be.getLevel() instanceof ServerLevel level)) return null;
+    var manager=LEVELS.get(level);if(manager==null)return null;
+    var source=manager.sources.get(be.getBlockPos());
+    if(source==null||source.entity!=be||source.dirty||source.rooms.isEmpty()||!source.scanReady(level))return null;
+    int size=0;for(var room:source.rooms)size+=room.size();
+    var rooms=java.util.List.copyOf(source.rooms);
+    return new DiffuserPlantRooms.Geometry(source,source.revision,size,()->rooms.stream().flatMap(room->java.util.stream.StreamSupport.stream(room.spliterator(),false).map(BlockPos::of)).iterator());
   }
 
   public static boolean breathable(ServerLevel level, BlockPos pos, boolean adjacent) {
@@ -75,7 +89,6 @@ public final class StationaryAir {
     var manager = LEVELS.get(level);
     if (manager == null) return;
     if (!PlanetConfig.STATIONARY_AIR.get()
-        || !PlanetConfig.VACUUM.get()
         || manager.radius != PlanetConfig.AIR_SCAN_RADIUS.get()
         || manager.limit != PlanetConfig.AIR_ROOM_LIMIT.get()) {
       LEVELS.remove(level);
@@ -90,7 +103,7 @@ public final class StationaryAir {
     while (budget > 0 && !manager.ready.isEmpty() && System.nanoTime() < deadline) {
       var source = manager.ready.removeFirst();
       source.queued = false;
-      if (manager.sources.get(source.pos) != source || !source.live(level)) continue;
+      if (manager.sources.get(source.pos) != source || !source.scanReady(level)) continue;
       int used = source.step(level, manager.radius, manager.limit, Math.min(128, budget), deadline);
       budget -= used;
       manager.enqueue(source);
@@ -177,7 +190,7 @@ public final class StationaryAir {
     final List<LongOpenHashSet> rooms = new ArrayList<>();
     final LongOpenHashSet covered = new LongOpenHashSet();
     final ArrayDeque<BlockPos> seeds = new ArrayDeque<>();
-    long lastTick;
+    long lastTick,revision;
     boolean dirty = true, queued;
     final ArrayDeque<Job> jobs = new ArrayDeque<>();
 
@@ -194,6 +207,8 @@ public final class StationaryAir {
           && level.getBlockEntity(pos) == entity;
     }
 
+    boolean scanReady(ServerLevel level) {return present(level)&&(creative||level.hasNeighborSignal(pos));}
+
     boolean live(ServerLevel level) {
       return present(level)
           && (creative
@@ -209,6 +224,7 @@ public final class StationaryAir {
     }
 
     void invalidate() {
+      revision++;
       dirty = true;
       rooms.clear();
       covered.clear();

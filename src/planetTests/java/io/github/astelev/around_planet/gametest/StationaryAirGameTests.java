@@ -136,7 +136,10 @@ public final class StationaryAirGameTests {
   }
 
   static Fixture room(GameTestHelper h, int x, boolean creative) {
-    var level = h.getLevel().getServer().getLevel(MoonSurface.dimension());
+    return room(h,x,creative,h.getLevel().getServer().getLevel(MoonSurface.dimension()));
+  }
+
+  static Fixture room(GameTestHelper h, int x, boolean creative, ServerLevel level) {
     var base = new BlockPos(x, 280, 512);
     var forced = new HashSet<net.minecraft.world.level.ChunkPos>();
     for (int xx = -16; xx <= 24; xx += 16)

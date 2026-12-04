@@ -12,6 +12,10 @@ public final class PlanetConfig {
     public static final ModConfigSpec.IntValue MOON_LANDING,SPACE_ENTRY,SPACE_Y,SKY_DARKEN,ATMOSPHERE_TOP,ATMOSPHERE_BOTTOM, ACTIVATION, RADIUS,SNAPSHOT_INTERVAL,SNAPSHOT_BUDGET,DH_PREVIEW,SHIP_BAND,GUARD_MARGIN,TERRAIN_BAND,MESH_MIB,MESH_SECTIONS,PROGRESSIVE_DETAIL,PROGRESSIVE_RADIUS,PROGRESSIVE_PENDING;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> OXYGEN_BLOCKS,SPACESUIT_CHEST_REPLACEMENTS;
     public static final ModConfigSpec.BooleanValue VACUUM_WATER;
+    public static final ModConfigSpec.BooleanValue CARBON_CYCLE;
+    public static final ModConfigSpec.IntValue CARBON_CAPACITY,PHOTO_LIGHT,PHOTO_SCAN_BUDGET;
+    public static final ModConfigSpec.DoubleValue PHOTO_RATE;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> PHOTO_PLANTS;
     public static final ModConfigSpec.IntValue DEEP_SEAS_OXYGEN_PER_WATER;
     public static final ModConfigSpec.BooleanValue ELECTROLYZER_HYDROGEN,LIQUEFIER_ENABLED,BUILTIN_LIQUEFACTION;
     public static final ModConfigSpec.BooleanValue GAS_RECIPES;
@@ -110,6 +114,14 @@ public final class PlanetConfig {
         DEEP_SEAS_OXYGEN_PER_WATER=b.comment("Deep Seas electrolyzer oxygen volume per water volume. 8 = 10 mB water -> 80 mB oxygen per native 250 FE cycle. 1 restores native 1:1. Output room is checked before consuming water or energy; Deep Seas remains optional.").defineInRange("deepSeasOxygenPerWater",8,1,400);
         OXYGEN_BLOCKS=b.comment("Block IDs or #block_tags requiring external oxygen. Server block-entity, scheduled and random ticks pause in vacuum, fire is extinguished and lit/heat indicators turn off. Deep Seas oxygenated rooms allow operation. Unknown optional IDs are allowed. Machines driven by custom physics handlers may require their own mod integration. Rocket engines carrying oxidizer should not be listed.").defineListAllowEmpty("oxygenDependentBlocks",java.util.List.of("minecraft:furnace","minecraft:blast_furnace","minecraft:smoker","minecraft:campfire","minecraft:soul_campfire","minecraft:fire","minecraft:soul_fire","create:blaze_burner","create:lit_blaze_burner","create:copper_backtank","create:netherite_backtank","aeroengineering:engine_combustor","aeroengineering:engine_afterburner","aeroengineering:airflow_engine_afterburner"),()->"minecraft:furnace",v->v instanceof String id && net.minecraft.resources.ResourceLocation.tryParse(id.startsWith("#")?id.substring(1):id)!=null);
         b.defineInRange("backtankOxygenRevision",1,1,1);
+        b.push("carbonCycle");
+        CARBON_CYCLE=b.comment("Deep Seas diffusers turn oxygen they actually consume into CO2 (1:1 volume). Plants in their sealed room regenerate oxygen. Excess CO2 is vented automatically; rooms retain native breathing behavior.").define("enabled",true);
+        CARBON_CAPACITY=b.comment("CO2 storage per ordinary Deep Seas diffuser in mB. Existing oxygen tank remains native. Excess produced gas is automatically vented.").defineInRange("carbonCapacityMb",8000,1000,1000000);
+        PHOTO_RATE=b.comment("Maximum mB of CO2 converted to oxygen per effective plant unit per second, with enough CO2, oxygen output space and light. Multiple diffusers share each plant's production budget.").defineInRange("mbPerPlantUnitPerSecond",1.0,0.0,1000.0);
+        PHOTO_LIGHT=b.comment("Minimum raw light for photosynthesis; artificial lamps also work.").defineInRange("minimumLight",9,0,15);
+        PHOTO_SCAN_BUDGET=b.comment("Maximum room-cell/neighbor samples per server-level tick for shared incremental plant scans; also limited to 2 ms. No chunks are forced to load.").defineInRange("scanSamplesPerTick",2048,64,32768);
+        PHOTO_PLANTS=b.comment("Block ID or #block_tag = effective units. Explicit IDs override tags, first matching tag wins. Crops scale from 25% when planted to 100% when mature. Leaves are counted only where exposed to the room.").defineListAllowEmpty("plantUnits",java.util.List.of("minecraft:wheat=1","minecraft:carrots=1","minecraft:potatoes=1","minecraft:beetroots=0.75","minecraft:melon_stem=0.75","minecraft:pumpkin_stem=0.75","minecraft:sugar_cane=0.75","minecraft:bamboo=0.5","minecraft:kelp=0.75","minecraft:kelp_plant=0.75","minecraft:seagrass=0.5","minecraft:vine=0.25","#minecraft:saplings=0.5","#minecraft:leaves=0.25","#minecraft:flowers=0.25"),()->"minecraft:wheat=1",io.github.astelev.around_planet.carbon.PlantWeights::valid);
+        b.pop();
         b.push("stationaryRooms");
         STATIONARY_AIR=b.comment("Deep Seas oxygenators also supply sealed rooms made from ordinary world blocks in vacuum. Uses native Deep Seas hull seals; never loads chunks.").define("enabled",true);
         AIR_ROOM_LIMIT=b.comment("Maximum connected passable cells per stationary room. Larger/open regions are treated as vacuum.").defineInRange("maxRoomCells",32768,64,262144);
