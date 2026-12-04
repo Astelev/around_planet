@@ -33,11 +33,12 @@ public final class DiffuserCarbon {
     public void tick(){
         if(!(owner.getLevel() instanceof ServerLevel level)||!present())return;
         int capacity=PlanetConfig.CARBON_CAPACITY.get();if(carbon.getCapacity()!=capacity){carbon.setCapacity(capacity);if(carbon.getFluidAmount()>capacity)carbon.setFluid(carbon.getFluid().copyWithAmount(capacity));changed();}
-        long now=level.getGameTime();int rate=consumption.rate(now);if(consumed!=rate){consumed=rate;changed();}boolean enabled=PlanetConfig.CARBON_CYCLE.get()&&level.hasNeighborSignal(owner.getBlockPos());
+        long now=level.getGameTime();int rate=consumption.rate(now);if(consumed!=rate){consumed=rate;changed();}boolean enabled=(PlanetConfig.CARBON_CYCLE.get()||PlanetConfig.MACHINE_OXYGEN.get())&&level.hasNeighborSignal(owner.getBlockPos());
         var geometry=enabled?io.github.astelev.around_planet.compat.DiffuserPlantRooms.find(owner):null;
         scan.geometry(geometry,now);volume=geometry==null?0:geometry.volume();
         if(now/20!=lastSecond){lastSecond=now/20;units=geometry==null?0:scan.units;litUnits=geometry==null?0:scan.litUnits;converted=0;
-            if(geometry!=null){int room=Math.min(carbon.getFluidAmount(),oxygen.getSpace());if(room>0){double earned=io.github.astelev.around_planet.compat.DiffuserPhotosynthesis.allocate(level,scan.plants,Math.max(0,room-credit));credit+=earned;int n=Math.min(room,(int)Math.floor(credit+1e-9));if(n>0){var oxygenFluid=net.minecraft.core.registries.BuiltInRegistries.FLUID.get(net.minecraft.resources.ResourceLocation.parse("create_submarine:oxygen"));converted=oxygen.fill(new FluidStack(oxygenFluid,n),IFluidHandler.FluidAction.EXECUTE);carbon.drain(converted,IFluidHandler.FluidAction.EXECUTE);credit-=converted;}}}
+            io.github.astelev.around_planet.compat.RoomMachineOxygen.enqueue(this,geometry);
+            if(PlanetConfig.CARBON_CYCLE.get()&&geometry!=null){int room=Math.min(carbon.getFluidAmount(),oxygen.getSpace());if(room>0){double earned=io.github.astelev.around_planet.compat.DiffuserPhotosynthesis.allocate(level,scan.plants,Math.max(0,room-credit));credit+=earned;int n=Math.min(room,(int)Math.floor(credit+1e-9));if(n>0){var oxygenFluid=net.minecraft.core.registries.BuiltInRegistries.FLUID.get(net.minecraft.resources.ResourceLocation.parse("create_submarine:oxygen"));converted=oxygen.fill(new FluidStack(oxygenFluid,n),IFluidHandler.FluidAction.EXECUTE);carbon.drain(converted,IFluidHandler.FluidAction.EXECUTE);credit-=converted;}}}
             // Sunlight is never banked beyond the sub-mB fraction of an actual conversion.
             credit=Double.isFinite(credit)?Math.clamp(credit,0,.999999999):0;changed();
         }

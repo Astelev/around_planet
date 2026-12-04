@@ -31,6 +31,11 @@ public final class VacuumCreateMachines {
     }
   }
 
+  public static boolean working(BlockEntity entity) {
+    if(entity instanceof com.simibubi.create.content.equipment.armor.BacktankBlockEntity tank&&tank.getComparatorOutput()>=15)return false;
+    return entity instanceof com.simibubi.create.content.kinetics.base.KineticBlockEntity kinetic&&kinetic.getSpeed()!=0&&!kinetic.isOverStressed();
+  }
+
   public static void resume(BlockEntity entity) {
     if (entity instanceof GeneratingKineticBlockEntity source) source.updateGeneratedRotation();
   }

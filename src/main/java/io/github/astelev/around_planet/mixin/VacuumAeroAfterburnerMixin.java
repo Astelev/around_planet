@@ -10,7 +10,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(
     targets = "com.cxw.aeroengineering.content.blockentity.EngineAfterburnerBlockEntity",
     remap = false)
-public abstract class VacuumAeroAfterburnerMixin {
+public abstract class VacuumAeroAfterburnerMixin implements io.github.astelev.around_planet.carbon.OxygenMachineActivity {
+  @Shadow public abstract boolean isFlameVisible();
+  public boolean around_planet$usingOxygen(){return isFlameVisible();}
   @Inject(
       method = {"isAfterburnerSignalActive", "isFlameVisible"},
       at = @At("HEAD"),

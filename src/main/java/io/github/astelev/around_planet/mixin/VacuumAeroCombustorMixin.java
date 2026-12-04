@@ -11,7 +11,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(
     targets = "com.cxw.aeroengineering.content.blockentity.EngineCombustorBlockEntity",
     remap = false)
-public abstract class VacuumAeroCombustorMixin {
+public abstract class VacuumAeroCombustorMixin implements io.github.astelev.around_planet.carbon.OxygenMachineActivity {
+  @Shadow public abstract net.neoforged.neoforge.fluids.FluidStack getStoredFluid();
+  @Shadow public abstract double getTotalFuelConsumptionRate();
+  public boolean around_planet$usingOxygen(){return !getStoredFluid().isEmpty()&&getTotalFuelConsumptionRate()>0;}
   @Unique
   private boolean around_planet$vacuum() {
     var be = (BlockEntity) (Object) this;

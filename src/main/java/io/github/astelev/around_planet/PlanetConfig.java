@@ -3,6 +3,9 @@ package io.github.astelev.around_planet;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class PlanetConfig {
+    public static final ModConfigSpec.BooleanValue MACHINE_OXYGEN;
+    public static final ModConfigSpec.IntValue MACHINE_OXYGEN_RATE;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> MACHINE_OXYGEN_RATES;
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.ConfigValue<Integer> PLANET_SIZE;
     public static final java.util.function.IntSupplier BOUNDARY=()->PlanetConfig.PLANET_SIZE.get()/2,BOUNDARY_Z=BOUNDARY;
@@ -114,6 +117,11 @@ public final class PlanetConfig {
         DEEP_SEAS_OXYGEN_PER_WATER=b.comment("Deep Seas electrolyzer oxygen volume per water volume. 8 = 10 mB water -> 80 mB oxygen per native 250 FE cycle. 1 restores native 1:1. Output room is checked before consuming water or energy; Deep Seas remains optional.").defineInRange("deepSeasOxygenPerWater",8,1,400);
         OXYGEN_BLOCKS=b.comment("Block IDs or #block_tags requiring external oxygen. Server block-entity, scheduled and random ticks pause in vacuum, fire is extinguished and lit/heat indicators turn off. Deep Seas oxygenated rooms allow operation. Unknown optional IDs are allowed. Machines driven by custom physics handlers may require their own mod integration. Rocket engines carrying oxidizer should not be listed.").defineListAllowEmpty("oxygenDependentBlocks",java.util.List.of("minecraft:furnace","minecraft:blast_furnace","minecraft:smoker","minecraft:campfire","minecraft:soul_campfire","minecraft:fire","minecraft:soul_fire","create:blaze_burner","create:lit_blaze_burner","create:copper_backtank","create:netherite_backtank","aeroengineering:engine_combustor","aeroengineering:engine_afterburner","aeroengineering:airflow_engine_afterburner"),()->"minecraft:furnace",v->v instanceof String id && net.minecraft.resources.ResourceLocation.tryParse(id.startsWith("#")?id.substring(1):id)!=null);
         b.defineInRange("backtankOxygenRevision",1,1,1);
+        b.push("machineOxygen");
+        MACHINE_OXYGEN=b.comment("Extra diffuser oxygen consumption for active oxygenDependentBlocks in sealed rooms in otherwise airless environments. Shared machines are charged once across diffusers. Does not change the native 50 mB/s base cost.").define("enabled",true);
+        MACHINE_OXYGEN_RATE=b.comment("Additional mB of oxygen per second per active configured machine. Idle/unlit machines use nothing. 0 disables the default cost.").defineInRange("defaultMbPerSecond",10,0,10000);
+        MACHINE_OXYGEN_RATES=b.comment("Optional block ID or #block_tag = mB/s overrides. Explicit IDs override tags; first matching tag wins. Only blocks in oxygenDependentBlocks qualify. 0 exempts a block.").defineListAllowEmpty("blockRates",java.util.List.of(),()->"minecraft:furnace=10",io.github.astelev.around_planet.carbon.MachineOxygenRules::valid);
+        b.pop();
         b.push("carbonCycle");
         CARBON_CYCLE=b.comment("Deep Seas diffusers turn oxygen they actually consume into CO2 (1:1 volume). Plants in their sealed room regenerate oxygen. Excess CO2 is vented automatically; rooms retain native breathing behavior.").define("enabled",true);
         CARBON_CAPACITY=b.comment("CO2 storage per ordinary Deep Seas diffuser in mB. Existing oxygen tank remains native. Excess produced gas is automatically vented.").defineInRange("carbonCapacityMb",8000,1000,1000000);

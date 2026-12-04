@@ -139,6 +139,7 @@ if (providers.gradleProperty('planetTests').isPresent()) {
             if (providers.gradleProperty('planetManufacturingTests').isPresent()) systemProperty 'around_planet.manufacturingTests', 'true'
             if (providers.gradleProperty('planetChlorellaTests').isPresent()) systemProperty 'around_planet.chlorellaTests', 'true'
             if (providers.gradleProperty('planetPrecisionSwitchTests').isPresent()) systemProperty 'around_planet.precisionSwitchTests', 'true'
+            if (providers.gradleProperty('planetMachineOxygenTests').isPresent()) systemProperty 'around_planet.machineOxygenTests', 'true'
             if (providers.gradleProperty('planetCarbonTests').isPresent()) systemProperty 'around_planet.carbonTests', 'true'
             if (providers.gradleProperty('planetSpacesuitTests').isPresent()) systemProperty 'around_planet.spacesuitTests', 'true'
             if (providers.gradleProperty('planetPressureTests').isPresent()) systemProperty 'around_planet.pressureTests', 'true'
