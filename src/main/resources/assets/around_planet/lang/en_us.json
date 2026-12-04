@@ -297,5 +297,7 @@
   "around_planet.threshold.amount": "%s mB",
   "around_planet.threshold.upgraded": "Precision gear installed: fluid thresholds now use millibuckets (Shift: 10 mB).",
   "around_planet.threshold.installed": "Precision gear is already installed.",
-  "around_planet.threshold.unfinished": "Use a finished precision gear made from any material."
+  "around_planet.threshold.unfinished": "Use a finished precision gear made from any material.",
+  "block.around_planet.chlorella": "Chlorella",
+  "item.around_planet.chlorella_bucket": "Bucket of Chlorella"
 }

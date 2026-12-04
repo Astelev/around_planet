@@ -21,6 +21,7 @@ public final class AroundPlanet {
         bus.addListener(io.github.astelev.around_planet.network.SpaceStatusPayload::register);
         bus.addListener(io.github.astelev.around_planet.network.VacuumPayload::register);
         io.github.astelev.around_planet.suit.SpacesuitRegistry.register(bus);
+        io.github.astelev.around_planet.chlorella.ChlorellaRegistry.register(bus);
         bus.addListener(io.github.astelev.around_planet.network.HelmetSettingsPayload::register);
         bus.addListener(io.github.astelev.around_planet.network.ShipSyncProbePayload::register);
         bus.addListener(io.github.astelev.around_planet.network.TankGaugeConfigurePayload::register);
