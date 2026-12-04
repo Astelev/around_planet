@@ -95,7 +95,9 @@
     "PondusPressureInventoryMixin",
     "ShipMiningActionMixin",
     "ShipMiningResultMixin",
-    "ShipDisassemblyTraceMixin"
+    "ShipDisassemblyTraceMixin",
+    "ThresholdPrecisionMixin",
+    "ThresholdPrecisionDropsMixin"
   ],
   "injectors": {
     "defaultRequire": 1
@@ -167,6 +169,7 @@
     "AeroLunarVisualMixin",
     "CloudPipelineStateMixin",
     "CloudDhEventsMixin",
-    "ShipMiningClientMixin"
+    "ShipMiningClientMixin",
+    "ThresholdPrecisionScreenMixin"
   ]
 }

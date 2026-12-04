@@ -293,5 +293,9 @@
   "around_planet.carbon.plants": "Единицы растений: %s; переработка: %s мБ/с",
   "around_planet.carbon.room": "Комната: %s м³; CO₂: %s%%",
   "around_planet.carbon.ports": "Юг: выход O₂. Остальные стороны: выход CO₂. Вход обоих газов с любой стороны.",
-  "around_planet.carbon.light": "Освещённые единицы: %s; нужен свет: %s"
+  "around_planet.carbon.light": "Освещённые единицы: %s; нужен свет: %s",
+  "around_planet.threshold.amount": "%s мБ",
+  "around_planet.threshold.upgraded": "Точная шестерня установлена: пороги жидкостей в миллибакетах (Shift: 10 мБ).",
+  "around_planet.threshold.installed": "Точная шестерня уже установлена.",
+  "around_planet.threshold.unfinished": "Нужна готовая точная шестерня из любого материала."
 }

@@ -293,5 +293,9 @@
   "around_planet.carbon.plants": "Plant units: %s; conversion: %s mB/s",
   "around_planet.carbon.room": "Room: %s m³; CO₂: %s%%",
   "around_planet.carbon.ports": "South: oxygen output. Other sides: CO₂ output. Both gases can enter any side.",
-  "around_planet.carbon.light": "Lit plant units: %s; required light: %s"
+  "around_planet.carbon.light": "Lit plant units: %s; required light: %s",
+  "around_planet.threshold.amount": "%s mB",
+  "around_planet.threshold.upgraded": "Precision gear installed: fluid thresholds now use millibuckets (Shift: 10 mB).",
+  "around_planet.threshold.installed": "Precision gear is already installed.",
+  "around_planet.threshold.unfinished": "Use a finished precision gear made from any material."
 }
