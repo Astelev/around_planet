@@ -12,5 +12,5 @@ public final class MarsBiomeSource extends BiomeSource {
  public MarsTerrain terrain(){double earth=io.github.astelev.around_planet.PlanetConfig.SPEC.isLoaded()?io.github.astelev.around_planet.PlanetConfig.PLANET_SIZE.get():131072;return new MarsTerrain(io.github.astelev.around_planet.space.MarsSurface.circumference(earth),seed);}
  @Override protected MapCodec<? extends BiomeSource> codec(){return CODEC;}
  @Override protected Stream<Holder<Biome>> collectPossibleBiomes(){return Stream.of(dunes,craters,mountains,lake,river,polar);}
- @Override public Holder<Biome> getNoiseBiome(int x,int y,int z,Climate.Sampler sampler){return switch(terrain().sample(x*4.0,z*4.0).region()){case DUNES->dunes;case CRATERS->craters;case MOUNTAINS->mountains;case LAKE->lake;case RIVER->river;case POLAR->polar;};}
+ @Override public Holder<Biome> getNoiseBiome(int x,int y,int z,Climate.Sampler sampler){return switch(terrain().region(x*4.0,z*4.0)){case DUNES->dunes;case CRATERS->craters;case MOUNTAINS->mountains;case LAKE->lake;case RIVER->river;case POLAR->polar;};}
 }

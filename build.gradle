@@ -164,7 +164,8 @@ if (providers.gradleProperty('planetTests').isPresent()) {
 if (providers.gradleProperty('planetClientSmoke').isPresent()) {
     sourceSets {
         planetClientSmoke {
-            if (project.providers.gradleProperty('planetMarsSmoke').isPresent()) java.include('**/MarsClientSmoke.java')
+            if (project.providers.gradleProperty('planetMarsTerrainSmoke').isPresent()) java.include('**/MarsTerrainClientSmoke.java')
+            else if (project.providers.gradleProperty('planetMarsSmoke').isPresent()) java.include('**/MarsClientSmoke.java')
             else if (project.providers.gradleProperty('planetChlorellaSmoke').isPresent()) java.include('**/ChlorellaClientSmoke.java')
             else if (project.providers.gradleProperty('planetThresholdSmoke').isPresent()) java.include('**/ThresholdClientSmoke.java')
             else if (project.providers.gradleProperty('planetCarbonSmoke').isPresent()) java.include('**/CarbonClientSmoke.java')
