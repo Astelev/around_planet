@@ -18,9 +18,10 @@ public final class SpaceSkyRenderer {
         ensureMeshes();var state=new SpaceState(new SpaceVector(p.x(),p.y(),p.z()),new SpaceVector(p.vx(),p.vy(),p.vz()));
         if(!p.returning())state=new SpaceTrajectory("around_planet:render",0,state,p.mu()).afterSeconds(SpaceHud.age(partial));
         var mc=net.minecraft.client.Minecraft.getInstance();long tick=mc.level.getGameTime();var sys=p.system();
+        var basis=p.frame();if(surface){var delta=new PlanetSpin(BodyRotation.at(sys,p.primary(),tick).omega()*SpaceHud.age(partial),0);state=new SpaceState(delta.rotate(state.position()),delta.rotate(state.velocity()));basis=new SpaceFrame(delta.rotate(basis.east()),delta.rotate(basis.up()),delta.rotate(basis.south()));}
         if(sys!=null)state=sys.global(p.primary(),state,tick);
-        var cam=camera.getPosition();var observer=SpaceEnvironment.observer(state,p.frame(),new SpaceVector(cam.x,cam.y,cam.z),p.anchor());
-        var basis=p.frame();var inverse=inverse(basis);var sky=new Matrix4f(view).mul(inverse);
+        var cam=camera.getPosition();var observer=SpaceEnvironment.observer(state,basis,new SpaceVector(cam.x,cam.y,cam.z),p.anchor());
+        var inverse=inverse(basis);var sky=new Matrix4f(view).mul(inverse);
         float fogStart=RenderSystem.getShaderFogStart(),fogEnd=RenderSystem.getShaderFogEnd();
         SurfaceRenderState.sky(true);
         try {
@@ -34,7 +35,7 @@ public final class SpaceSkyRenderer {
                 if(CelestialSystem.SUN.equals(body.primary())){drawSun(sky,projection,body.observer(),body.radius());continue;}
                 var center=basis.toLocal(body.observer().scale(-100/distance));var model=new Matrix4f(view).translate((float)center.x(),(float)center.y(),(float)center.z()).mul(inverse).scale((float)(100*body.radius()/distance));
                 RenderSystem.disableBlend();RenderSystem.enableCull();boolean martian=CelestialSystem.MARS.equals(body.primary()),lunar=CelestialSystem.MOON.equals(body.primary())||martian;
-                if(planetShader!=null){if(martian)MarsAtlasTexture.bind(planetShader);else if(lunar)MoonAtlasTexture.bind(planetShader);else PlanetAtlasTexture.bind(planetShader);planetShader.safeGetUniform("PlanetSpin").set(lunar?0f:(float)PlanetDaylight.spin(mc.level,partial).angle());var light=sys==null?SpaceEnvironment.SUN_DIRECTION:sys.sunlight(body.primary(),SpaceVector.ZERO,tick);planetShader.safeGetUniform("SunDirection").set((float)light.x(),(float)light.y(),(float)light.z());RenderSystem.setShader(()->planetShader);var mesh=lunar?moon:planet;mesh.bind();mesh.drawWithShader(model,projection,planetShader);if(!lunar)AtmosphereRenderer.render(sky,projection,body.observer(),body.radius(),p.atmosphereTop(),light);}
+                if(planetShader!=null){if(martian)MarsAtlasTexture.bind(planetShader);else if(lunar)MoonAtlasTexture.bind(planetShader);else PlanetAtlasTexture.bind(planetShader);planetShader.safeGetUniform("PlanetSpin").set((float)PlanetDaylight.bodySpin(mc.level,body.primary(),tick+partial).angle());var light=sys==null?SpaceEnvironment.SUN_DIRECTION:sys.sunlight(body.primary(),SpaceVector.ZERO,tick);planetShader.safeGetUniform("SunDirection").set((float)light.x(),(float)light.y(),(float)light.z());RenderSystem.setShader(()->planetShader);var mesh=lunar?moon:planet;mesh.bind();mesh.drawWithShader(model,projection,planetShader);if(!lunar)AtmosphereRenderer.render(sky,projection,body.observer(),body.radius(),p.atmosphereTop(),light);}
             }
             RenderSystem.setShader(GameRenderer::getPositionColorShader);frames++;planetFrames++;
         } finally {SurfaceRenderState.sky(false);VertexBuffer.unbind();RenderSystem.depthMask(true);RenderSystem.enableDepthTest();RenderSystem.enableCull();RenderSystem.disableBlend();RenderSystem.setShaderColor(1,1,1,1);RenderSystem.setShaderFogStart(fogStart);RenderSystem.setShaderFogEnd(fogEnd);}

@@ -7,5 +7,5 @@ import org.spongepowered.asm.mixin.Mixin;
 /** Sun-burning and ordinary living-entity day checks use that entity's longitude. */
 @Mixin(LivingEntity.class)
 public abstract class PlanetEntityDayMixin {
-    @WrapMethod(method="tick") private void planet$entityClock(Operation<Void> original){var e=(LivingEntity)(Object)this;if(!PlanetDaylight.enabled(e.level()) || SpaceCells.contains(e)){original.call();return;}try(var scope=PlanetDaylight.scope(e.level(),PlanetDaylight.worldX(e.level(),e.blockPosition()))){original.call();}}
+    @WrapMethod(method="tick") private void planet$entityClock(Operation<Void> original){var e=(LivingEntity)(Object)this;if(!PlanetDaylight.enabled(e.level()) || SpaceCells.contains(e)){original.call();return;}try(var scope=PlanetDaylight.scope(e.level(),e.blockPosition())){original.call();}}
 }

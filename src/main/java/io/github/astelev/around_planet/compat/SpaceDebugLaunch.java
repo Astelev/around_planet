@@ -95,7 +95,7 @@ public final class SpaceDebugLaunch {
             : new PlanetScale(PlanetConfig.PLANET_SIZE.get()).geometry();
     var frame =
         moon
-            ? planet.frame(cell.originX(), cell.originZ())
+            ? BodyRotation.at(sys,mars?CelestialSystem.MARS:CelestialSystem.MOON,space.getGameTime()).frame(planet,cell.originX(),cell.originZ())
             : PlanetDaylight.spin(space).frame(planet, cell.originX(), cell.originZ());
     double mu =
         moon ? (mars?sys.marsMu():sys.moonMu()) : PlanetConfig.SPACE_GRAVITY.get() * planet.radius() * planet.radius();

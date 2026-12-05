@@ -8,5 +8,5 @@ import net.minecraft.core.BlockPos;
 import org.spongepowered.asm.mixin.Mixin;
 @Mixin(net.minecraft.world.level.block.DaylightDetectorBlock.class)
 public abstract class PlanetDetectorDayMixin {
-    @WrapMethod(method="updateSignalStrength") private static void planet$detectorClock(BlockState state,Level level,BlockPos pos,Operation<Void> original){try(var scope=PlanetDaylight.scope(level,PlanetDaylight.worldX(level,pos))){original.call(state,level,pos);}}
+    @WrapMethod(method="updateSignalStrength") private static void planet$detectorClock(BlockState state,Level level,BlockPos pos,Operation<Void> original){try(var scope=PlanetDaylight.scope(level,pos)){original.call(state,level,pos);}}
 }

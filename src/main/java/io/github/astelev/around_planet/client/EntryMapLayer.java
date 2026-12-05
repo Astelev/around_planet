@@ -68,8 +68,8 @@ final class EntryMapLayer {
     return SurfaceMapGeometry.surface(
             geometry(contact.primary()),
             contact.surface(),
-            PlanetDaylight.spin(map.getMinecraft().level),
-            (CelestialSystem.MOON.equals(contact.primary())||CelestialSystem.MARS.equals(contact.primary())))
+            PlanetDaylight.bodySpin(map.getMinecraft().level,contact.primary(),ManeuverClient.now()),
+            false)
         .add(
             OrbitChart.offset(
                 sample.system(), contact.primary(), map.viewPrimary(), ManeuverClient.now()));

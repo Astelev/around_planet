@@ -70,7 +70,7 @@ public final class OrbitMapScreen extends Screen {
             globalAxes(g,true);
             for(var other:others)if(!rendezvous.isTarget(other.body.id()))arcs(g,other.plot,other.color,true,3);rendezvous.paths(g,true);if(!lunar.enabled())arcs(g,true);maneuvers.paths(g,true);
         });
-        sphere.render(g,camera,surfaces,left,top,right,bottom,PlanetDaylight.spin(minecraft.level,partial).angle());
+        sphere.render(g,camera,surfaces,left,top,right,bottom,PlanetDaylight.bodySpin(minecraft.level,CelestialSystem.EARTH,minecraft.level.getGameTime()+partial).angle());
         g.drawManaged(()->{globalAxes(g,false);for(var other:others)if(!rendezvous.isTarget(other.body.id()))arcs(g,other.plot,other.color,false,3);rendezvous.paths(g,false);if(!lunar.enabled())arcs(g,false);maneuvers.paths(g,false);
             for(var other:others){if(rendezvous.isTarget(other.body.id()))continue;var p=other.position;var screen=project(p);boolean hover=Math.hypot(screen.x()-mx,screen.y()-my)<8;
                 marker(g,p,other.color,hover?other.body.name()+(other.body.loaded()?"":" · "+Component.translatable("around_planet.map.dormant").getString()):"");}
@@ -127,7 +127,7 @@ public final class OrbitMapScreen extends Screen {
     private io.github.astelev.around_planet.space.SurfaceMapGeometry.Hit planetAt(double x,double y){return SurfaceMapGeometry.pick(surfaces,camera,x,y,(left+right)/2.0,(top+bottom)/2.0,size());}
     private boolean openPlanet(double x,double y){var hit=planetAt(x,y);if(hit==null||CelestialSystem.SUN.equals(hit.body().primary()))return false;
         var planet=SurfaceMapGeometry.chart(hit.body().primary(),hit.body().radius());
-        var focus=(CelestialSystem.MOON.equals(hit.body().primary())||CelestialSystem.MARS.equals(hit.body().primary()))?planet.surface(hit.relative()):PlanetDaylight.spin(minecraft.level).surface(planet,hit.relative());
+        var focus=PlanetDaylight.bodySpin(minecraft.level,hit.body().primary(),ManeuverClient.now()).surface(planet,hit.relative());
         surfaceChild=true;SurfaceMapTarget.open(this,entryForecast.target(hit.body().primary(),focus));return true;
     }
     @Override public boolean mouseClicked(double x,double y,int button){if(super.mouseClicked(x,y,button))return true;if(button==0&&x>=left&&x<=right&&y>=top&&y<=bottom){if(getFocused()!=null)getFocused().setFocused(false);setFocused(null);pressX=x;pressY=y;mapPressed=true;return true;}return false;}

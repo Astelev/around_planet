@@ -101,7 +101,7 @@ class EntryForecastTest {
   }
 
   @Test
-  void lunarCoordinatesUseUnrotatedChartAndConfiguredHandoffAltitude() {
+  void lunarCoordinatesUseSynchronousRotationAtFutureHandoff() {
     var sys = new CelestialSystem(earth.radius(), 9.81 * earth.radius() * earth.radius(), 0, 1600);
     var planet = MoonSurface.geometry(sys);
     var p =
@@ -120,7 +120,7 @@ class EntryForecastTest {
                 new EntryForecast.Settings(2, .5, 4000, 1600, .012, 50, 1100))
             .getFirst();
     assertEquals(1780, c.tick(), .001);
-    assertEquals(0, c.surface().x(), .001);
+    assertEquals((Math.PI/2-sys.motion()*c.tick()/20)*planet.radius(), c.surface().x(), .001);
     assertEquals(1100, c.surface().y(), .001);
   }
 }

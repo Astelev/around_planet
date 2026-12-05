@@ -28,8 +28,8 @@ public final class SpaceTelemetry {
                 }
             }
         }
-        var frame=moon?planet.frame(position.x,position.z):PlanetDaylight.spin(p.serverLevel()).frame(planet,position.x,position.z);
-        var r=moon?planet.position(position.x,position.y,position.z):PlanetDaylight.spin(p.serverLevel()).position(planet,position.x,position.y,position.z);
+        var spin=PlanetDaylight.spin(p.serverLevel());var frame=spin.frame(planet,position.x,position.z);
+        var r=spin.position(planet,position.x,position.y,position.z);
         var v=frame.toCosmic(new SpaceVector(velocity.x,velocity.y,velocity.z));double mu=moon&&sys!=null?(mars?sys.marsMu():sys.moonMu()):io.github.astelev.around_planet.PlanetConfig.SPACE_GRAVITY.get()*planet.radius()*planet.radius();
         return new SpaceStatusPayload(false,r.x(),r.y(),r.z(),v.x(),v.y(),v.z(),position.y,true,planet.radius(),mu,0,4000,frame,new SpaceVector(position.x,position.y,position.z),mars?CelestialSystem.MARS:moon?CelestialSystem.MOON:CelestialSystem.EARTH,sys);
     }

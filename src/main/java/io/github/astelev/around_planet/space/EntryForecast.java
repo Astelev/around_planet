@@ -43,7 +43,7 @@ public final class EntryForecast {
       boolean mars=CelestialSystem.MARS.equals(segment.trajectory().primary());boolean moon = CelestialSystem.MOON.equals(segment.trajectory().primary())||mars;
       if (!moon && !CelestialSystem.EARTH.equals(segment.trajectory().primary())) continue;
       if (moon && system == null) continue;
-      var planet = mars?MarsScale.fromEarthRadius(system.earthRadius()).geometry():moon ? MoonSurface.geometry(system) : earth;
+      var planet = mars?MarsScale.fromEarthRadius(system.earthRadius()).geometry():moon ? MoonScale.fromEarthRadius(system.earthRadius()).geometry() : earth;
       long from = Math.max(now, segment.points().getFirst().tick()), until = segment.validUntil();
       if (until <= from) continue;
       var path = segment.trajectory();
@@ -93,7 +93,7 @@ public final class EntryForecast {
       var position = state.position().scale(shell / state.position().length());
       var surface =
           moon
-              ? planet.surface(position)
+              ? BodyRotation.at(system,path.primary(),tick).surface(planet,position)
               : settings.spin((tick - now) / 20.0).surface(planet, position);
       result.add(new Contact(path.primary(), tick, position, surface, segment.planned()));
       // A handoff ends orbital propagation; later legs after it are not a second landing.
