@@ -6,6 +6,24 @@
     "around_planet:liquid_rocket_engine",
     "around_planet:solid_fuel_column",
     "around_planet:solid_rocket_nozzle",
-    "around_planet:rsu_distributor"
+    "around_planet:rsu_distributor",
+    "around_planet:lathe",
+    "around_planet:mill",
+    "around_planet:printer",
+    "around_planet:liquefier",
+    {
+      "id": "around_planet:pressure_tank",
+      "required": false
+    },
+    {
+      "id": "around_planet:barometer",
+      "required": false
+    },
+    {
+      "id": "around_planet:thermometer",
+      "required": false
+    },
+    "around_planet:martian_stone",
+    "around_planet:dry_ice"
   ]
 }

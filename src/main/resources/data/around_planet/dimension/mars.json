@@ -1,0 +1,14 @@
+{
+  "type": "around_planet:mars",
+  "generator": {
+    "type": "around_planet:mars",
+    "biome_source": {
+      "dunes": "around_planet:mars_dunes",
+      "craters": "around_planet:mars_craters",
+      "mountains": "around_planet:mars_mountains",
+      "lake": "around_planet:mars_lake",
+      "river": "around_planet:mars_river",
+      "polar": "around_planet:mars_polar"
+    }
+  }
+}

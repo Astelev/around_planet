@@ -57,6 +57,7 @@
     "SpacePhysicsStepMixin",
     "SpaceEntityGravityMixin",
     "SpaceUnloadCaptureMixin",
+    "SpaceObjectRemovalMixin",
     "PlannerGogglesMixin",
     "DimensionalPassengersMixin",
     "DimensionalItemDataMixin",
@@ -73,12 +74,37 @@
     "PondusInventoryLedgerMixin",
     "PondusInventorySeedMixin",
     "AeroLunarWindMixin",
-    "AeroLunarFieldMixin"
+    "AeroLunarFieldMixin",
+    "VacuumBlockEntityMixin",
+    "VacuumBlockTicksMixin",
+    "VacuumWaterPlantMixin",
+    "VacuumFireMixin",
+    "VacuumBucketMixin",
+    "VacuumAeroCombustorMixin",
+    "VacuumAeroAfterburnerMixin",
+    "StationaryDiffuserMixin",
+    "DeepSeasCarbonMixin",
+    "DeepSeasDiffuserPortsMixin",
+    "StationaryOxygenatorMixin",
+    "StationaryAirBlocksMixin",
+    "ShutdownWatchMixin",
+    "DeepSeasElectrolyzerMixin",
+    "DeepSeasElectrolyzerPortsMixin",
+    "FiniteWaterSourcesMixin",
+    "PondusPressureTankMixin",
+    "PondusPressureInventoryMixin",
+    "ShipMiningActionMixin",
+    "ShipMiningResultMixin",
+    "ShipDisassemblyTraceMixin",
+    "ThresholdPrecisionMixin",
+    "ThresholdPrecisionDropsMixin"
   ],
   "injectors": {
     "defaultRequire": 1
   },
   "client": [
+    "SpaceTransferHoldMixin",
+    "SpaceTransferArrivalMixin",
     "AeroOrbitalHudMixin",
     "PlanetClientTimeMixin",
     "PlanetClientLightMixin",
@@ -140,6 +166,10 @@
     "SpaceLightmapMixin",
     "PlasmaHullBlocksMixin",
     "PlasmaHullChunksMixin",
-    "AeroLunarVisualMixin"
+    "AeroLunarVisualMixin",
+    "CloudPipelineStateMixin",
+    "CloudDhEventsMixin",
+    "ShipMiningClientMixin",
+    "ThresholdPrecisionScreenMixin"
   ]
 }

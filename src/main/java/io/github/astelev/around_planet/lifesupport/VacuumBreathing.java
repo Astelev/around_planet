@@ -22,6 +22,16 @@ public final class VacuumBreathing {
         if(!outside||player.getAbilities().invulnerable||player.isSpectator()||!player.getEyeInFluidType().isAir())return;
         event.setCanBreathe(room);event.setConsumeAirAmount(1);event.setRefillAirAmount(room?4:0);
     }
+    @SubscribeEvent(priority=EventPriority.LOW) public static void suit(LivingBreatheEvent event){
+        if(!(event.getEntity() instanceof Player p)||p.getAbilities().invulnerable||p.isSpectator()||!p.getEyeInFluidType().isAir())return;
+        boolean outside,room;
+        if(p instanceof ServerPlayer server){var status=STATE.get(server);if(status==null)return;outside=status.outside();room=status.room();}
+        else{var status=io.github.astelev.around_planet.client.VacuumHud.forPlayer(p);if(status==null)return;outside=status.status().outside();room=status.status().room();}
+        if(!outside||room)return;
+        // Diving equipment carries air but does not seal a spacesuit. Rooms never spend cylinder oxygen.
+        boolean supplied=io.github.astelev.around_planet.suit.SpacesuitAir.supply(p);
+        event.setCanBreathe(supplied);event.setConsumeAirAmount(1);event.setRefillAirAmount(supplied?p.getMaxAirSupply():0);
+    }
     @SubscribeEvent(priority=EventPriority.LOWEST) public static void result(LivingBreatheEvent event){
         if(event.getEntity() instanceof ServerPlayer player){var status=STATE.get(player);if(status!=null)STATE.put(player,new VacuumPayload.Status(status.outside(),status.room(),event.canBreathe()));}
     }

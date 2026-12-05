@@ -18,10 +18,16 @@ public final class SpaceShipTransferClient {
             var rotation=new org.joml.Quaterniond(m.qx(),m.qy(),m.qz(),m.qw());var target=new Vector3d(old).add(delta);
             ((ShipInterpolation)ship.getInterpolator()).around_planet$spaceRebase(old,delta,rotation);
             if(ship.logicalPose().position().distanceSquared(old)<ship.logicalPose().position().distanceSquared(new Vector3d(old).add(delta))) {
-                SpaceRotation.pose(ship.logicalPose(),old,target,rotation);((ShipPoseHistory)ship).around_planet$rotateHistory(old,target,rotation);
-                ((ShipClientHistory)ship).around_planet$rotateRenderCache(old,target,rotation);
-            }ship.forceUpdateBounds();
+                SpaceRotation.pose(ship.logicalPose(),old,target,rotation);
+            }
+            // UDP may have advanced the logical pose before this reliable transfer packet.
+            // Collision history and render cache must each be rebased independently.
+            if(ship.lastPose().position().distanceSquared(old)<ship.lastPose().position().distanceSquared(target))
+                ((ShipPoseHistory)ship).around_planet$rotateHistory(old,target,rotation);
+            ((ShipClientHistory)ship).around_planet$rebaseRenderCache(old,target,rotation);
+            ship.forceUpdateBounds();
         }
+        SpaceTransferHold.commit(packet);
     }
     private SpaceShipTransferClient(){}
 }

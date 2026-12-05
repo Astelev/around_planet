@@ -3,6 +3,11 @@ package io.github.astelev.around_planet;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class PlanetConfig {
+    public static final ModConfigSpec.DoubleValue INTAKE_RATE;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> ATMOSPHERIC_GASES;
+    public static final ModConfigSpec.BooleanValue MACHINE_OXYGEN;
+    public static final ModConfigSpec.IntValue MACHINE_OXYGEN_RATE;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> MACHINE_OXYGEN_RATES;
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.ConfigValue<Integer> PLANET_SIZE;
     public static final java.util.function.IntSupplier BOUNDARY=()->PlanetConfig.PLANET_SIZE.get()/2,BOUNDARY_Z=BOUNDARY;
@@ -10,6 +15,20 @@ public final class PlanetConfig {
     public static final ModConfigSpec.DoubleValue SPACE_GRAVITY,SPACE_UNLOAD_SPEED,RENDEZVOUS_DISTANCE,RENDEZVOUS_SPEED,ATMOSPHERE_DRAG,REENTRY_SPEED;
     public static final ModConfigSpec.BooleanValue ENABLED,RETAIN_MESHES,DH_SEAM,SHIP_SEAM,SHIP_TRANSFER,TERRAIN_BLEND,DIAGNOSTICS,PROGRESSIVE,SPACE,SURFACE_CURVE,SURFACE_SKY,VACUUM;
     public static final ModConfigSpec.IntValue MOON_LANDING,SPACE_ENTRY,SPACE_Y,SKY_DARKEN,ATMOSPHERE_TOP,ATMOSPHERE_BOTTOM, ACTIVATION, RADIUS,SNAPSHOT_INTERVAL,SNAPSHOT_BUDGET,DH_PREVIEW,SHIP_BAND,GUARD_MARGIN,TERRAIN_BAND,MESH_MIB,MESH_SECTIONS,PROGRESSIVE_DETAIL,PROGRESSIVE_RADIUS,PROGRESSIVE_PENDING;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> OXYGEN_BLOCKS,SPACESUIT_CHEST_REPLACEMENTS;
+    public static final ModConfigSpec.BooleanValue VACUUM_WATER;
+    public static final ModConfigSpec.BooleanValue CARBON_CYCLE;
+    public static final ModConfigSpec.IntValue CARBON_CAPACITY,PHOTO_LIGHT,PHOTO_SCAN_BUDGET;
+    public static final ModConfigSpec.DoubleValue PHOTO_RATE;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> PHOTO_PLANTS;
+    public static final ModConfigSpec.IntValue DEEP_SEAS_OXYGEN_PER_WATER;
+    public static final ModConfigSpec.BooleanValue ELECTROLYZER_HYDROGEN,LIQUEFIER_ENABLED,BUILTIN_LIQUEFACTION;
+    public static final ModConfigSpec.BooleanValue GAS_RECIPES;
+    public static final ModConfigSpec.DoubleValue GAS_MAX_PRESSURE,GAS_MIN_VOLUME,GAS_GAMMA,GAS_STROKE;
+    public static final ModConfigSpec.BooleanValue FINITE_WATER_SPACE;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> FINITE_WATER_DIMENSIONS;
+    public static final ModConfigSpec.BooleanValue STATIONARY_AIR;
+    public static final ModConfigSpec.IntValue AIR_ROOM_LIMIT,AIR_SCAN_RADIUS,AIR_SCAN_BUDGET;
     static {
         var b = new ModConfigSpec.Builder();
         b.push("planet");
@@ -78,10 +97,53 @@ public final class PlanetConfig {
         b.pop();b.push("moon");MOON_LANDING=b.comment("Lunar altitude for transfer to the Moon dimension. No atmospheric braking or speed clamp. Requires Dimensional Sable 1.1.0.").defineInRange("landingAltitude",800,400,3000);b.pop();
         b.push("fuel");
         FUEL_EFFICIENCY_MULTIPLIER=b.comment("Global useful fuel energy multiplier, applied after mixture energy/efficiency. Exhaust speed scales with its square root. Default 0.25 halves alpha.55 exhaust speed to about 1041 m/s; 1 restores about 2082 m/s. Does not change Pondus mass.").defineInRange("efficiencyMultiplier",.25,.000001,100.0);
+        b.push("production");
+        b.push("pressureTank");
+        GAS_RECIPES=b.comment("Enable built-in pressure/temperature gas recipes; custom recipes remain available.").define("builtinRecipes",true);
+        GAS_MAX_PRESSURE=b.comment("Absolute pressure in atm above which a pressure-tank multiblock ruptures and explodes.").defineInRange("maxPressureAtm",100.0,1.0,1000000.0);
+        GAS_MIN_VOLUME=b.comment("Smallest piston volume fraction; nominal volume is 8 m3 per block.").defineInRange("minimumVolumeFraction",.005,.0001,.9);
+        GAS_GAMMA=b.comment("Adiabatic heat-capacity ratio (ideal diatomic gas default). No compression heating in the isothermal mode.").defineInRange("adiabaticGamma",1.4,1.01,2.0);
+        GAS_STROKE=b.comment("Piston stroke fraction per shaft revolution. Positive rotation compresses, negative expands.").defineInRange("strokePerRevolution",.01,.00001,1.0);
+        b.pop();
+        ELECTROLYZER_HYDROGEN=b.comment("Produce hydrogen alongside Deep Seas oxygen (2 gas volumes per oxygen volume); full hydrogen output pauses electrolysis. Disable to restore oxygen-only behavior. Stored gas can still be extracted.").define("electrolyzerHydrogen",true);
+        LIQUEFIER_ENABLED=b.comment("Enable FE liquefier processing. Disabling preserves tanks/energy and permits extraction, but rejects new input.").define("liquefierEnabled",false);
+        BUILTIN_LIQUEFACTION=b.comment("Enable recipes marked builtin in the liquefaction recipe type. Disable for modpack gas/recipe replacements; custom recipes remain usable.").define("builtinLiquefactionRecipes",false);
+        b.pop();
         b.push("hydrolox");
         HYDROLOX_ENERGY=b.comment("Chemical energy per kilogram of the complete hydrogen/oxygen mixture (not hydrogen alone). Exhaust speed = sqrt(2 * energy * efficiency). Does not change Pondus mass.").defineInRange("energyJoulesPerKg",120_000_000.0/9,1.0,1.0e9);
         HYDROLOX_EFFICIENCY=b.comment("Mixture energy conversion efficiency. Before the global multiplier: 0.1625 gives about 2082 m/s; 0.65 gives about 4163 m/s. Fuel parameter, not an engine upgrade.").defineInRange("efficiency",.1625,.000001,1.0);
-        b.pop();b.pop();b.push("lifeSupport");VACUUM=b.comment("Players need breathable air in space cells, above surface space-entry height and on the Moon. Optional Deep Seas sealed rooms with powered oxygen diffusers supply air; Create diving equipment can use its usual backtank. Does not change other dimensions or underwater breathing.").define("vacuum",true);b.pop();SPEC = b.build();
+        b.pop();b.pop();b.push("lifeSupport");VACUUM=b.comment("Players need breathable air in space cells, above surface space-entry height and on the Moon. Optional Deep Seas sealed rooms with powered oxygen diffusers supply air; Spacesuit helmet, leggings, boots and an approved chest item seal against vacuum and use oxygen cylinders from the player's inventory; diving equipment alone does not seal against vacuum. Does not change other dimensions or underwater breathing.").define("vacuum",true);VACUUM_WATER=b.comment("Water sources in vacuum evaporate (80%) or freezes into ice (20%), including existing water after depressurization. Oxygenated Deep Seas rooms retain water.").define("waterInVacuum",true);
+        SPACESUIT_CHEST_REPLACEMENTS=b.comment("Item IDs or #item_tags allowed in the chest equipment slot instead of the spacesuit chestplate. The spacesuit chestplate is always valid; an empty chest slot never seals. Unknown optional mod IDs are allowed. Does not provide oxygen: carried oxygen cylinders are still required.").defineListAllowEmpty("spacesuitChestReplacements",java.util.List.of("create:copper_backtank","create:netherite_backtank"),()->"create:copper_backtank",v->v instanceof String id&&net.minecraft.resources.ResourceLocation.tryParse(id.startsWith("#")?id.substring(1):id)!=null);
+        b.defineInRange("marsWaterRevision",1,1,1);
+        FINITE_WATER_SPACE=b.comment("Prevent nearby water sources from creating new sources in space cells and above space-entry altitude, including oxygenated rooms and Sable ships. Independent of the vacuum/breathing switches; does not change the global gamerule or lava.").define("finiteWaterInSpace",true);
+        FINITE_WATER_DIMENSIONS=b.comment("Dimensions where nearby water sources cannot create new sources, even in oxygenated rooms. Add future planet dimension IDs here. Existing sources and buckets are allowed. The global waterSourceConversion gamerule still applies elsewhere.").defineListAllowEmpty("finiteWaterDimensions",java.util.List.of("around_planet:moon","around_planet:mars"),()->"around_planet:moon",v->v instanceof String id && net.minecraft.resources.ResourceLocation.tryParse(id)!=null);
+        DEEP_SEAS_OXYGEN_PER_WATER=b.comment("Deep Seas electrolyzer oxygen volume per water volume. 8 = 10 mB water -> 80 mB oxygen per native 250 FE cycle. 1 restores native 1:1. Output room is checked before consuming water or energy; Deep Seas remains optional.").defineInRange("deepSeasOxygenPerWater",8,1,400);
+        OXYGEN_BLOCKS=b.comment("Block IDs or #block_tags requiring external oxygen. Server block-entity, scheduled and random ticks pause in vacuum, fire is extinguished and lit/heat indicators turn off. Deep Seas oxygenated rooms allow operation. Unknown optional IDs are allowed. Machines driven by custom physics handlers may require their own mod integration. Rocket engines carrying oxidizer should not be listed.").defineListAllowEmpty("oxygenDependentBlocks",java.util.List.of("minecraft:furnace","minecraft:blast_furnace","minecraft:smoker","minecraft:campfire","minecraft:soul_campfire","minecraft:fire","minecraft:soul_fire","create:blaze_burner","create:lit_blaze_burner","create:copper_backtank","create:netherite_backtank","aeroengineering:engine_combustor","aeroengineering:engine_afterburner","aeroengineering:airflow_engine_afterburner"),()->"minecraft:furnace",v->v instanceof String id && net.minecraft.resources.ResourceLocation.tryParse(id.startsWith("#")?id.substring(1):id)!=null);
+        b.defineInRange("backtankOxygenRevision",1,1,1);
+        b.push("atmosphericIntake");
+        INTAKE_RATE=b.comment("Gas output in mB/s at 64 rpm and unit Sable/Aeronautics pressure; scales with pressure and speed, capped at 256 rpm. Pressurized rooms are excluded.").defineInRange("mbPerSecond",100.0,0.0,10000.0);
+        ATMOSPHERIC_GASES=b.comment("Dimension ID = fluid ID. Missing or unknown entries produce nothing. Does not determine breathability.").defineListAllowEmpty("gases",java.util.List.of("minecraft:overworld=create_submarine:oxygen","around_planet:mars=around_planet:carbon_dioxide"),()->"minecraft:overworld=create_submarine:oxygen",io.github.astelev.around_planet.intake.AtmosphericGases::valid);
+        b.pop();
+        b.push("machineOxygen");
+        MACHINE_OXYGEN=b.comment("Extra diffuser oxygen consumption for active oxygenDependentBlocks in sealed rooms in otherwise airless environments. Shared machines are charged once across diffusers. Does not change the native 50 mB/s base cost.").define("enabled",true);
+        MACHINE_OXYGEN_RATE=b.comment("Additional mB of oxygen per second per active configured machine. Idle/unlit machines use nothing. 0 disables the default cost.").defineInRange("defaultMbPerSecond",10,0,10000);
+        MACHINE_OXYGEN_RATES=b.comment("Optional block ID or #block_tag = mB/s overrides. Explicit IDs override tags; first matching tag wins. Only blocks in oxygenDependentBlocks qualify. 0 exempts a block.").defineListAllowEmpty("blockRates",java.util.List.of(),()->"minecraft:furnace=10",io.github.astelev.around_planet.carbon.MachineOxygenRules::valid);
+        b.pop();
+        b.push("carbonCycle");
+        CARBON_CYCLE=b.comment("Deep Seas diffusers turn oxygen they actually consume into CO2 (1:1 volume). Plants in their sealed room regenerate oxygen. Excess CO2 is vented automatically; rooms retain native breathing behavior.").define("enabled",true);
+        CARBON_CAPACITY=b.comment("CO2 storage per ordinary Deep Seas diffuser in mB. Existing oxygen tank remains native. Excess produced gas is automatically vented.").defineInRange("carbonCapacityMb",8000,1000,1000000);
+        b.comment("Migration revision for the shipped plant list; custom lists remain unchanged.").defineInRange("chlorellaRevision",1,1,1);
+        PHOTO_RATE=b.comment("Maximum mB of CO2 converted to oxygen per effective plant unit per second, with enough CO2, oxygen output space and light. Multiple diffusers share each plant's production budget.").defineInRange("mbPerPlantUnitPerSecond",1.0,0.0,1000.0);
+        PHOTO_LIGHT=b.comment("Minimum raw light for photosynthesis; artificial lamps also work.").defineInRange("minimumLight",9,0,15);
+        PHOTO_SCAN_BUDGET=b.comment("Maximum room-cell/neighbor samples per server-level tick for shared incremental plant scans; also limited to 2 ms. No chunks are forced to load.").defineInRange("scanSamplesPerTick",2048,64,32768);
+        PHOTO_PLANTS=b.comment("Block ID or #block_tag = effective units. Explicit IDs override tags, first matching tag wins. Crops scale from 25% when planted to 100% when mature. Leaves are counted only where exposed to the room.").defineListAllowEmpty("plantUnits",io.github.astelev.around_planet.carbon.PlantDefaults.current(),()->"minecraft:wheat=1",io.github.astelev.around_planet.carbon.PlantWeights::valid);
+        b.pop();
+        b.push("stationaryRooms");
+        STATIONARY_AIR=b.comment("Deep Seas oxygenators also supply sealed rooms made from ordinary world blocks in vacuum. Uses native Deep Seas hull seals; never loads chunks.").define("enabled",true);
+        AIR_ROOM_LIMIT=b.comment("Maximum connected passable cells per stationary room. Larger/open regions are treated as vacuum.").defineInRange("maxRoomCells",32768,64,262144);
+        AIR_SCAN_RADIUS=b.comment("Maximum distance along each axis from an oxygenator to scan. Reaching the boundary while still connected to open air means unsealed.").defineInRange("scanRadius",64,8,256);
+        AIR_SCAN_BUDGET=b.comment("Total cells processed per server level tick across all stationary oxygenators, also limited to a soft 2 ms budget. Scans continue on following ticks.").defineInRange("cellsPerTick",4096,64,65536);
+        b.pop();b.pop();SPEC = b.build();
     }
     private PlanetConfig() {}
 }

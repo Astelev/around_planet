@@ -7,5 +7,5 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets="dev.nonamecrackers2.simpleclouds.client.renderer.SimpleCloudsRenderer",remap=false)
 public abstract class SpaceCloudRenderMixin {
     @Inject(method={"renderBeforeLevel","renderAfterSky","renderBeforeWeather","renderAfterLevel","renderWeather","doScreenSpaceWorldFog","doFinalCompositePass","doStormPostProcessing","doCloudShadowProcessing"},at=@At("HEAD"),cancellable=true)
-    private void space$noCloudPipeline(CallbackInfo ci){if(SpaceRenderView.active()){SpaceRenderView.cloudSkips++;SpaceRenderView.simpleCloudSkips++;ci.cancel();}}
+    private void space$noCloudPipeline(CallbackInfo ci){if(SpaceRenderView.noWeather()){SpaceRenderView.cloudSkips++;SpaceRenderView.simpleCloudSkips++;ci.cancel();}}
 }

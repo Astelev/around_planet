@@ -16,7 +16,7 @@ public final class PondusStructuralMass {
     }
     private static boolean multiblock(BlockState state) {
         var id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
-        return id.getNamespace().equals("create") &&
+        return id.toString().equals("around_planet:pressure_tank") || id.getNamespace().equals("create") &&
                 (id.getPath().equals("fluid_tank") || id.getPath().equals("item_vault"));
     }
     public static void changed(ServerSubLevel ship, BlockState oldState, BlockState next) {
