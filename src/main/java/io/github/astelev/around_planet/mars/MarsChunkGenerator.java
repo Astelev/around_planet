@@ -20,11 +20,7 @@ public final class MarsChunkGenerator extends ChunkGenerator {
  public MarsTerrain terrain(){return ((MarsBiomeSource)biomeSource).terrain();}
  @Override public ChunkGeneratorStructureState createState(HolderLookup<StructureSet> structures,RandomState random,long seed){((MarsBiomeSource)biomeSource).seed(MarsTerrain.worldSeed(seed));return super.createState(structures,random,seed);}
  public static BlockState block(MarsTerrain.Sample sample,int y){
-  if(y<=-61)return Blocks.BEDROCK.defaultBlockState();if(y>sample.height())return Blocks.AIR.defaultBlockState();
-  int ground=sample.groundHeight();if(y>ground)return MarsRegistry.STONE.get().defaultBlockState();
-  if(sample.region()==MarsTerrain.Region.POLAR&&y>ground-4)return (sample.dryIce()?MarsRegistry.DRY_ICE.get():Blocks.PACKED_ICE).defaultBlockState();
-  if(sample.buriedIce()&&y<=ground-9&&y>ground-17)return Blocks.PACKED_ICE.defaultBlockState();
-  return y>ground-sample.sandDepth()?Blocks.RED_SAND.defaultBlockState():MarsRegistry.STONE.get().defaultBlockState();
+  return switch(sample.materialAt(y)){case AIR->Blocks.AIR.defaultBlockState();case BEDROCK->Blocks.BEDROCK.defaultBlockState();case STONE->MarsRegistry.STONE.get().defaultBlockState();case SAND->Blocks.RED_SAND.defaultBlockState();case WATER_ICE->Blocks.PACKED_ICE.defaultBlockState();case DRY_ICE->MarsRegistry.DRY_ICE.get().defaultBlockState();};
  }
 
  /** Biomes are vertical columns: evaluate each of the 16 quart columns once, not at every Y. */

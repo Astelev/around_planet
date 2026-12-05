@@ -3,8 +3,27 @@ package io.github.astelev.around_planet.mars;
 /** First-pass periodic desert geology shared by chunks and the orbital atlas; no world reads. */
 public record MarsTerrain(double circumference,long seed) {
     public enum Region {DUNES,CRATERS,MOUNTAINS,LAKE,RIVER,POLAR}
-    public record Sample(int height,Region region,boolean buriedIce,boolean dryIce,int sandDepth,int boulderHeight,boolean canyonFloor){public int groundHeight(){return height-boulderHeight;}}
-    private record Profile(double height,Region region,double polar,boolean canyonFloor){}
+    public enum Material {AIR,BEDROCK,STONE,SAND,WATER_ICE,DRY_ICE}
+    public record Layer(int bottom,int top,Material material){}
+    public record Sample(int height,Region region,boolean buriedIce,boolean dryIce,int sandDepth,int boulderHeight,boolean canyonFloor,int iceDepth){
+        public int groundHeight(){return height-boulderHeight;}
+        public int rockHeight(){return groundHeight()-sandDepth-iceDepth;}
+        public Material materialAt(int y){
+            if(y>height)return Material.AIR;if(y<=-61)return Material.BEDROCK;
+            if(y>groundHeight())return Material.STONE;
+            if(y>rockHeight()+sandDepth)return dryIce&&y>groundHeight()-4?Material.DRY_ICE:Material.WATER_ICE;
+            if(y>rockHeight())return Material.SAND;
+            if(buriedIce&&y<=rockHeight()-9&&y>rockHeight()-17)return Material.WATER_ICE;
+            return Material.STONE;
+        }
+        public java.util.List<Layer> layers(){
+            int[] cuts={-64,-60,rockHeight()-16,rockHeight()-8,rockHeight()+1,rockHeight()+sandDepth+1,groundHeight()-Math.min(4,iceDepth)+1,groundHeight()+1,height+1};java.util.Arrays.sort(cuts);var layers=new java.util.ArrayList<Layer>();int bottom=-64;
+            for(int top:cuts){top=Math.min(top,height+1);if(top<=bottom)continue;layers.add(new Layer(bottom,top,materialAt(bottom)));bottom=top;}
+            return java.util.List.copyOf(layers);
+        }
+    }
+    private record Stone(double height,Region region,double polar,double dunes,double river){}
+    private record Profile(double height,int rock,int sand,int ice,Region region,double polar,boolean canyonFloor){}
     public MarsTerrain{if(!Double.isFinite(circumference)||circumference<512)throw new IllegalArgumentException("Mars circumference");}
     public static long worldSeed(long seed){return mix(seed^0x6d6172735f617031L);}
     private static long mix(long x){x=(x^(x>>>30))*0xbf58476d1ce4e5b9L;x=(x^(x>>>27))*0x94d049bb133111ebL;return x^(x>>>31);}
@@ -12,15 +31,23 @@ public record MarsTerrain(double circumference,long seed) {
     private static double smooth(double a,double b,double x){double t=Math.clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
     private int frequency(double size){return Math.max(4,(int)Math.round(circumference/size));}
     private double noise(double x,double z,double size,int salt){int cells=frequency(size);double xx=x/circumference*cells,zz=z/circumference*cells;int ix=(int)Math.floor(xx),iz=(int)Math.floor(zz);double tx=smooth(0,1,xx-ix),tz=smooth(0,1,zz-iz);double a=random(Math.floorMod(ix,cells),iz,salt),b=random(Math.floorMod(ix+1,cells),iz,salt),c=random(Math.floorMod(ix,cells),iz+1,salt),d=random(Math.floorMod(ix+1,cells),iz+1,salt);return 2*((a+(b-a)*tx)*(1-tz)+(c+(d-c)*tx)*tz)-1;}
-    private Profile profile(double worldX,double z){
+    private Stone stone(double worldX,double z){
         double x=worldX-Math.floor(worldX/circumference)*circumference;
         double warp=34*noise(x,z,500,3),mountain=smooth(.05,.48,noise(x,z,2100,4));
         double lake=1-smooth(-.52,-.30,noise(x,z,2600,5));
-        double main=1-smooth(.022,.18,Math.abs(noise(x+warp,z,740,6))),branch=1-smooth(.012,.07,Math.abs(noise(x,z+warp,270,7)));double channel=Math.max(main,branch);
+        double shelf=1+.22*noise(x,z,230,42);
+        double d=Math.abs(noise(x+warp,z,740,6))/shelf,b=Math.abs(noise(x,z+warp,270,7))/shelf;
+        // Broad banks, an intermediate bench, then the steeper inner bed. Widths vary along the valley.
+        double main=.38*(1-smooth(.07,.20,d))+.62*(1-smooth(.018,.065,d));
+        double branch=.38*(1-smooth(.025,.075,b))+.62*(1-smooth(.009,.024,b));
+        double channel=Math.max(main,branch*.85),river=channel*(1-smooth(.12,.55,mountain));
         double dunes=(.5+.5*Math.sin(2*Math.PI*x/(circumference/frequency(65))+2.6*noise(x,z,180,8)+z*.018));dunes=dunes*dunes;
-        double height=80+18*noise(x,z,900,9)+7*noise(x,z,210,10)+18*dunes*(1-mountain)*(1-lake);
+        double regional=80+18*noise(x,z,900,9)+7*noise(x,z,210,10);
+        double base=regional*(1-lake)+(55+2*noise(x,z,130,13))*lake;
+        double depth=17+7*noise(x,z,1600,40);
+        double floor=Math.max(46,base-depth);
+        double height=base*(1-river)+floor*river;
         height+=mountain*(85*Math.pow(1-Math.abs(noise(x,z,450,11)),2)+25*noise(x,z,90,12));
-        height=height*(1-lake)+(49+2*noise(x,z,130,13))*lake;
         height+=2.4*noise(x,z,25,14)+noise(x,z,10,15);
         double craterWeight=0;
         for(int family=0;family<2;family++){
@@ -33,26 +60,30 @@ public record MarsTerrain(double circumference,long seed) {
                 height+=(bowl+rim)*(1-lake*.8);craterWeight=Math.max(craterWeight,1-smooth(1.05,1.6,t));
             }
         }
-        // Cut AFTER dunes, mountains and impact rims: the canyon floor has its own altitude.
-        double floor=28+5*noise(x,z,1800,40)+1.5*noise(x,z,120,41);
-        height=height*(1-channel)+floor*channel;
         double polar=smooth(.78,.93,Math.abs(z)/(circumference/4));
-        double cap=228+14*noise(x,z,850,20)+5*noise(x,z,160,21);
-        height=Math.min(210,height)*(1-polar)+cap*polar;
-        Region region=polar>.5?Region.POLAR:channel>.65?Region.RIVER:craterWeight>.5?Region.CRATERS:lake>.65?Region.LAKE:mountain>.45?Region.MOUNTAINS:Region.DUNES;
-        return new Profile(Math.clamp(height,8,260),region,polar,channel>.999&&polar<.05);
+        Region region=polar>.5?Region.POLAR:craterWeight>.5?Region.CRATERS:mountain>.45?Region.MOUNTAINS:river>.65?Region.RIVER:lake>.65?Region.LAKE:Region.DUNES;
+        double duneMask=(1-mountain)*(1-lake)*(1-smooth(.1,.5,craterWeight))*(1-smooth(.05,.4,river))*(1-polar);
+        return new Stone(Math.clamp(height,8,210),region,polar,dunes*18*duneMask,river);
     }
-    public Region region(double x,double z){return profile(x,z).region();}
+    private Profile profile(double x,double z){
+        var p=stone(x,z);int rock=(int)Math.round(p.height());
+        double slope=Math.max(Math.abs(stone(x+2,z).height()-p.height()),Math.abs(stone(x,z+2).height()-p.height()))/2;
+        int sand=0;
+        if(p.polar()<.2&&slope<.55){
+            if(p.region()==Region.DUNES&&p.dunes()>.05)sand=1+(int)Math.round(p.dunes()*(1-smooth(.2,.55,slope)));
+            else if(rock<65||p.region()==Region.LAKE||p.region()==Region.RIVER)sand=(int)Math.clamp(Math.round((.8-slope)*5),1,4);
+        }
+        double cap=228+14*noise(x,z,850,20)+5*noise(x,z,160,21);
+        int ice=(int)Math.round(p.polar()*Math.max(4,cap-rock-sand));
+        return new Profile(rock+sand+ice,rock,sand,ice,p.region(),p.polar(),p.river()>.95&&p.region()==Region.RIVER&&p.polar()<.05);
+    }
+    public Region region(double x,double z){return stone(x,z).region();}
     public double elevation(double x,double z){return profile(x,z).height();}
     public Sample sample(double worldX,double z){
         double x=worldX-Math.floor(worldX/circumference)*circumference;
         var p=profile(x,z);int ground=(int)Math.round(p.height());
-        // Two short finite differences expose cliff faces without sampling full columns or chunks.
-        double slope=Math.max(Math.abs(profile(x+2,z).height()-p.height()),Math.abs(profile(x,z+2).height()-p.height()))/2;
-        boolean sand=(p.region()==Region.DUNES||ground<65||p.region()==Region.LAKE)&&slope<.55&&p.polar()<.2;
-        int depth=sand?(int)Math.clamp(Math.round((.8-slope)*6),1,4):0;
         int rock=boulder(x,z,ground,p.polar());
-        return new Sample(ground+rock,p.region(),p.polar()>.2||noise(x,z,200,30)>.05,p.polar()>.5&&noise(x,z,18,31)>-.1,depth,rock,p.canyonFloor());
+        return new Sample(ground+rock,p.region(),p.polar()>.2||noise(x,z,200,30)>.05,p.polar()>.5&&noise(x,z,18,31)>-.1,p.sand(),rock,p.canyonFloor(),p.ice());
     }
     private int boulder(double x,double z,int ground,double polar){
         if(polar>.2)return 0;int cells=frequency(72);double width=circumference/cells;int cx=(int)Math.floor(x/width),cz=(int)Math.floor(z/width),top=ground;
@@ -65,5 +96,5 @@ public record MarsTerrain(double circumference,long seed) {
         }
         return Math.max(0,top-ground);
     }
-    public static int color(Sample s){if(s.region()!=Region.POLAR&&(s.boulderHeight()>0||s.sandDepth()==0))return 0xa9603b;return switch(s.region()){case POLAR->s.dryIce()?0xd9e2dd:0xbac8cd;case LAKE->0xc69b71;case RIVER->0x885b45;case MOUNTAINS->0x9d5736;case CRATERS->0xb56b43;case DUNES->0xc87c44;};}
+    public static int color(Sample s){if(s.iceDepth()>0)return s.dryIce()?0xd9e2dd:0xbac8cd;if(s.boulderHeight()>0||s.sandDepth()==0)return 0xa9603b;return switch(s.region()){case POLAR->s.dryIce()?0xd9e2dd:0xbac8cd;case LAKE->0xc69b71;case RIVER->0x885b45;case MOUNTAINS->0x9d5736;case CRATERS->0xb56b43;case DUNES->0xc87c44;};}
 }
