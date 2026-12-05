@@ -4,6 +4,11 @@ import net.neoforged.fml.config.*;
 /** Run migration before the normal spec corrector removes obsolete keys. Delegate all actual config storage. */
 public final class PlanetConfigMigration implements IConfigSpec {
     public static void migrate(CommentedConfig config){
+        if(!config.contains("lifeSupport.marsWaterRevision")){
+            Object list=config.get("lifeSupport.finiteWaterDimensions");if(java.util.List.of("around_planet:moon").equals(list))config.set("lifeSupport.finiteWaterDimensions",java.util.List.of("around_planet:moon","around_planet:mars"));
+            config.set("lifeSupport.marsWaterRevision",1);
+        }
+
         if(!config.contains("lifeSupport.carbonCycle.chlorellaRevision")){
             Object plants=config.get("lifeSupport.carbonCycle.plantUnits");
             if(plants instanceof java.util.List<?> list&&list.equals(io.github.astelev.around_planet.carbon.PlantDefaults.LEGACY))

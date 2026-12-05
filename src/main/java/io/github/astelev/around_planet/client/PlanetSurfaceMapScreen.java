@@ -55,8 +55,8 @@ public final class PlanetSurfaceMapScreen extends Screen {
   }
 
   private void image() {
-    boolean moon = CelestialSystem.MOON.equals(target.primary());
-    long next = moon ? MoonAtlasTexture.revision : PlanetAtlasTexture.revision;
+    boolean mars=CelestialSystem.MARS.equals(target.primary());boolean moon = CelestialSystem.MOON.equals(target.primary());
+    long next = mars?MarsAtlasTexture.revision:moon ? MoonAtlasTexture.revision : PlanetAtlasTexture.revision;
     if (next == revision && texture != null) return;
     if (texture == null) {
       texture = new DynamicTexture(new NativeImage(512, 256, true));
@@ -74,7 +74,7 @@ public final class PlanetSurfaceMapScreen extends Screen {
                     (y + .5) / 256 * target.planet().halfZ() * 2 - target.planet().halfZ());
         p = p.scale(1 / p.length());
         int rgb =
-            moon
+            mars ? (MarsAtlasTexture.ready()?MarsAtlasTexture.sample(p.x(),p.y(),p.z()):0xb9764b):moon
                 ? (MoonAtlasTexture.ready()
                     ? MoonAtlasTexture.sample(p.x(), p.y(), p.z())
                     : 0x777777)

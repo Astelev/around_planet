@@ -31,6 +31,7 @@ public final class AroundPlanet {
         bus.addListener(io.github.astelev.around_planet.network.SpaceMapPayload::register);
         bus.addListener(io.github.astelev.around_planet.network.PlanetAtlasPayload::register);
         bus.addListener(io.github.astelev.around_planet.network.MoonTerrainPayload::register);
+        bus.addListener(io.github.astelev.around_planet.network.MarsTerrainPayload::register);
         io.github.astelev.around_planet.maneuver.ManeuverRegistry.register(bus);
         io.github.astelev.around_planet.loader.ShipLoaderRegistry.register(bus);
         bus.addListener(io.github.astelev.around_planet.network.ManeuverPayload::register);
@@ -43,6 +44,8 @@ public final class AroundPlanet {
         if(net.neoforged.fml.ModList.get().isLoaded("create"))io.github.astelev.around_planet.gas.PressureTankRegistry.register(bus);
         io.github.astelev.around_planet.solid.SolidRegistry.register(bus);
         io.github.astelev.around_planet.moon.MoonRegistry.register(bus);
+        io.github.astelev.around_planet.mars.MarsRegistry.register(bus);
+        if(net.neoforged.fml.ModList.get().isLoaded("create"))io.github.astelev.around_planet.intake.AtmosphericIntakeRegistry.register(bus);
         io.github.astelev.around_planet.manufacturing.ManufacturingRegistry.register(bus);
         bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event)->event.enqueueWork(io.github.astelev.around_planet.solid.SolidMassBridge::registerDefaults));
         bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event)->event.enqueueWork(io.github.astelev.around_planet.fuel.FuelMassBridge::registerDefaults));
@@ -51,7 +54,7 @@ public final class AroundPlanet {
         if(net.neoforged.fml.ModList.get().isLoaded("sable")){io.github.astelev.around_planet.compat.SpaceRendezvous.init();io.github.astelev.around_planet.compat.ShipLoaderBridge.init();}
         if(net.neoforged.fml.ModList.get().isLoaded("sable")&&net.neoforged.fml.ModList.get().isLoaded("dimensional_sable"))io.github.astelev.around_planet.compat.DimensionalTransfers.init();
         if(net.neoforged.fml.ModList.get().isLoaded("pondus_inventory_fi"))io.github.astelev.around_planet.compat.PondusStructuralMass.init();
-        if(net.neoforged.fml.ModList.get().isLoaded("distanthorizons"))bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event)->event.enqueueWork(io.github.astelev.around_planet.compat.MoonDhWorldgen::init));
+        if(net.neoforged.fml.ModList.get().isLoaded("distanthorizons"))bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event)->event.enqueueWork(()->{io.github.astelev.around_planet.compat.MoonDhWorldgen.init();io.github.astelev.around_planet.compat.MarsDhWorldgen.init();}));
         container.registerConfig(ModConfig.Type.SERVER, new PlanetConfigMigration());
     }
 }

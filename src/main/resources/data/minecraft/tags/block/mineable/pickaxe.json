@@ -22,6 +22,8 @@
     {
       "id": "around_planet:thermometer",
       "required": false
-    }
+    },
+    "around_planet:martian_stone",
+    "around_planet:dry_ice"
   ]
 }

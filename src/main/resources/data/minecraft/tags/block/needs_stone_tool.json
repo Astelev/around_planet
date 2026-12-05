@@ -5,6 +5,7 @@
     {
       "id": "around_planet:pressure_tank",
       "required": false
-    }
+    },
+    "around_planet:martian_stone"
   ]
 }

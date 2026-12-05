@@ -14,7 +14,7 @@ public final class VacuumEnvironment {
 
   /** Region classification independent of oxygenators and the breathing-damage switch. */
   public static boolean naturallyAirless(Level level, net.minecraft.core.BlockPos pos) {
-    if (level.dimension().equals(MoonSurface.dimension())) return true;
+    if ((level.dimension().equals(MoonSurface.dimension())||level.dimension().equals(MarsSurface.dimension()))) return true;
     if (!level.dimension().equals(Level.OVERWORLD)) return false;
     if (SpaceCells.contains(level, pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5)) return true;
     double y = pos.getY() + .5;
@@ -38,7 +38,7 @@ public final class VacuumEnvironment {
 
   public static boolean outside(Entity entity) {
     if (!PlanetConfig.VACUUM.get()) return false;
-    if (entity.level().dimension().equals(MoonSurface.dimension())) return true;
+    if ((entity.level().dimension().equals(MoonSurface.dimension())||entity.level().dimension().equals(MarsSurface.dimension()))) return true;
     if (!entity.level().dimension().equals(Level.OVERWORLD)) return false;
     if (SpaceCells.contains(entity)) return true;
     double eye = entity.getEyeY();

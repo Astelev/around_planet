@@ -59,12 +59,12 @@ public final class TransferService {
     public static void load(LevelEvent.Load event) {
         var level = event.getLevel();
         if (!(level instanceof Level world) || !PlanetConfig.SPEC.isLoaded() || !PlanetConfig.ENABLED.getAsBoolean()) return;
-        boolean moon=world.dimension().equals(io.github.astelev.around_planet.space.MoonSurface.dimension());
+        boolean mars=world.dimension().equals(io.github.astelev.around_planet.space.MarsSurface.dimension());boolean moon=world.dimension().equals(io.github.astelev.around_planet.space.MoonSurface.dimension())||mars;
         if(!moon&&!world.dimension().equals(Level.OVERWORLD))return;
         try {
             var lunar=moon?io.github.astelev.around_planet.space.MoonScale.fromEarthCircumference(PlanetConfig.PLANET_SIZE.get()):null;
-            int halfX=moon?lunar.boundaryX():PlanetConfig.BOUNDARY.getAsInt();
-            int halfZ=moon?lunar.boundaryZ():PlanetConfig.BOUNDARY_Z.getAsInt();
+            int halfX=mars?io.github.astelev.around_planet.space.MarsSurface.circumference(PlanetConfig.PLANET_SIZE.get())/2:moon?lunar.boundaryX():PlanetConfig.BOUNDARY.getAsInt();
+            int halfZ=mars?io.github.astelev.around_planet.space.MarsSurface.circumference(PlanetConfig.PLANET_SIZE.get())/4:moon?lunar.boundaryZ():PlanetConfig.BOUNDARY_Z.getAsInt();
             var topology=EastWestTopology.atBoundary(halfX);
             PlanetBorders.bind(world.getWorldBorder(), topology,halfZ);
             if (world instanceof ServerLevel) AroundPlanet.LOGGER.info("Planet borders dim={} X=±{} circumference={} north/south Z=±{}",world.dimension().location(),halfX,topology.width(),halfZ);

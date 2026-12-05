@@ -58,6 +58,7 @@ final class EntryMapLayer {
         sample == null
             ? map.viewRadius()
             : sample.system() == null ? sample.radius() : sample.system().earthRadius();
+    if(CelestialSystem.MARS.equals(primary)&&sample!=null&&sample.system()!=null)return MarsSurface.geometry(sample.system());
     return CelestialSystem.MOON.equals(primary) && sample != null && sample.system() != null
         ? MoonSurface.geometry(sample.system())
         : new PlanetGeometry(Math.PI * radius, Math.PI * radius);
@@ -68,7 +69,7 @@ final class EntryMapLayer {
             geometry(contact.primary()),
             contact.surface(),
             PlanetDaylight.spin(map.getMinecraft().level),
-            CelestialSystem.MOON.equals(contact.primary()))
+            (CelestialSystem.MOON.equals(contact.primary())||CelestialSystem.MARS.equals(contact.primary())))
         .add(
             OrbitChart.offset(
                 sample.system(), contact.primary(), map.viewPrimary(), ManeuverClient.now()));
@@ -83,7 +84,7 @@ final class EntryMapLayer {
 
   private static Component body(EntryForecast.Contact c) {
     return Component.translatable(
-        "around_planet.celestial." + (CelestialSystem.MOON.equals(c.primary()) ? "moon" : "earth"));
+        "around_planet.celestial." + (CelestialSystem.MARS.equals(c.primary())?"mars":CelestialSystem.MOON.equals(c.primary()) ? "moon" : "earth"));
   }
 
   private Component coordinates(EntryForecast.Contact c) {

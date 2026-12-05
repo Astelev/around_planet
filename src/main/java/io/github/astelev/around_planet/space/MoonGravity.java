@@ -9,6 +9,7 @@ import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 public final class MoonGravity {
     public static final double EARTH_RATIO=.0123/(MoonScale.EARTH_RATIO*MoonScale.EARTH_RATIO);
     @SubscribeEvent public static void fall(LivingFallEvent event){
+        if(event.getEntity().level().dimension().equals(MarsSurface.dimension())){event.setDistance((float)(event.getDistance()*MarsSurface.GRAVITY_RATIO));return;}
         if(!event.getEntity().level().dimension().equals(MoonSurface.dimension()))return;
         // Scale distance before vanilla's safe-fall threshold and rounding, not damage after it.
         event.setDistance((float)(event.getDistance()*EARTH_RATIO));

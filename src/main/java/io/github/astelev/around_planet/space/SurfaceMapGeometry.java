@@ -8,7 +8,7 @@ public final class SurfaceMapGeometry {
 
   public static PlanetGeometry chart(String primary, double radius) {
     return new PlanetGeometry(
-        Math.PI * radius, Math.PI * radius * (CelestialSystem.MOON.equals(primary) ? .5 : 1));
+        Math.PI * radius, Math.PI * radius * ((CelestialSystem.MOON.equals(primary)||CelestialSystem.MARS.equals(primary)) ? .5 : 1));
   }
 
   public static SpaceVector surface(

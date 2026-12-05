@@ -22,8 +22,8 @@ public final class SpaceUnloadedImpact {
             var binding=dormant.get(id);if(cell==null&&binding==null)continue;
             var path=data.get(id).orElseThrow();if(CelestialSystem.SUN.equals(path.primary()))continue;var nav=data.navigation(id).orElse(null);if(nav==null)continue;
             var state=data.sample(id,level.getGameTime());var previous=last.put(id,new Sample(path.primary(),level.getGameTime()));
-            boolean moon=CelestialSystem.MOON.equals(path.primary());
-            var planet=moon&&data.system()!=null?MoonSurface.geometry(data.system()):nav.planet();
+            boolean mars=CelestialSystem.MARS.equals(path.primary()),moon=CelestialSystem.MOON.equals(path.primary())||mars;
+            var planet=moon&&data.system()!=null?(mars?MarsSurface.geometry(data.system()):MoonSurface.geometry(data.system())):nav.planet();
             double shell=moon?PlanetConfig.MOON_LANDING.get():SpaceAtmosphere.returnAltitude();
             boolean contact=data.reentry(id).isPresent()||MoonLandingData.get(level.getServer()).containsKey(id)
                     || OrbitEntryContact.find(path,level.getGameTime(),previous!=null&&previous.primary().equals(path.primary())?previous.tick():null,planet.radius()+shell).isPresent();

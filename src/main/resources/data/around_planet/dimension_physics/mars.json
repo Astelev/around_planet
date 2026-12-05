@@ -1,0 +1,11 @@
+{
+  "dimension": "around_planet:mars",
+  "priority": 100,
+  "base_gravity": [
+    0,
+    -3.71,
+    0
+  ],
+  "base_pressure": 0.1,
+  "universal_drag": 0.0
+}

@@ -8,11 +8,11 @@ import net.minecraft.world.level.LightLayer;
 /** Moon sunlight follows the same ephemeris and surface chart as the rendered sky, not Earth's clock. */
 public final class PhotosynthesisLight {
     public static int at(ServerLevel level,BlockPos pos){
-        if(!level.dimension().equals(MoonSurface.dimension()))return level.getMaxLocalRawBrightness(pos);
+        boolean mars=level.dimension().equals(MarsSurface.dimension());if(!mars&&!level.dimension().equals(MoonSurface.dimension()))return level.getMaxLocalRawBrightness(pos);
         var system=SpaceOrbitData.get(level.getServer()).system();if(system==null)return level.getMaxLocalRawBrightness(pos);
         double x=pos.getX()+.5,z=pos.getZ()+.5,y=pos.getY()+.5;
         if(net.neoforged.fml.ModList.get().isLoaded("sable")){var world=io.github.astelev.around_planet.compat.VacuumSable.worldPosition(level,pos);x=world.x;y=world.y;z=world.z;}
-        var chart=MoonSurface.geometry(system);var sun=system.sunlight(CelestialSystem.MOON,chart.position(x,y,z),level.getGameTime());
+        var chart=mars?MarsSurface.geometry(system):MoonSurface.geometry(system);var sun=system.sunlight(mars?CelestialSystem.MARS:CelestialSystem.MOON,chart.position(x,y,z),level.getGameTime());
         int sky=Math.max(0,level.getBrightness(LightLayer.SKY,pos)-PhotosynthesisMath.skyDarken(chart.frame(x,z).up().dot(sun)));
         return Math.max(level.getBrightness(LightLayer.BLOCK,pos),sky);
     }

@@ -40,10 +40,10 @@ public final class EntryForecast {
     for (var segment : preview.segments()) {
       if (segment.points().isEmpty() || CelestialSystem.SUN.equals(segment.trajectory().primary()))
         continue;
-      boolean moon = CelestialSystem.MOON.equals(segment.trajectory().primary());
+      boolean mars=CelestialSystem.MARS.equals(segment.trajectory().primary());boolean moon = CelestialSystem.MOON.equals(segment.trajectory().primary())||mars;
       if (!moon && !CelestialSystem.EARTH.equals(segment.trajectory().primary())) continue;
       if (moon && system == null) continue;
-      var planet = moon ? MoonSurface.geometry(system) : earth;
+      var planet = mars?MarsScale.fromEarthRadius(system.earthRadius()).geometry():moon ? MoonSurface.geometry(system) : earth;
       long from = Math.max(now, segment.points().getFirst().tick()), until = segment.validUntil();
       if (until <= from) continue;
       var path = segment.trajectory();

@@ -18,7 +18,7 @@ public final class OrbitMapScreen extends Screen {
     private final LunarMapLayer lunar=new LunarMapLayer(this);
     String viewPrimary(){return lunar.primary();}
     double viewRadius(){return lunar.enabled()?lunar.system().radius(viewPrimary()):sampled==null?1:sampled.radius();}
-    double viewEntry(){return lunar.moon()?0:lunar.sun()?lunar.system().solarDestructionRadius()-lunar.system().sunRadius():lunar.enabled()?lunar.system().earthEntry():sampled==null?0:sampled.returnAltitude();}
+    double viewEntry(){return lunar.moon()||CelestialSystem.MARS.equals(viewPrimary())?0:lunar.sun()?lunar.system().solarDestructionRadius()-lunar.system().sunRadius():lunar.enabled()?lunar.system().earthEntry():sampled==null?0:sampled.returnAltitude();}
     void reframe(){fitted=false;sampled=null;}
     private final EntryMapLayer entryForecast=new EntryMapLayer(this);
     private final RendezvousMapLayer rendezvous=new RendezvousMapLayer(this);
@@ -52,7 +52,7 @@ public final class OrbitMapScreen extends Screen {
     private SpaceState state(){var state=new SpaceState(new SpaceVector(sampled.x(),sampled.y(),sampled.z()),new SpaceVector(sampled.vx(),sampled.vy(),sampled.vz()));if(!sampled.returning())state=new SpaceTrajectory("map",0,state,sampled.mu()).afterSeconds(SpaceHud.age(0));if(lunar.enabled()&&!sampled.primary().equals(viewPrimary()))return lunar.system().relative(viewPrimary(),lunar.system().global(sampled.primary(),state,ManeuverClient.now()),ManeuverClient.now());return state;}
     private SpaceState focusState(){if(lunar.enabled()&&!sampled.primary().equals(viewPrimary())){var future=maneuvers.firstForView();if(future!=null)return future;}return state();}
     private Component followLabel(){return Component.translatable(follow?"around_planet.map.follow_on":"around_planet.map.follow_off");}
-    private void reset(){if(observer){camera.fit(new SpaceState(new SpaceVector(viewRadius(),0,0),new SpaceVector(0,1,0)),viewRadius()*(lunar.moon()?4:16));follow=false;return;}follow=false;if(followButton!=null)followButton.setMessage(followLabel());if(sampled!=null&&plot!=null){var focusState=focusState();var focusPlot=plot;var planned=ManeuverClient.current();if(maneuvers.authorized()&&planned!=null&&planned.trajectory().primary().equals(viewPrimary())){focusState=planned.trajectory().at(ManeuverClient.now());focusPlot=OrbitPlot.create(focusState,planned.trajectory().mu(),viewRadius(),sampled.returnAltitude(),sampled.returning());}double extent=Math.min(focusPlot.extent(viewRadius()),Math.max(viewRadius()*8,focusState.position().length()*2));camera.fit(focusState,extent*1.12);if(maneuvers.editor())camera.pitch=.45;}}
+    private void reset(){if(observer){camera.fit(new SpaceState(new SpaceVector(viewRadius(),0,0),new SpaceVector(0,1,0)),lunar.sun()?lunar.system().marsDistance()*1.08:viewRadius()*(lunar.moon()||CelestialSystem.MARS.equals(viewPrimary())?4:16));follow=false;return;}follow=false;if(followButton!=null)followButton.setMessage(followLabel());if(sampled!=null&&plot!=null){var focusState=focusState();var focusPlot=plot;var planned=ManeuverClient.current();if(maneuvers.authorized()&&planned!=null&&planned.trajectory().primary().equals(viewPrimary())){focusState=planned.trajectory().at(ManeuverClient.now());focusPlot=OrbitPlot.create(focusState,planned.trajectory().mu(),viewRadius(),sampled.returnAltitude(),sampled.returning());}double extent=Math.min(focusPlot.extent(viewRadius()),Math.max(viewRadius()*8,focusState.position().length()*2));camera.fit(focusState,extent*1.12);if(maneuvers.editor())camera.pitch=.45;}}
 
     private double size(){return Math.max(1,Math.min(right-left,bottom-top));}
     boolean planAt(long tick){return maneuvers.at(tick);}
@@ -127,7 +127,7 @@ public final class OrbitMapScreen extends Screen {
     private io.github.astelev.around_planet.space.SurfaceMapGeometry.Hit planetAt(double x,double y){return SurfaceMapGeometry.pick(surfaces,camera,x,y,(left+right)/2.0,(top+bottom)/2.0,size());}
     private boolean openPlanet(double x,double y){var hit=planetAt(x,y);if(hit==null||CelestialSystem.SUN.equals(hit.body().primary()))return false;
         var planet=SurfaceMapGeometry.chart(hit.body().primary(),hit.body().radius());
-        var focus=CelestialSystem.MOON.equals(hit.body().primary())?planet.surface(hit.relative()):PlanetDaylight.spin(minecraft.level).surface(planet,hit.relative());
+        var focus=(CelestialSystem.MOON.equals(hit.body().primary())||CelestialSystem.MARS.equals(hit.body().primary()))?planet.surface(hit.relative()):PlanetDaylight.spin(minecraft.level).surface(planet,hit.relative());
         surfaceChild=true;SurfaceMapTarget.open(this,entryForecast.target(hit.body().primary(),focus));return true;
     }
     @Override public boolean mouseClicked(double x,double y,int button){if(super.mouseClicked(x,y,button))return true;if(button==0&&x>=left&&x<=right&&y>=top&&y<=bottom){if(getFocused()!=null)getFocused().setFocused(false);setFocused(null);pressX=x;pressY=y;mapPressed=true;return true;}return false;}

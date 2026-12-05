@@ -30,7 +30,7 @@ public final class SpaceShipTransfers {
     public static void check(ServerLevel level,ServerSubLevelContainer container) {
         if(level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD))SpaceObjectCatalog.tick(level);
         SpaceDebugLaunch.tick(level);io.github.astelev.around_planet.network.SpaceTransferBarrier.tick(level);
-        if(level.dimension().equals(MoonSurface.dimension())){MoonLaunch.check(level,container);return;}
+        if(level.dimension().equals(MoonSurface.dimension())||level.dimension().equals(MarsSurface.dimension())){MoonLaunch.check(level,container);return;}
         if(!level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD) || !PlanetConfig.SPEC.isLoaded()
                 )return;
         RECENT_RETURN.values().removeIf(until->until<level.getGameTime());

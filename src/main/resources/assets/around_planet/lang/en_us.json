@@ -300,5 +300,17 @@
   "around_planet.threshold.unfinished": "Use a finished precision gear made from any material.",
   "block.around_planet.chlorella": "Chlorella",
   "item.around_planet.chlorella_bucket": "Bucket of Chlorella",
-  "around_planet.carbon.consumption": "O₂ → CO₂ consumption: %s mB/s"
+  "around_planet.carbon.consumption": "O₂ → CO₂ consumption: %s mB/s",
+  "block.around_planet.martian_stone": "Martian Stone",
+  "block.around_planet.dry_ice": "Dry Ice",
+  "block.around_planet.atmospheric_intake": "Atmospheric Intake",
+  "around_planet.celestial.mars": "Mars",
+  "around_planet.intake.status": "Pressure: %s; collection: %s mB/s",
+  "around_planet.intake.tank": "Gas: %s / %s mB",
+  "biome.around_planet.mars_dunes": "Mars: Dunes",
+  "biome.around_planet.mars_craters": "Mars: Craters",
+  "biome.around_planet.mars_mountains": "Mars: Mountains",
+  "biome.around_planet.mars_lake": "Mars: Lake",
+  "biome.around_planet.mars_river": "Mars: River",
+  "biome.around_planet.mars_polar": "Mars: Polar"
 }

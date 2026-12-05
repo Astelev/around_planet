@@ -23,7 +23,7 @@ public final class SpaceDebugLaunch {
     var level = player.serverLevel();
     if (!PlanetConfig.ENABLED.get() || !PlanetConfig.SPACE.get())
       throw new IllegalArgumentException("around_planet.launch.disabled");
-    boolean moon = level.dimension().equals(MoonSurface.dimension());
+    boolean moon = level.dimension().equals(MoonSurface.dimension())||level.dimension().equals(MarsSurface.dimension());
     if (!moon && !level.dimension().equals(Level.OVERWORLD))
       throw new IllegalArgumentException("around_planet.launch.dimension");
     if (moon && !DimensionalTransfers.available())
@@ -88,17 +88,17 @@ public final class SpaceDebugLaunch {
       Request request) {
     var data = SpaceOrbitData.get(space.getServer());
     var sys = data.system();
-    boolean moon = source.dimension().equals(MoonSurface.dimension());
+    boolean mars=source.dimension().equals(MarsSurface.dimension());boolean moon = source.dimension().equals(MoonSurface.dimension())||mars;
     var planet =
         moon
-            ? MoonSurface.geometry(sys)
+            ? (mars?MarsSurface.geometry(sys):MoonSurface.geometry(sys))
             : new PlanetScale(PlanetConfig.PLANET_SIZE.get()).geometry();
     var frame =
         moon
             ? planet.frame(cell.originX(), cell.originZ())
             : PlanetDaylight.spin(space).frame(planet, cell.originX(), cell.originZ());
     double mu =
-        moon ? sys.moonMu() : PlanetConfig.SPACE_GRAVITY.get() * planet.radius() * planet.radius();
+        moon ? (mars?sys.marsMu():sys.moonMu()) : PlanetConfig.SPACE_GRAVITY.get() * planet.radius() * planet.radius();
     double speed =
         request.speed() == null
             ? Math.sqrt(mu / (planet.radius() + request.altitude()))
@@ -107,7 +107,7 @@ public final class SpaceDebugLaunch {
     data.put(
         cell.id(),
         new SpaceTrajectory(
-            moon ? CelestialSystem.MOON : CelestialSystem.EARTH,
+            mars?CelestialSystem.MARS:moon ? CelestialSystem.MOON : CelestialSystem.EARTH,
             space.getGameTime(),
             new SpaceState(position, frame.east().scale(speed)),
             mu));

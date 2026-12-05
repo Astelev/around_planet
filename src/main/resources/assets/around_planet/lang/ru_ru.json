@@ -300,5 +300,17 @@
   "around_planet.threshold.unfinished": "Нужна готовая точная шестерня из любого материала.",
   "block.around_planet.chlorella": "Хлорелла",
   "item.around_planet.chlorella_bucket": "Ведро с хлореллой",
-  "around_planet.carbon.consumption": "Расход O₂ → CO₂: %s мБ/с"
+  "around_planet.carbon.consumption": "Расход O₂ → CO₂: %s мБ/с",
+  "block.around_planet.martian_stone": "Марсианский камень",
+  "block.around_planet.dry_ice": "Сухой лёд",
+  "block.around_planet.atmospheric_intake": "Воздухозаборник",
+  "around_planet.celestial.mars": "Марс",
+  "around_planet.intake.status": "Давление: %s; сбор: %s мБ/с",
+  "around_planet.intake.tank": "Газ: %s / %s мБ",
+  "biome.around_planet.mars_dunes": "Марс: Дюны",
+  "biome.around_planet.mars_craters": "Марс: Кратерные равнины",
+  "biome.around_planet.mars_mountains": "Марс: Горы",
+  "biome.around_planet.mars_lake": "Марс: Высохшие озёра",
+  "biome.around_planet.mars_river": "Марс: Сухие русла",
+  "biome.around_planet.mars_polar": "Марс: Полярные льды"
 }

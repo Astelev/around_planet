@@ -139,6 +139,7 @@ if (providers.gradleProperty('planetTests').isPresent()) {
             if (providers.gradleProperty('planetManufacturingTests').isPresent()) systemProperty 'around_planet.manufacturingTests', 'true'
             if (providers.gradleProperty('planetChlorellaTests').isPresent()) systemProperty 'around_planet.chlorellaTests', 'true'
             if (providers.gradleProperty('planetPrecisionSwitchTests').isPresent()) systemProperty 'around_planet.precisionSwitchTests', 'true'
+            if (providers.gradleProperty('planetMarsTests').isPresent()) systemProperty 'around_planet.marsTests', 'true'
             if (providers.gradleProperty('planetOxygenRateTests').isPresent()) systemProperty 'around_planet.oxygenRateTests', 'true'
             if (providers.gradleProperty('planetMachineOxygenTests').isPresent()) systemProperty 'around_planet.machineOxygenTests', 'true'
             if (providers.gradleProperty('planetCarbonTests').isPresent()) systemProperty 'around_planet.carbonTests', 'true'
@@ -163,7 +164,8 @@ if (providers.gradleProperty('planetTests').isPresent()) {
 if (providers.gradleProperty('planetClientSmoke').isPresent()) {
     sourceSets {
         planetClientSmoke {
-            if (project.providers.gradleProperty('planetChlorellaSmoke').isPresent()) java.include('**/ChlorellaClientSmoke.java')
+            if (project.providers.gradleProperty('planetMarsSmoke').isPresent()) java.include('**/MarsClientSmoke.java')
+            else if (project.providers.gradleProperty('planetChlorellaSmoke').isPresent()) java.include('**/ChlorellaClientSmoke.java')
             else if (project.providers.gradleProperty('planetThresholdSmoke').isPresent()) java.include('**/ThresholdClientSmoke.java')
             else if (project.providers.gradleProperty('planetCarbonSmoke').isPresent()) java.include('**/CarbonClientSmoke.java')
             else if (project.providers.gradleProperty('planetSpacesuitSmoke').isPresent()) java.include('**/SpacesuitClientSmoke.java')

@@ -10,12 +10,12 @@ import net.minecraft.world.level.Level;
 public record SurfaceMapTarget(
     String primary, PlanetGeometry planet, SpaceVector focus, EntryForecast.Contact entry) {
   public ResourceKey<Level> dimension() {
-    return CelestialSystem.MOON.equals(primary) ? MoonSurface.dimension() : Level.OVERWORLD;
+    return CelestialSystem.MARS.equals(primary)?MarsSurface.dimension():CelestialSystem.MOON.equals(primary) ? MoonSurface.dimension() : Level.OVERWORLD;
   }
 
   public Component name() {
     return Component.translatable(
-        "around_planet.celestial." + (CelestialSystem.MOON.equals(primary) ? "moon" : "earth"));
+        "around_planet.celestial." + (CelestialSystem.MARS.equals(primary)?"mars":CelestialSystem.MOON.equals(primary) ? "moon" : "earth"));
   }
 
   public Component coordinates() {

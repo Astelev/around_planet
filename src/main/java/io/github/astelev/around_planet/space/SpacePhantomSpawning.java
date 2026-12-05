@@ -8,7 +8,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerSpawnPhantomsEvent;
 @EventBusSubscriber(modid="around_planet")
 public final class SpacePhantomSpawning {
     @SubscribeEvent public static void spawn(PlayerSpawnPhantomsEvent event) {
-        if(SpaceCells.contains(event.getEntity()))event.setResult(PlayerSpawnPhantomsEvent.Result.DENY);
+        if(SpaceCells.contains(event.getEntity())||event.getEntity().level().dimension().equals(MarsSurface.dimension())||event.getEntity().level().dimension().equals(MoonSurface.dimension()))event.setResult(PlayerSpawnPhantomsEvent.Result.DENY);
     }
     private SpacePhantomSpawning(){}
 }

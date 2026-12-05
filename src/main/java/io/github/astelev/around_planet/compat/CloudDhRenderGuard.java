@@ -16,7 +16,7 @@ public final class CloudDhRenderGuard {
     var mc = Minecraft.getInstance();
     boolean skip =
         mc.level == null
-            || SpaceRenderView.active()
+            || SpaceRenderView.noWeather()
             || !SimpleCloudsRenderer.canRenderInDimension(mc.level)
             || !SimpleCloudsCompatHelper.renderThisPass()
             || SimpleCloudsRenderer.getOptionalInstance()

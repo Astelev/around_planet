@@ -7,5 +7,5 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets="dev.nonamecrackers2.simpleclouds.client.dh.pipeline.DhSupportPipeline",remap=false)
 public abstract class SpaceCloudDhRenderMixin {
     @Inject(method={"prepare","afterSky","beforeWeather","afterLevel","beforeDistantHorizonsApplyShader","afterDistantHorizonsRender"},at=@At("HEAD"),cancellable=true)
-    private void space$noCloudDhPipeline(CallbackInfo ci){if(SpaceRenderView.active()){SpaceRenderView.cloudSkips++;SpaceRenderView.simpleCloudSkips++;ci.cancel();}}
+    private void space$noCloudDhPipeline(CallbackInfo ci){if(SpaceRenderView.noWeather()){SpaceRenderView.cloudSkips++;SpaceRenderView.simpleCloudSkips++;ci.cancel();}}
 }

@@ -51,7 +51,7 @@ public final class SurfaceRenderState {
     return mc.level != null
         && mc.player != null
         && (mc.level.dimension().equals(Level.OVERWORLD)
-            || mc.level.dimension().equals(MoonSurface.dimension()))
+            || mc.level.dimension().equals(MoonSurface.dimension())||mc.level.dimension().equals(MarsSurface.dimension()))
         && PlanetConfig.SPEC.isLoaded()
         && PlanetConfig.ENABLED.getAsBoolean()
         && !SpaceRenderView.active()
@@ -71,6 +71,7 @@ public final class SurfaceRenderState {
 
   private static double surfaceRadius() {
     var scale = new PlanetScale(PlanetConfig.PLANET_SIZE.get());
+    if(Minecraft.getInstance().level.dimension().equals(MarsSurface.dimension()))return MarsScale.fromEarthCircumference(PlanetConfig.PLANET_SIZE.get()).radius();
     return Minecraft.getInstance().level.dimension().equals(MoonSurface.dimension())
         ? MoonScale.fromEarthCircumference(PlanetConfig.PLANET_SIZE.get()).radius()
         : scale.radius();
