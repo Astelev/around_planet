@@ -1,19 +1,17 @@
 package io.github.astelev.around_planet.carbon;
 
-/** Actual mB consumed in the last 20 game ticks, including discrete native drain bursts. */
+/** Actual mB consumed in the last completed game second; in-flight billing never changes its total. */
 public final class OxygenConsumption {
-    private final long[] ticks=new long[20];
-    private final int[] amounts=new int[20];
-    public OxygenConsumption(){java.util.Arrays.fill(ticks,Long.MIN_VALUE);}
+    private final long[] seconds={Long.MIN_VALUE,Long.MIN_VALUE};
+    private final int[] amounts=new int[2];
     public void record(long tick,int amount){
         if(amount<=0)return;
-        int slot=Math.floorMod(tick,20);
-        if(ticks[slot]!=tick){ticks[slot]=tick;amounts[slot]=0;}
+        long second=Math.floorDiv(tick,20);int slot=Math.floorMod(second,2);
+        if(seconds[slot]!=second){seconds[slot]=second;amounts[slot]=0;}
         amounts[slot]=(int)Math.min(Integer.MAX_VALUE,(long)amounts[slot]+amount);
     }
     public int rate(long now){
-        long total=0;
-        for(int i=0;i<20;i++){long age=now-ticks[i];if(ticks[i]!=Long.MIN_VALUE&&age>=0&&age<20)total+=amounts[i];}
-        return (int)Math.min(Integer.MAX_VALUE,total);
+        long completed=Math.floorDiv(now,20)-1;int slot=Math.floorMod(completed,2);
+        return seconds[slot]==completed?amounts[slot]:0;
     }
 }
