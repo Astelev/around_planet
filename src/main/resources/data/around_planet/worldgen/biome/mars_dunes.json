@@ -13,5 +13,28 @@
   "spawners": {},
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "around_planet:mars_coal_upper",
+      "around_planet:mars_coal_lower",
+      "around_planet:mars_iron_upper",
+      "around_planet:mars_iron_middle",
+      "around_planet:mars_iron_small",
+      "around_planet:mars_copper",
+      "around_planet:mars_gold",
+      "around_planet:mars_gold_lower",
+      "around_planet:mars_redstone",
+      "around_planet:mars_redstone_lower",
+      "around_planet:mars_emerald",
+      "around_planet:mars_lapis",
+      "around_planet:mars_lapis_buried",
+      "around_planet:mars_ancient_organic"
+    ]
+  ]
 }

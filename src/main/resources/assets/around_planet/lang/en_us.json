@@ -312,5 +312,10 @@
   "biome.around_planet.mars_mountains": "Mars: Mountains",
   "biome.around_planet.mars_lake": "Mars: Lake",
   "biome.around_planet.mars_river": "Mars: River",
-  "biome.around_planet.mars_polar": "Mars: Polar"
+  "biome.around_planet.mars_polar": "Mars: Polar",
+  "block.around_planet.ancient_organic_ore": "Ancient Organic Ore",
+  "item.around_planet.ancient_organic_mineral": "Ancient Organic Mineral",
+  "block.around_planet.desh_block": "Block of Desh",
+  "item.around_planet.desh_ingot": "Desh Ingot",
+  "item.around_planet.desh_dust": "Desh Dust"
 }

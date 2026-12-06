@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": {
+    "tag": "c:dusts/desh"
+  },
+  "result": {
+    "id": "around_planet:desh_ingot"
+  },
+  "experience": 0.1,
+  "cookingtime": 100
+}

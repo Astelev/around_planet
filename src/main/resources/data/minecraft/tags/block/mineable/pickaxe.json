@@ -24,6 +24,8 @@
       "required": false
     },
     "around_planet:martian_stone",
-    "around_planet:dry_ice"
+    "around_planet:dry_ice",
+    "around_planet:ancient_organic_ore",
+    "around_planet:desh_block"
   ]
 }

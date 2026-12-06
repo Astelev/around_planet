@@ -312,5 +312,10 @@
   "biome.around_planet.mars_mountains": "Марс: Горы",
   "biome.around_planet.mars_lake": "Марс: Высохшие озёра",
   "biome.around_planet.mars_river": "Марс: Сухие русла",
-  "biome.around_planet.mars_polar": "Марс: Полярные льды"
+  "biome.around_planet.mars_polar": "Марс: Полярные льды",
+  "block.around_planet.ancient_organic_ore": "Древняя органическая руда",
+  "item.around_planet.ancient_organic_mineral": "Древний органический минерал",
+  "block.around_planet.desh_block": "Блок ДЭШа",
+  "item.around_planet.desh_ingot": "Слиток ДЭШа",
+  "item.around_planet.desh_dust": "Пыль ДЭШа"
 }

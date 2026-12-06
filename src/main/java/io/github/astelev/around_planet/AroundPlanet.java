@@ -48,6 +48,7 @@ public final class AroundPlanet {
         if(net.neoforged.fml.ModList.get().isLoaded("create"))io.github.astelev.around_planet.intake.AtmosphericIntakeRegistry.register(bus);
         io.github.astelev.around_planet.manufacturing.ManufacturingRegistry.register(bus);
         bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event)->event.enqueueWork(io.github.astelev.around_planet.solid.SolidMassBridge::registerDefaults));
+        bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event)->event.enqueueWork(io.github.astelev.around_planet.mars.DeshMassDefaults::register));
         bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event)->event.enqueueWork(io.github.astelev.around_planet.fuel.FuelMassBridge::registerDefaults));
         bus.addListener(io.github.astelev.around_planet.network.PropulsionPayload::register);
         bus.addListener(io.github.astelev.around_planet.network.OrbitalSensorPayload::register);

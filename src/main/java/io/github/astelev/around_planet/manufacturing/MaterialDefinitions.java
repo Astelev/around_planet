@@ -52,7 +52,8 @@ public final class MaterialDefinitions {
         example("copper", new MaterialStats(.3, 600, .4, .75), 0xc27a51),
         example("iron", new MaterialStats(.65, 1200, .7, .35), 0xc9ced2),
         example("zinc", new MaterialStats(.2, 300, .3, .65), 0x9cafa6),
-        example("netherite", new MaterialStats(.95, 2400, .95, .95), 0x62565d));
+        example("netherite", new MaterialStats(.95, 2400, .95, .95), 0x62565d),
+        example("desh", new MaterialStats(.8, 2800, .8, .9), 0x9b85bc));
   }
 
   private static PartData example(String id, MaterialStats stats, int color) {
