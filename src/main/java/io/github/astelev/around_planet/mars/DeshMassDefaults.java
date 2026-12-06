@@ -12,7 +12,7 @@ public final class DeshMassDefaults {
    var getItem=registry.getMethod("getItemMass",net.minecraft.world.item.Item.class);
    var registerItem=registry.getMethod("registerItem",String.class,item);
    var itemConstructor=item.getConstructor(String.class,String.class,boolean.class);
-   for(var id:java.util.List.of("desh_ingot","desh_dust","desh_block")){
+   for(var id:java.util.List.of("desh_ingot","desh_block")){
     String key="around_planet:"+id;
     var value=net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(key));
     if(getItem.invoke(null,value)==null)registerItem.invoke(null,key,itemConstructor.newInstance(key,id.equals("desh_block")?"3":"0.3333333333333333",true));

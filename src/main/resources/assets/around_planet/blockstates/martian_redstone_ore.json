@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "around_planet:block/martian_redstone_ore"
+    },
+    "lit=true": {
+      "model": "around_planet:block/martian_redstone_ore"
+    }
+  }
+}

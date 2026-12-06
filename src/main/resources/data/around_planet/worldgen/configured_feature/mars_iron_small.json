@@ -10,7 +10,7 @@
           "block": "around_planet:martian_stone"
         },
         "state": {
-          "Name": "minecraft:iron_ore"
+          "Name": "around_planet:martian_iron_ore"
         }
       }
     ]

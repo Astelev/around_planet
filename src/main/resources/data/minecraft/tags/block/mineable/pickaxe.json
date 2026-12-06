@@ -26,6 +26,12 @@
     "around_planet:martian_stone",
     "around_planet:dry_ice",
     "around_planet:ancient_organic_ore",
-    "around_planet:desh_block"
+    "around_planet:desh_block",
+    "around_planet:martian_iron_ore",
+    "around_planet:martian_copper_ore",
+    "around_planet:martian_gold_ore",
+    "around_planet:martian_redstone_ore",
+    "around_planet:martian_emerald_ore",
+    "around_planet:martian_lapis_ore"
   ]
 }

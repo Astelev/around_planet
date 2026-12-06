@@ -26,7 +26,7 @@ public final class MaterialDefinitions {
             i ->
                 i.group(
                         Ingredient.CODEC_NONEMPTY.fieldOf("block").forGetter(Definition::block),
-                        Ingredient.CODEC_NONEMPTY.fieldOf("dust").forGetter(Definition::dust),
+                        Ingredient.CODEC_NONEMPTY.optionalFieldOf("dust", Ingredient.EMPTY).forGetter(Definition::dust),
                         PartData.STATS.fieldOf("stats").forGetter(Definition::stats),
                         Codec.intRange(0, 0xffffff)
                             .optionalFieldOf("color", 0xcccccc)
@@ -38,6 +38,7 @@ public final class MaterialDefinitions {
   private static volatile List<Material> materials = List.of();
 
   public static Optional<Material> find(ItemStack stack, boolean powder) {
+    if (stack.isEmpty()) return Optional.empty();
     return materials.stream().filter(m -> (powder ? m.dust : m.block).test(stack)).findFirst();
   }
 

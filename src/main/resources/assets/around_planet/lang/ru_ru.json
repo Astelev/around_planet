@@ -317,5 +317,10 @@
   "item.around_planet.ancient_organic_mineral": "Древний органический минерал",
   "block.around_planet.desh_block": "Блок ДЭШа",
   "item.around_planet.desh_ingot": "Слиток ДЭШа",
-  "item.around_planet.desh_dust": "Пыль ДЭШа"
+  "block.around_planet.martian_iron_ore": "Железная руда в марсианском камне",
+  "block.around_planet.martian_copper_ore": "Медная руда в марсианском камне",
+  "block.around_planet.martian_gold_ore": "Золотая руда в марсианском камне",
+  "block.around_planet.martian_redstone_ore": "Редстоуновая руда в марсианском камне",
+  "block.around_planet.martian_emerald_ore": "Изумрудная руда в марсианском камне",
+  "block.around_planet.martian_lapis_ore": "Лазуритовая руда в марсианском камне"
 }

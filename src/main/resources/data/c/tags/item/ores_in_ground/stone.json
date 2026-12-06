@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "around_planet:martian_iron_ore",
+    "around_planet:martian_copper_ore",
+    "around_planet:martian_gold_ore",
+    "around_planet:martian_redstone_ore",
+    "around_planet:martian_emerald_ore",
+    "around_planet:martian_lapis_ore"
+  ]
+}

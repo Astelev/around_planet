@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "around_planet:desh_block"
+    "around_planet:desh_block",
+    "around_planet:martian_gold_ore",
+    "around_planet:martian_redstone_ore",
+    "around_planet:martian_emerald_ore"
   ]
 }

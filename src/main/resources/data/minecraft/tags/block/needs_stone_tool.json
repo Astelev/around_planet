@@ -6,6 +6,9 @@
       "id": "around_planet:pressure_tank",
       "required": false
     },
-    "around_planet:martian_stone"
+    "around_planet:martian_stone",
+    "around_planet:martian_iron_ore",
+    "around_planet:martian_copper_ore",
+    "around_planet:martian_lapis_ore"
   ]
 }

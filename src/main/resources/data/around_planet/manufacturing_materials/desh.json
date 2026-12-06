@@ -2,9 +2,6 @@
   "block": {
     "tag": "c:storage_blocks/desh"
   },
-  "dust": {
-    "tag": "c:dusts/desh"
-  },
   "stats": {
     "wear_resistance": 0.8,
     "working_temperature": 2800,

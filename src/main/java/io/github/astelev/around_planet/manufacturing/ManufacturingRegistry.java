@@ -55,7 +55,7 @@ public final class ManufacturingRegistry {
     for (var p : PartKind.values())
       PARTS.put(
           p, ITEMS.register(p.getSerializedName(), () -> new PartItem(new Item.Properties(), p)));
-    for (String material : List.of("copper", "iron", "zinc", "netherite", "desh"))
+    for (String material : List.of("copper", "iron", "zinc", "netherite"))
       DUSTS.add(ITEMS.registerSimpleItem(material + "_dust"));
     for (var kind : MachineKind.values()) {
       var block =

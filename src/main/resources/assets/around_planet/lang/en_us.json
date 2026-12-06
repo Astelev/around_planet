@@ -317,5 +317,10 @@
   "item.around_planet.ancient_organic_mineral": "Ancient Organic Mineral",
   "block.around_planet.desh_block": "Block of Desh",
   "item.around_planet.desh_ingot": "Desh Ingot",
-  "item.around_planet.desh_dust": "Desh Dust"
+  "block.around_planet.martian_iron_ore": "Martian Iron Ore",
+  "block.around_planet.martian_copper_ore": "Martian Copper Ore",
+  "block.around_planet.martian_gold_ore": "Martian Gold Ore",
+  "block.around_planet.martian_redstone_ore": "Martian Redstone Ore",
+  "block.around_planet.martian_emerald_ore": "Martian Emerald Ore",
+  "block.around_planet.martian_lapis_ore": "Martian Lapis Ore"
 }
