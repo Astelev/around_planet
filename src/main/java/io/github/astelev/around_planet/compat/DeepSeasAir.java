@@ -55,6 +55,15 @@ public final class DeepSeasAir {
               break;
             }
         if (!room.sealed() || !inside || CompartmentTracker.isBreached(id, room)) continue;
+        if(supplied(level,ship,room))return true;
+      }
+    }
+    return false;
+  }
+
+  /** Native room topology with a live source check, shared by breathing and hull loading. */
+  public static boolean supplied(ServerLevel level,ServerSubLevel ship,com.maxenonyme.createsubmarine.submarine.compartment.CompartmentDetector.Component room){
+    if(!room.sealed()||CompartmentTracker.isBreached(ship.getUniqueId(),room))return false;
         for (var pos : emitters(level, ship)) {
           if (!level.hasChunkAt(pos)) continue;
           var source = level.getBlockEntity(pos);
@@ -75,8 +84,6 @@ public final class DeepSeasAir {
               && diffuser.oxygenTank.getFluidAmount() > 0
               && level.hasNeighborSignal(pos)) return true;
         }
-      }
-    }
     return false;
   }
 

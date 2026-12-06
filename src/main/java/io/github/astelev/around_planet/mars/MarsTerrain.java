@@ -3,7 +3,7 @@ package io.github.astelev.around_planet.mars;
 /** First-pass periodic desert geology shared by chunks and the orbital atlas; no world reads. */
 public record MarsTerrain(double circumference,long seed) {
     public enum Region {DUNES,CRATERS,MOUNTAINS,LAKE,RIVER,POLAR}
-    public enum Material {AIR,BEDROCK,STONE,SAND,WATER_ICE,DRY_ICE}
+    public enum Material {AIR,BEDROCK,STONE,SAND,WATER_ICE,DRY_ICE,BLUE_ICE,BASALT,OBSIDIAN}
     public record Layer(int bottom,int top,Material material){}
     public record Sample(int height,Region region,boolean buriedIce,boolean dryIce,int sandDepth,int boulderHeight,boolean canyonFloor,int iceDepth,int iceBandPhase){
         public int groundHeight(){return height-boulderHeight;}

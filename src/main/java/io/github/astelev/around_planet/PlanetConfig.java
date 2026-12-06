@@ -3,6 +3,9 @@ package io.github.astelev.around_planet;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class PlanetConfig {
+    public static final ModConfigSpec.BooleanValue HULL_PRESSURE;
+    public static final ModConfigSpec.IntValue SPACE_HULL_DEPTH;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> HULL_DEPTHS;
     public static final ModConfigSpec.DoubleValue INTAKE_RATE;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> ATMOSPHERIC_GASES;
     public static final ModConfigSpec.BooleanValue MACHINE_OXYGEN;
@@ -113,6 +116,11 @@ public final class PlanetConfig {
         HYDROLOX_ENERGY=b.comment("Chemical energy per kilogram of the complete hydrogen/oxygen mixture (not hydrogen alone). Exhaust speed = sqrt(2 * energy * efficiency). Does not change Pondus mass.").defineInRange("energyJoulesPerKg",120_000_000.0/9,1.0,1.0e9);
         HYDROLOX_EFFICIENCY=b.comment("Mixture energy conversion efficiency. Before the global multiplier: 0.1625 gives about 2082 m/s; 0.65 gives about 4163 m/s. Fuel parameter, not an engine upgrade.").defineInRange("efficiency",.1625,.000001,1.0);
         b.pop();b.pop();b.push("lifeSupport");VACUUM=b.comment("Players need breathable air in space cells, above surface space-entry height and on the Moon. Optional Deep Seas sealed rooms with powered oxygen diffusers supply air; Spacesuit helmet, leggings, boots and an approved chest item seal against vacuum and use oxygen cylinders from the player's inventory; diving equipment alone does not seal against vacuum. Does not change other dimensions or underwater breathing.").define("vacuum",true);VACUUM_WATER=b.comment("Water sources in vacuum evaporate (80%) or freezes into ice (20%), including existing water after depressurization. Oxygenated Deep Seas rooms retain water.").define("waterInVacuum",true);
+        b.push("hullPressure");
+        HULL_PRESSURE=b.comment("Use Deep Seas hull strengths for oxygenated rooms exposed to vacuum/thin atmosphere. Native disableImplosion and strength multipliers still apply.").define("enabled",true);
+        SPACE_HULL_DEPTH=b.comment("Equivalent water depth in orbital space / above the Earth space-entry altitude.").defineInRange("spaceDepth",10,0,100000);
+        HULL_DEPTHS=b.comment("Dimension ID = equivalent water depth for atmosphere pressure difference. Earth surface is unchanged. Future dense atmospheres can use larger positive depths.").defineListAllowEmpty("dimensionDepths",java.util.List.of("around_planet:moon=10","around_planet:mars=9"),()->"around_planet:moon=10",io.github.astelev.around_planet.lifesupport.HullPressureRules::valid);
+        b.pop();
         SPACESUIT_CHEST_REPLACEMENTS=b.comment("Item IDs or #item_tags allowed in the chest equipment slot instead of the spacesuit chestplate. The spacesuit chestplate is always valid; an empty chest slot never seals. Unknown optional mod IDs are allowed. Does not provide oxygen: carried oxygen cylinders are still required.").defineListAllowEmpty("spacesuitChestReplacements",java.util.List.of("create:copper_backtank","create:netherite_backtank"),()->"create:copper_backtank",v->v instanceof String id&&net.minecraft.resources.ResourceLocation.tryParse(id.startsWith("#")?id.substring(1):id)!=null);
         b.defineInRange("marsWaterRevision",1,1,1);
         FINITE_WATER_SPACE=b.comment("Prevent nearby water sources from creating new sources in space cells and above space-entry altitude, including oxygenated rooms and Sable ships. Independent of the vacuum/breathing switches; does not change the global gamerule or lava.").define("finiteWaterInSpace",true);

@@ -84,6 +84,7 @@
     "VacuumAeroAfterburnerMixin",
     "StationaryDiffuserMixin",
     "DeepSeasCarbonMixin",
+    "DeepSeasVacuumPressureMixin",
     "DeepSeasDiffuserPortsMixin",
     "StationaryOxygenatorMixin",
     "StationaryAirBlocksMixin",

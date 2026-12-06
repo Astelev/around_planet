@@ -43,12 +43,13 @@ public final class StationaryAir {
     var manager = LEVELS.computeIfAbsent(level, k -> new Manager());
     var source = manager.sources.get(be.getBlockPos());
     if (source == null || source.entity != be) {
-      if (source != null) manager.remove(source);
+      if (source != null){StationaryHullPressure.forget(level,source.pos);manager.remove(source);}
       source = new Source(be, creative);
       manager.sources.put(source.pos, source);
       manager.index(source, true);
     }
     source.lastTick = level.getGameTime();
+    StationaryHullPressure.tick(level,source.pos,source.revision,source.pressureWalls,!source.dirty&&source.live(level));
     if (!creative && source.live(level) && level.getGameTime() % 20 == 0) {
       ((io.github.astelev.around_planet.carbon.CarbonCycle)be).around_planet$carbon().consume(50, IFluidHandler.FluidAction.EXECUTE);
       be.setChanged();
@@ -91,12 +92,12 @@ public final class StationaryAir {
     if (!PlanetConfig.STATIONARY_AIR.get()
         || manager.radius != PlanetConfig.AIR_SCAN_RADIUS.get()
         || manager.limit != PlanetConfig.AIR_ROOM_LIMIT.get()) {
-      LEVELS.remove(level);
+      LEVELS.remove(level);StationaryHullPressure.clear(level);
       return;
     }
     for (var source : new ArrayList<>(manager.sources.values()))
       if (!source.present(level)) {
-        manager.remove(source);
+        StationaryHullPressure.forget(level,source.pos);manager.remove(source);
       }
     int budget = PlanetConfig.AIR_SCAN_BUDGET.get();
     long deadline = System.nanoTime() + 2_000_000;
@@ -137,7 +138,7 @@ public final class StationaryAir {
   }
 
   public static void clear(ServerLevel level) {
-    LEVELS.remove(level);
+    LEVELS.remove(level);StationaryHullPressure.clear(level);
   }
 
   private static HullSeal.Shape shape(ServerLevel level, BlockPos pos) {
@@ -188,6 +189,7 @@ public final class StationaryAir {
     final BlockPos pos;
     final boolean creative;
     final List<LongOpenHashSet> rooms = new ArrayList<>();
+    final LongOpenHashSet pressureWalls=new LongOpenHashSet();
     final LongOpenHashSet covered = new LongOpenHashSet();
     final ArrayDeque<BlockPos> seeds = new ArrayDeque<>();
     long lastTick,revision;
@@ -226,7 +228,7 @@ public final class StationaryAir {
     void invalidate() {
       revision++;
       dirty = true;
-      rooms.clear();
+      rooms.clear();pressureWalls.clear();
       covered.clear();
       seeds.clear();
       jobs.clear();
@@ -275,7 +277,7 @@ public final class StationaryAir {
                 job.failed = true;
                 break;
               }
-              if (!to.passable() || !HullSeal.connects(from, side, to)) continue;
+              if (!to.passable() || !HullSeal.connects(from, side, to)){job.walls.add(next.asLong());continue;}
               if (job.cells.add(next.asLong())) {
                 if (job.cells.size() > limit) {
                   job.failed = true;
@@ -291,7 +293,7 @@ public final class StationaryAir {
           covered.addAll(job.cells);
           if (job.failed) rejectedRegions++;
           else {
-            rooms.add(job.cells);
+            rooms.add(job.cells);pressureWalls.addAll(job.walls);
             completedRooms++;
           }
         } else jobs.addLast(job);
@@ -302,6 +304,7 @@ public final class StationaryAir {
 
   private static final class Job {
     final LongOpenHashSet cells = new LongOpenHashSet();
+    final LongOpenHashSet walls = new LongOpenHashSet();
     final LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
     final long root;
     boolean failed;
