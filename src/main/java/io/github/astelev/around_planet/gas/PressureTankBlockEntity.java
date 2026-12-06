@@ -106,11 +106,10 @@ public final class PressureTankBlockEntity extends KineticBlockEntity implements
    }
    for(int x=0;x<width;x++)for(int z=0;z<width;z++){
      var p=worldPosition.offset(x,-1,z);if(!level.hasChunkAt(p)){wool=false;continue;}var s=level.getBlockState(p);
-     double cold=s.is(Blocks.BLUE_ICE)?83:s.is(Blocks.PACKED_ICE)?53:s.is(Blocks.ICE)||s.is(Blocks.FROSTED_ICE)?33:0;
+     double cold=io.github.astelev.around_planet.thermal.ThermalSources.cooling(s);
      if(cold>0){thermostat=true;cooling+=cold/(width*width);}
-     float h=com.simibubi.create.api.boiler.BoilerHeater.findHeat(level,p,s);
-     if(h==com.simibubi.create.api.boiler.BoilerHeater.NO_HEAT&&s.hasProperty(com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HEAT_LEVEL))h=com.simibubi.create.api.boiler.BoilerHeater.BLAZE_BURNER.getHeat(level,p,s);
-     if(h>=com.simibubi.create.api.boiler.BoilerHeater.PASSIVE_HEAT){thermostat=true;heat+=h==0?.125:h;}
+     double h=io.github.astelev.around_planet.compat.CreateThermalSource.heat(level,p,s);
+     if(h>0){thermostat=true;heat+=h;}
    }
    targetK=Math.max(1,GasThermodynamics.REFERENCE_K+heat*(1500-23)/18-cooling);
    adiabatic=wool&&!thermostat;

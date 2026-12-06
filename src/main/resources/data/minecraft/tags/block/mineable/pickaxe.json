@@ -32,6 +32,9 @@
     "around_planet:martian_gold_ore",
     "around_planet:martian_redstone_ore",
     "around_planet:martian_emerald_ore",
-    "around_planet:martian_lapis_ore"
+    "around_planet:martian_lapis_ore",
+    "around_planet:heat_conductor",
+    "around_planet:peltier_generator",
+    "around_planet:thermal_rocket_engine"
   ]
 }

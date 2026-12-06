@@ -322,5 +322,11 @@
   "block.around_planet.martian_gold_ore": "Martian Gold Ore",
   "block.around_planet.martian_redstone_ore": "Martian Redstone Ore",
   "block.around_planet.martian_emerald_ore": "Martian Emerald Ore",
-  "block.around_planet.martian_lapis_ore": "Martian Lapis Ore"
+  "block.around_planet.martian_lapis_ore": "Martian Lapis Ore",
+  "block.around_planet.heat_conductor": "Heat Conductor",
+  "block.around_planet.peltier_generator": "Peltier Generator",
+  "block.around_planet.thermal_rocket_engine": "Thermal Rocket Engine",
+  "around_planet.thermal.temperature": "Temperature: %s °C",
+  "around_planet.thermal.peltier_status": "A: %s °C | B: %s °C | %s FE/t | %s FE",
+  "around_planet.thermal.mass_flow": "Working-fluid flow: %s kg/s"
 }

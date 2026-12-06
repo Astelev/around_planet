@@ -45,6 +45,8 @@ public final class AroundPlanet {
         io.github.astelev.around_planet.solid.SolidRegistry.register(bus);
         io.github.astelev.around_planet.moon.MoonRegistry.register(bus);
         io.github.astelev.around_planet.mars.MarsRegistry.register(bus);
+        io.github.astelev.around_planet.thermal.ThermalRegistry.register(bus);
+        container.registerConfig(ModConfig.Type.SERVER, io.github.astelev.around_planet.thermal.ThermalConfig.SPEC,"around_planet-thermal.toml");
         if(net.neoforged.fml.ModList.get().isLoaded("create"))io.github.astelev.around_planet.intake.AtmosphericIntakeRegistry.register(bus);
         io.github.astelev.around_planet.manufacturing.ManufacturingRegistry.register(bus);
         bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event)->event.enqueueWork(io.github.astelev.around_planet.solid.SolidMassBridge::registerDefaults));
