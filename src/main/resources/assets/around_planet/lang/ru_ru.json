@@ -328,5 +328,7 @@
   "block.around_planet.thermal_rocket_engine": "Тепловой реактивный двигатель",
   "around_planet.thermal.temperature": "Температура: %s °C",
   "around_planet.thermal.peltier_status": "A: %s °C | B: %s °C | %s FE/т | %s FE",
-  "around_planet.thermal.mass_flow": "Расход рабочего тела: %s кг/с"
+  "around_planet.thermal.mass_flow": "Расход рабочего тела: %s кг/с",
+  "block.around_planet.radiator": "Радиатор",
+  "around_planet.thermal.radiator_status": "Температура: %s °C | Отвод тепла: %s ТЕ/т"
 }

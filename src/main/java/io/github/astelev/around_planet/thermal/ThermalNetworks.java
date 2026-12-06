@@ -1,81 +1,36 @@
 package io.github.astelev.around_planet.thermal;
-
 import java.util.*;
 import net.minecraft.core.*;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-
-/** Loaded-only component sampling once per second; values never retain worlds or block entities. */
+import io.github.astelev.around_planet.propulsion.*;
+/** Topology stores buffer identities/positions only. Pipes have no energy and loaded chunks alone are read. */
 public final class ThermalNetworks {
- private record Sample(double temperature,List<BlockPos> loads){}
- private static final class Cache {
-  long epoch;
-  final Map<BlockPos,Sample> values=new HashMap<>();
-  Cache(long epoch){this.epoch=epoch;}
- }
+ private record Node(BlockPos pos,HeatBuffer heat,List<Direction> faces){}
+ private record Component(List<Node> nodes,Set<BlockPos> pipes,Set<BlockPos> sources){}
+ private record Cache(long epoch,List<Component> components){}
  private static final Map<Level,Cache> CACHES=new WeakHashMap<>();
  public static void invalidate(Level level){if(!level.isClientSide)CACHES.remove(level);}
- public static double temperature(Level level,BlockPos start){
-  if(level==null||level.isClientSide||!level.hasChunkAt(start))return ThermalMath.AMBIENT;
-  long epoch=level.getGameTime()/20;
-  var cache=CACHES.computeIfAbsent(level,k->new Cache(epoch));
-  if(cache.epoch!=epoch){cache.values.clear();cache.epoch=epoch;}
-  var value=cache.values.get(start);
-  if(value!=null)return value.temperature();
-  var queue=new ArrayDeque<BlockPos>();
-  var nodes=new HashSet<BlockPos>();
-  var sources=new HashSet<BlockPos>();
-  var loads=new HashSet<BlockPos>();
-  queue.add(start.immutable());nodes.add(start.immutable());
-  double heat=0,cooling=0;int cold=0;
-  while(!queue.isEmpty()){
-   var p=queue.removeFirst();
-   for(var face:Direction.values()){
-    var n=p.relative(face);
-    if(!level.hasChunkAt(n))continue;
-    var state=level.getBlockState(n);
-    if(state.is(ThermalRegistry.CONDUCTOR.get())){
-     if(nodes.size()<ThermalConfig.NETWORK_LIMIT.get()&&nodes.add(n))queue.add(n);
-    }else{
-     if(state.getBlock() instanceof PeltierBlock&&state.getValue(BlockStateProperties.FACING).getAxis()==face.getAxis())loads.add(n.relative(face));
-     if(sources.add(n)){
-      heat+=ThermalSources.heat(level,n);
-      double c=ThermalSources.cooling(state);
-      if(c>0){cooling+=c;cold++;}
-     }
-    }
-   }
+ private static List<Node> nodes(List<BlockEntity> machines){var list=new ArrayList<Node>();for(var be:machines){if(be instanceof PropulsionBlockEntity p&&p.kind()==PropulsionRegistry.Kind.THERMAL)list.add(new Node(be.getBlockPos(),p.thermal.heat,List.of(Direction.values())));else if(be instanceof RadiatorBlockEntity r)list.add(new Node(be.getBlockPos(),r.heat,List.of(Direction.values())));else if(be instanceof PeltierBlockEntity p){var d=be.getBlockState().getValue(BlockStateProperties.FACING);list.add(new Node(be.getBlockPos(),p.hot,List.of(d)));list.add(new Node(be.getBlockPos(),p.cold,List.of(d.getOpposite())));}}return list;}
+ private static List<Component> topology(Level level,List<BlockEntity> machines){var cached=CACHES.get(level);long epoch=level.getGameTime()/20;if(cached!=null&&cached.epoch()==epoch)return cached.components();var nodes=nodes(machines);var byPosition=new HashMap<BlockPos,List<Node>>();for(var n:nodes)byPosition.computeIfAbsent(n.pos(),k->new ArrayList<>()).add(n);var visited=Collections.newSetFromMap(new IdentityHashMap<HeatBuffer,Boolean>());var result=new ArrayList<Component>();int budget=32768;
+  for(var root:nodes){if(!visited.add(root.heat()))continue;var component=new ArrayList<Node>();var queue=new ArrayDeque<Node>();var pipes=new HashSet<BlockPos>();var sources=new HashSet<BlockPos>();queue.add(root);
+   while(!queue.isEmpty()){var node=queue.removeFirst();component.add(node);var wire=new ArrayDeque<BlockPos>();for(var face:node.faces())inspect(level,node.pos().relative(face),face,byPosition,visited,queue,pipes,sources,wire);
+    while(!wire.isEmpty()&&budget>0){var pos=wire.removeFirst();budget--;for(var face:Direction.values())inspect(level,pos.relative(face),face,byPosition,visited,queue,pipes,sources,wire);}}
+   result.add(new Component(List.copyOf(component),Set.copyOf(pipes),Set.copyOf(sources)));
   }
-  double result=Math.min(ThermalConfig.MAX_TEMPERATURE.get(),ThermalMath.source(heat,cold==0?0:cooling/cold));
-  if(cache.values.size()+nodes.size()>32768)cache.values.clear();
-  var sample=new Sample(result,List.copyOf(loads));
-  for(var p:nodes)cache.values.put(p,sample);
-  return result;
+  var all=List.copyOf(result);CACHES.put(level,new Cache(epoch,all));return all;
  }
- /** A cold network sees the warm opposite faces of attached generators, without recursive load queries. */
- public static double loadTemperature(Level level,BlockPos pipe){
-  double t=temperature(level,pipe);
-  var cache=CACHES.get(level);
-  var sample=cache==null?null:cache.values.get(pipe);
-  if(sample!=null)for(var load:sample.loads())t=Math.max(t,ThermalSources.at(level,load));
-  return t;
- }
- public static double engineTemperature(Level level,BlockPos engine){
-  double heat=0,cooling=0,pipes=0;int count=0,n=0;
-  for(var face:Direction.values()){
-   var p=engine.relative(face);
-   if(!level.hasChunkAt(p))continue;
-   if(level.getBlockState(p).is(ThermalRegistry.CONDUCTOR.get())){pipes+=temperature(level,p);n++;}
-   else{heat+=ThermalSources.heat(level,p);double c=ThermalSources.cooling(level.getBlockState(p));if(c>0){cooling+=c;count++;}}
-  }
-  return n>0?pipes/n:Math.min(ThermalConfig.MAX_TEMPERATURE.get(),ThermalMath.source(heat,count==0?0:cooling/count));
- }
- public static void consumeIce(net.minecraft.server.level.ServerLevel level,BlockPos ice,double other,net.minecraft.util.RandomSource random){
-  if(!level.hasChunkAt(ice))return;
-  double cold=ThermalSources.cooling(level.getBlockState(ice));
-  if(cold>0&&Math.abs(other-(ThermalMath.AMBIENT-cold))>30&&random.nextDouble()<ThermalConfig.ICE_CHANCE.get()){
-   level.removeBlock(ice,false);invalidate(level);
-  }
- }
+ private static void inspect(Level level,BlockPos p,Direction from,Map<BlockPos,List<Node>> all,Set<HeatBuffer> visited,ArrayDeque<Node> queue,Set<BlockPos> pipes,Set<BlockPos> sources,ArrayDeque<BlockPos> wire){if(!level.hasChunkAt(p))return;var endpoints=all.get(p);if(endpoints!=null){for(var n:endpoints)if(n.faces().contains(from.getOpposite())&&visited.add(n.heat()))queue.add(n);return;}var state=level.getBlockState(p);if(state.is(ThermalRegistry.CONDUCTOR.get())){if(pipes.size()<ThermalConfig.NETWORK_LIMIT.get()&&pipes.add(p))wire.add(p);}else if(!state.isAir())sources.add(p);}
+ public static void balance(Level level,List<BlockEntity> machines){for(var c:topology(level,machines)){double sum=0;for(var n:c.nodes())sum+=n.heat().value();int count=c.nodes().size();double average=sum/count;
+   double supplied=0,ceiling=average;for(var p:c.sources()){if(!level.hasChunkAt(p))continue;double heat=ThermalSources.heat(level,p);if(heat>0){double target=23+Math.min(1,heat/2)*(ThermalConfig.MAX_TEMPERATURE.get()-23);ceiling=Math.max(ceiling,target);supplied+=Math.min(ThermalConfig.HEATER_POWER.get()*heat/2,Math.max(0,target-average)*count);}}average+=Math.min(supplied,Math.max(0,ceiling-average)*count)/count;
+   double cold=0;for(var p:c.sources())if(level.hasChunkAt(p))cold=Math.max(cold,ThermalSources.cooling(level.getBlockState(p)));if(cold>0)average=Math.min(average,23-cold);
+   for(var n:c.nodes())n.heat().set(average);
+  }}
+ public static double temperature(Level level,BlockPos pipe){if(level==null||level.isClientSide)return 23;for(var c:topology(level,ThermalRuntime.loaded(level)))if(c.pipes().contains(pipe)){double t=0;for(var n:c.nodes())t+=n.heat().value();return t/c.nodes().size();}return 23;}
+ public static boolean hasMachines(Level level,BlockPos pipe){for(var c:topology(level,ThermalRuntime.loaded(level)))if(c.pipes().contains(pipe))return true;return false;}
+ public static double loadTemperature(Level level,BlockPos pipe){double t=temperature(level,pipe);for(var c:topology(level,ThermalRuntime.loaded(level)))if(c.pipes().contains(pipe)){for(var n:c.nodes())if(level.getBlockEntity(n.pos()) instanceof PeltierBlockEntity p)t=Math.max(t,Math.max(p.hot.value(),p.cold.value()));for(var p:c.sources()){double heat=ThermalSources.heat(level,p);if(heat>0)t=Math.max(t,23+Math.min(1,heat/2)*(ThermalConfig.MAX_TEMPERATURE.get()-23));}}return t;}
+ public static double engineTemperature(Level level,BlockPos p){return level.getBlockEntity(p) instanceof PropulsionBlockEntity be?be.thermal.temperature():23;}
+ public static void consumeIce(net.minecraft.server.level.ServerLevel level,BlockPos ice,double other,net.minecraft.util.RandomSource random){if(!level.hasChunkAt(ice))return;double cold=ThermalSources.cooling(level.getBlockState(ice));if(cold>0&&Math.abs(other-(23-cold))>30&&random.nextDouble()<ThermalConfig.ICE_CHANCE.get()){level.removeBlock(ice,false);invalidate(level);}}
  private ThermalNetworks(){}
 }

@@ -35,6 +35,7 @@
     "around_planet:martian_lapis_ore",
     "around_planet:heat_conductor",
     "around_planet:peltier_generator",
-    "around_planet:thermal_rocket_engine"
+    "around_planet:thermal_rocket_engine",
+    "around_planet:radiator"
   ]
 }
