@@ -1,0 +1,6 @@
+{
+  "selector": "around_planet:nuclear_fuel_rod",
+  "properties": {
+    "sable:mass": 30
+  }
+}

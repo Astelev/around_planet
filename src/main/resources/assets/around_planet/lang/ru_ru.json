@@ -330,5 +330,15 @@
   "around_planet.thermal.peltier_status": "A: %s °C | B: %s °C | %s FE/т | %s FE",
   "around_planet.thermal.mass_flow": "Расход рабочего тела: %s кг/с",
   "block.around_planet.radiator": "Радиатор",
-  "around_planet.thermal.radiator_status": "Температура: %s °C | Отвод тепла: %s ТЕ/т"
+  "around_planet.thermal.radiator_status": "Температура: %s °C | Отвод тепла: %s ТЕ/т",
+  "block.around_planet.uranium_ore": "Урановая руда",
+  "block.around_planet.deepslate_uranium_ore": "Урановая руда в глубинном сланце",
+  "block.around_planet.lunar_uranium_ore": "Лунная урановая руда",
+  "block.around_planet.martian_uranium_ore": "Урановая руда в марсианском камне",
+  "item.around_planet.raw_uranium": "Необработанный уран",
+  "item.around_planet.enriched_uranium": "Обогащённый уран",
+  "block.around_planet.nuclear_fuel_rod": "Ядерный топливный стержень",
+  "around_planet.nuclear.decay": "Распад: %s%%",
+  "around_planet.nuclear.rod_status": "Распад: %s%% | Нагрев до: %s °C | До %s ТЕ/т",
+  "around_planet.nuclear.maximum_mixer": "Обогащение требует максимальной настроенной скорости миксера."
 }

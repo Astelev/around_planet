@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "around_planet:block/fuel_rod_cold"
+    },
+    "powered=true": {
+      "model": "around_planet:block/fuel_rod_active"
+    }
+  }
+}

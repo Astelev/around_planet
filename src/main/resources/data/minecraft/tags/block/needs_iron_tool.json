@@ -4,6 +4,10 @@
     "around_planet:desh_block",
     "around_planet:martian_gold_ore",
     "around_planet:martian_redstone_ore",
-    "around_planet:martian_emerald_ore"
+    "around_planet:martian_emerald_ore",
+    "around_planet:uranium_ore",
+    "around_planet:deepslate_uranium_ore",
+    "around_planet:lunar_uranium_ore",
+    "around_planet:martian_uranium_ore"
   ]
 }

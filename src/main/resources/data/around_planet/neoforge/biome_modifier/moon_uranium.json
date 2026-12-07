@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "around_planet:moon_crater_basin",
+    "around_planet:moon_crater_mountains",
+    "around_planet:moon_mare",
+    "around_planet:moon_plains",
+    "around_planet:moon"
+  ],
+  "features": "around_planet:moon_uranium",
+  "step": "underground_ores"
+}

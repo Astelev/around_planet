@@ -6,8 +6,9 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.crafting.*;
 
 /** Strict stack predicate. Never simplified into an item ID during recipe/network caching. */
-public record PartIngredient(PartKind part, MaterialStats minimum, String environment)
+public record PartIngredient(PartKind part, MaterialStats minimum, String environment, java.util.Optional<net.minecraft.resources.ResourceLocation> material)
     implements ICustomIngredient {
+  public PartIngredient(PartKind part,MaterialStats minimum,String environment){this(part,minimum,environment,java.util.Optional.empty());}
   public static final Codec<MaterialStats> MINIMUM =
       RecordCodecBuilder.create(
           i ->
@@ -35,7 +36,8 @@ public record PartIngredient(PartKind part, MaterialStats minimum, String enviro
                           .forGetter(PartIngredient::minimum),
                       Codec.STRING
                           .optionalFieldOf("environment", "any")
-                          .forGetter(PartIngredient::environment))
+                          .forGetter(PartIngredient::environment),
+                      net.minecraft.resources.ResourceLocation.CODEC.optionalFieldOf("material").forGetter(PartIngredient::material))
                   .apply(i, PartIngredient::new));
 
   @Override
@@ -44,6 +46,7 @@ public record PartIngredient(PartKind part, MaterialStats minimum, String enviro
     return stack.getItem() instanceof PartItem p
         && p.kind == part
         && data != null
+        && (material.isEmpty()||material.get().equals(data.material()))
         && data.stats().satisfies(minimum)
         && (environment.equals("any") || environment.equals(data.environment()));
   }
@@ -52,7 +55,7 @@ public record PartIngredient(PartKind part, MaterialStats minimum, String enviro
   public java.util.stream.Stream<ItemStack> getItems() {
     var examples =
         MaterialDefinitions.examples().stream()
-            .filter(d -> d.stats().satisfies(minimum))
+            .filter(d -> d.stats().satisfies(minimum)&&(material.isEmpty()||material.get().equals(d.material())))
             .map(
                 d ->
                     ManufacturingRegistry.part(
@@ -69,8 +72,8 @@ public record PartIngredient(PartKind part, MaterialStats minimum, String enviro
         ManufacturingRegistry.part(
             part,
             new PartData(
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
-                    "around_planet", "example"),
+                material.orElse(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                    "around_planet", "example")),
                 minimum,
                 environment.equals("any") ? "ground" : environment,
                 0xcccccc),

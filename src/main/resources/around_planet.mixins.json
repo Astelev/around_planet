@@ -98,7 +98,9 @@
     "ShipMiningResultMixin",
     "ShipDisassemblyTraceMixin",
     "ThresholdPrecisionMixin",
-    "ThresholdPrecisionDropsMixin"
+    "ThresholdPrecisionDropsMixin",
+    "NuclearMixerSpeedMixin",
+    "NuclearRodCraftAgeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -330,5 +330,15 @@
   "around_planet.thermal.peltier_status": "A: %s °C | B: %s °C | %s FE/t | %s FE",
   "around_planet.thermal.mass_flow": "Working-fluid flow: %s kg/s",
   "block.around_planet.radiator": "Radiator",
-  "around_planet.thermal.radiator_status": "Temperature: %s °C | Heat rejected: %s TU/t"
+  "around_planet.thermal.radiator_status": "Temperature: %s °C | Heat rejected: %s TU/t",
+  "block.around_planet.uranium_ore": "Uranium Ore",
+  "block.around_planet.deepslate_uranium_ore": "Deepslate Uranium Ore",
+  "block.around_planet.lunar_uranium_ore": "Lunar Uranium Ore",
+  "block.around_planet.martian_uranium_ore": "Martian Uranium Ore",
+  "item.around_planet.raw_uranium": "Raw Uranium",
+  "item.around_planet.enriched_uranium": "Enriched Uranium",
+  "block.around_planet.nuclear_fuel_rod": "Nuclear Fuel Rod",
+  "around_planet.nuclear.decay": "Decay: %s%%",
+  "around_planet.nuclear.rod_status": "Decay: %s%% | Target: %s °C | Up to %s TU/t",
+  "around_planet.nuclear.maximum_mixer": "Enrichment requires the mixer at its configured maximum speed."
 }
