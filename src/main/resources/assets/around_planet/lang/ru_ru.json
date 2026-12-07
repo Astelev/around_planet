@@ -340,5 +340,7 @@
   "block.around_planet.nuclear_fuel_rod": "Ядерный топливный стержень",
   "around_planet.nuclear.decay": "Распад: %s%%",
   "around_planet.nuclear.rod_status": "Распад: %s%% | Нагрев до: %s °C | До %s ТЕ/т",
-  "around_planet.nuclear.maximum_mixer": "Обогащение требует максимальной настроенной скорости миксера."
+  "around_planet.nuclear.maximum_mixer": "Обогащение требует максимальной настроенной скорости миксера.",
+  "around_planet.thermal.actual_thrust": "Текущая тяга: %s Н",
+  "around_planet.thermal.calculated_thrust": "Расчётная тяга (15/15): %s Н"
 }

@@ -168,7 +168,8 @@ if (providers.gradleProperty('planetTests').isPresent()) {
 if (providers.gradleProperty('planetClientSmoke').isPresent()) {
     sourceSets {
         planetClientSmoke {
-            if (project.providers.gradleProperty('planetNuclearSmoke').isPresent()) java.include('**/NuclearClientSmoke.java')
+            if (project.providers.gradleProperty('planetThermalThrustSmoke').isPresent()) java.include('**/ThermalThrustClientSmoke.java')
+            else if (project.providers.gradleProperty('planetNuclearSmoke').isPresent()) java.include('**/NuclearClientSmoke.java')
             else if (project.providers.gradleProperty('planetThermalSmoke').isPresent()) java.include('**/ThermalClientSmoke.java')
             else if (project.providers.gradleProperty('planetMarsResourcesSmoke').isPresent()) java.include('**/MarsResourcesClientSmoke.java')
             else if (project.providers.gradleProperty('planetMarsLayerSmoke').isPresent()) java.include('**/MarsLayerClientSmoke.java')

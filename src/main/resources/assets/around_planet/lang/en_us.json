@@ -340,5 +340,7 @@
   "block.around_planet.nuclear_fuel_rod": "Nuclear Fuel Rod",
   "around_planet.nuclear.decay": "Decay: %s%%",
   "around_planet.nuclear.rod_status": "Decay: %s%% | Target: %s °C | Up to %s TU/t",
-  "around_planet.nuclear.maximum_mixer": "Enrichment requires the mixer at its configured maximum speed."
+  "around_planet.nuclear.maximum_mixer": "Enrichment requires the mixer at its configured maximum speed.",
+  "around_planet.thermal.actual_thrust": "Current thrust: %s N",
+  "around_planet.thermal.calculated_thrust": "Calculated thrust (15/15): %s N"
 }
