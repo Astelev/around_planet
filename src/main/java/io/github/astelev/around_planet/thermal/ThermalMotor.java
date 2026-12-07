@@ -14,11 +14,11 @@ public final class ThermalMotor {
  public static double maxFlow(){return ThermalConfig.SPEC.isLoaded()?ThermalConfig.FLOW.get():10;}
  public double temperature(){return heat.value();}public double credit(){return credit;}
  public void refresh(){if(owner.getLevel()!=null)ThermalRuntime.add(owner);}
- public double exhaustSpeed(){return ThermalMath.exhaust(heat.value(),ThermalConfig.HEAT_CAPACITY.get(),ThermalConfig.EFFICIENCY.get());}
+ public double exhaustSpeed(){return ThermalMath.exhaust(heat.value(),ThermalConfig.specificHeat(),ThermalConfig.EFFICIENCY.get());}
  private void changed(){int now=tank.getFluidAmount();if(owner.getLevel()!=null&&!owner.getLevel().isClientSide){if(!tank.isEmpty())lastFluid=tank.getFluid().getFluid();if(lastFluid!=net.minecraft.world.level.material.Fluids.EMPTY)lastDensity=FuelMassBridge.rsuKgPerMb(owner,lastFluid);if(net.neoforged.fml.ModList.get().isLoaded("sable"))io.github.astelev.around_planet.compat.RocketMassChange.changed(owner,(now-lastAmount)*lastDensity);}lastAmount=now;owner.setChanged();}
  public double burn(double dt){if(!Double.isFinite(dt)||dt<=0)return 0;double speed=exhaustSpeed();if(speed<=0)return 0;double requested=Math.clamp(owner.controlValue(),0,maxFlow())*owner.signal(0)/15d*dt;if(requested<=0)return 0;double used=Math.min(credit,requested);credit-=used;double left=requested-used;
   if(left>0&&!tank.isEmpty()){double density=FuelMassBridge.rsuKgPerMb(owner,tank.getFluid().getFluid());if(density>0){lastDensity=density;int amount=(int)Math.min(tank.getFluidAmount(),Math.ceil(left/density));double bought=tank.drain(amount,FluidAction.EXECUTE).getAmount()*density;double paid=Math.min(left,bought);used+=paid;credit+=Math.max(0,bought-paid);}}
-  if(used>0)owner.setChanged();return heat.exhaustImpulse(used,ThermalConfig.HEAT_CAPACITY.get(),ThermalConfig.EFFICIENCY.get());
+  if(used>0)owner.setChanged();return heat.exhaustImpulse(used,ThermalConfig.specificHeat(),ThermalConfig.EFFICIENCY.get());
  }
  public double mass(){return tank.isEmpty()?0:tank.getFluidAmount()*FuelMassBridge.rsuKgPerMb(owner,tank.getFluid().getFluid());}
  public void save(CompoundTag n,HolderLookup.Provider r){n.put("ThermalFluid",tank.writeToNBT(r,new CompoundTag()));n.putDouble("ThermalCredit",credit);n.putDouble("ThermalTemperature",heat.value());}
