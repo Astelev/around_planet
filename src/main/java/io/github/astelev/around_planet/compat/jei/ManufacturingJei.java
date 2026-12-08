@@ -26,6 +26,7 @@ public final class ManufacturingJei implements IModPlugin {
   @Override
   public void onRuntimeAvailable(mezz.jei.api.runtime.IJeiRuntime value) {
     runtime = value;
+    if(io.github.astelev.around_planet.compat.CrownsIntegration.enabled())value.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK,io.github.astelev.around_planet.nuclear.NuclearRegistry.legacyStacks());
   }
 
   @Override

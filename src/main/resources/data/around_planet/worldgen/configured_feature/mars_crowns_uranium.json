@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:ore",
+  "config": {
+    "size": 6,
+    "discard_chance_on_air_exposure": 0.25,
+    "targets": [
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "around_planet:martian_stone"
+        },
+        "state": {
+          "Name": "crowns:uranium_ore"
+        }
+      }
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "crowns"
+    }
+  ]
+}

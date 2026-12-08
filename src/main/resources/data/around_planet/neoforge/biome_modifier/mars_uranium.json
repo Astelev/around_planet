@@ -9,5 +9,14 @@
     "around_planet:mars_dunes"
   ],
   "features": "around_planet:mars_uranium",
-  "step": "underground_ores"
+  "step": "underground_ores",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "crowns"
+      }
+    }
+  ]
 }

@@ -1,3 +1,5 @@
+Обновление 0.11.0-alpha.122: [интеграция тепловой системы и урановой генерации с CROWNS](docs/crowns-integration.md).
+
 Обновление 0.11.0-alpha.121: [настраиваемая энергия TUE и баланс тепловых установок](docs/thermal-energy-balance.md).
 
 Обновление 0.11.0-alpha.120: [текущая и расчётная тяга в меню теплового двигателя](docs/thermal-engine-thrust-display.md).

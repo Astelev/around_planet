@@ -8,5 +8,14 @@
     "around_planet:moon"
   ],
   "features": "around_planet:moon_uranium",
-  "step": "underground_ores"
+  "step": "underground_ores",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "crowns"
+      }
+    }
+  ]
 }

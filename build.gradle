@@ -65,6 +65,8 @@ dependencies {
     createCompileBundle('maven.modrinth:create:UjX6dr61') { transitive = false }
     compileOnly files(extractCreateApi.map { it.destinationDir }).asFileTree.matching { include '*.jar' }
     sableCompileBundle('maven.modrinth:sable:fg9dTRz9') { transitive = false }
+    compileOnly('maven.modrinth:formicapi:KFLSWnM1') { transitive = false } // Crowns fluid thermodynamics, test API only
+    compileOnly('maven.modrinth:create-crowns:oXIJWFli') { transitive = false } // optional temperature/capacity API
     compileOnly('maven.modrinth:create-deep-seas:ZL3n46XL') { transitive = false } // optional sealed-room API, never bundled
     compileOnly('maven.modrinth:sable:fg9dTRz9') { transitive = false }
     compileOnly files(extractSableApi.map { it.destinationDir }).asFileTree.matching { include '*.jar' }
@@ -140,6 +142,7 @@ if (providers.gradleProperty('planetTests').isPresent()) {
             if (providers.gradleProperty('planetChlorellaTests').isPresent()) systemProperty 'around_planet.chlorellaTests', 'true'
             if (providers.gradleProperty('planetPrecisionSwitchTests').isPresent()) systemProperty 'around_planet.precisionSwitchTests', 'true'
             if (providers.gradleProperty('planetMarsTests').isPresent()) systemProperty 'around_planet.marsTests', 'true'
+            if (providers.gradleProperty('planetCrownsTests').isPresent()) systemProperty 'around_planet.crownsTests', 'true'
             if (providers.gradleProperty('planetNuclearTests').isPresent()) systemProperty 'around_planet.nuclearTests', 'true'
             if (providers.gradleProperty('planetThermalTests').isPresent()) systemProperty 'around_planet.thermalTests', 'true'
             if (providers.gradleProperty('planetMarsResourcesTests').isPresent()) systemProperty 'around_planet.marsResourcesTests', 'true'

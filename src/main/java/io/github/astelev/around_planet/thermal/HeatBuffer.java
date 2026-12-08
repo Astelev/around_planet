@@ -1,6 +1,6 @@
 package io.github.astelev.around_planet.thermal;
 /** Signed heat units use the Celsius reference: one unit changes this buffer by one degree. */
-public final class HeatBuffer {
+public final class HeatBuffer implements ThermalContact {
  private double heat=23;
  public double value(){return heat;}
  public void set(double value){heat=Double.isFinite(value)?Math.clamp(value,-273.15,100000):23;}

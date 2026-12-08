@@ -2,5 +2,14 @@
   "type": "neoforge:add_features",
   "biomes": "#minecraft:is_overworld",
   "features": "around_planet:earth_uranium",
-  "step": "underground_ores"
+  "step": "underground_ores",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "crowns"
+      }
+    }
+  ]
 }
