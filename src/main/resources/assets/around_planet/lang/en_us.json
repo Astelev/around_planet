@@ -353,5 +353,9 @@
   "around_planet.thermal.limit.3": "Limited: insufficient heat",
   "around_planet.thermal.limit.4": "Disabled by redstone",
   "block.around_planet.thermal_accumulator": "Thermal Accumulator",
-  "around_planet.thermal.accumulator_status": "%s C | Capacity: %s TU/K | Heat: %s MJ (above 23 C)"
+  "around_planet.thermal.accumulator_status": "Network: %s C | Reserve: %s MJ | %s FE | %s",
+  "around_planet.thermal.accumulator_limit.0": "Stabilizing",
+  "around_planet.thermal.accumulator_limit.1": "Insufficient FE / power limit",
+  "around_planet.thermal.accumulator_limit.2": "Heat reserve empty",
+  "around_planet.thermal.accumulator_limit.3": "Storage full"
 }

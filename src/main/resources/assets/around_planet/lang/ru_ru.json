@@ -353,5 +353,9 @@
   "around_planet.thermal.limit.3": "Ограничение: недостаточно тепла",
   "around_planet.thermal.limit.4": "Отключён редстоуном",
   "block.around_planet.thermal_accumulator": "Тепловой аккумулятор",
-  "around_planet.thermal.accumulator_status": "%s °C | Ёмкость: %s ТЕ/°C | Тепло: %s МДж (от 23 °C)"
+  "around_planet.thermal.accumulator_status": "Сеть: %s °C | Запас: %s МДж | %s FE | %s",
+  "around_planet.thermal.accumulator_limit.0": "Стабилизация",
+  "around_planet.thermal.accumulator_limit.1": "Не хватает FE / лимит мощности",
+  "around_planet.thermal.accumulator_limit.2": "Запас тепла исчерпан",
+  "around_planet.thermal.accumulator_limit.3": "Хранилище заполнено"
 }
