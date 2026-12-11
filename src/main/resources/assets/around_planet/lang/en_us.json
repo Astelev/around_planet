@@ -351,5 +351,7 @@
   "around_planet.thermal.limit.1": "Limited: insufficient working fluid",
   "around_planet.thermal.limit.2": "Limited: temperature / maximum flow",
   "around_planet.thermal.limit.3": "Limited: insufficient heat",
-  "around_planet.thermal.limit.4": "Disabled by redstone"
+  "around_planet.thermal.limit.4": "Disabled by redstone",
+  "block.around_planet.thermal_accumulator": "Thermal Accumulator",
+  "around_planet.thermal.accumulator_status": "%s C | Capacity: %s TU/K | Heat: %s MJ (above 23 C)"
 }

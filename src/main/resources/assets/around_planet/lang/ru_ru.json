@@ -351,5 +351,7 @@
   "around_planet.thermal.limit.1": "Ограничение: недостаточно рабочего тела",
   "around_planet.thermal.limit.2": "Ограничение: температура / макс. расход",
   "around_planet.thermal.limit.3": "Ограничение: недостаточно тепла",
-  "around_planet.thermal.limit.4": "Отключён редстоуном"
+  "around_planet.thermal.limit.4": "Отключён редстоуном",
+  "block.around_planet.thermal_accumulator": "Тепловой аккумулятор",
+  "around_planet.thermal.accumulator_status": "%s °C | Ёмкость: %s ТЕ/°C | Тепло: %s МДж (от 23 °C)"
 }

@@ -3,6 +3,7 @@ package io.github.astelev.around_planet.thermal;
 public interface ThermalContact {
  double value();
  void set(double value);
+ default boolean foreign(){return false;}
  default double capacity(){return 1;}
  default Object identity(){return this;}
 }
