@@ -1,3 +1,5 @@
+Обновление 0.11.0-alpha.124: [автономные стержни с CROWNS и проверка отбора тепла двигателем](docs/crowns-integration.md).
+
 Обновление 0.11.0-alpha.123: [совместимость с Distant Horizons 3.4.1](docs/distant-horizons-341.md).
 
 Обновление 0.11.0-alpha.122: [интеграция тепловой системы и урановой генерации с CROWNS](docs/crowns-integration.md).
