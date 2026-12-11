@@ -342,5 +342,14 @@
   "around_planet.nuclear.rod_status": "Распад: %s%% | Нагрев до: %s °C | До %s ТЕ/т",
   "around_planet.nuclear.maximum_mixer": "Обогащение требует максимальной настроенной скорости миксера.",
   "around_planet.thermal.actual_thrust": "Текущая тяга: %s Н",
-  "around_planet.thermal.calculated_thrust": "Расчётная тяга (15/15): %s Н"
+  "around_planet.thermal.calculated_thrust": "Расчётная тяга (15/15): %s Н",
+  "around_planet.thermal.mode_thrust": "Режим: фиксированная тяга",
+  "around_planet.thermal.mode_flow": "Режим: фиксированный расход",
+  "around_planet.thermal.target_thrust": "Заданная тяга: %s Н",
+  "around_planet.thermal.current_flow": "Текущий расход: %s кг/с",
+  "around_planet.thermal.limit.0": "Работа в допустимых пределах",
+  "around_planet.thermal.limit.1": "Ограничение: недостаточно рабочего тела",
+  "around_planet.thermal.limit.2": "Ограничение: температура / макс. расход",
+  "around_planet.thermal.limit.3": "Ограничение: недостаточно тепла",
+  "around_planet.thermal.limit.4": "Отключён редстоуном"
 }

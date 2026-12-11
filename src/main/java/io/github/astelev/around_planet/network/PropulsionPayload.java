@@ -17,6 +17,8 @@ public record PropulsionPayload(BlockPos pos,int action,int index,int value) imp
         if(target.distanceSquared(viewer)>64||!level.mayInteract(player,BlockPos.containing(target.x,target.y,target.z)))return;
         if(p.action==0){if(p.value<0||p.value>10_000_000)return;be.configure(be.kind()==PropulsionRegistry.Kind.DAMPER?p.value/100.0:p.value);}
         else if(p.action==3&&be.kind()==PropulsionRegistry.Kind.THERMAL){if(p.value<0||p.value>10_000_000)return;be.configure(p.value/1000.0);}
+        else if(p.action==4&&be.kind()==PropulsionRegistry.Kind.THERMAL&&(p.value==0||p.value==1))be.thermalMode(p.value==1);
+        else if(p.action==5&&be.kind()==PropulsionRegistry.Kind.THERMAL&&p.value>=0&&p.value<=io.github.astelev.around_planet.thermal.ThermalMotor.MAX_TARGET)be.thermalTarget(p.value);
         else if(p.action==1&&be.kind()==PropulsionRegistry.Kind.RSU&&p.index>=0&&p.index<8&&p.value>=-1&&p.value<36)be.frequency(p.index,p.value<0?net.minecraft.world.item.ItemStack.EMPTY:player.getInventory().getItem(p.value));
     }));}
 }
