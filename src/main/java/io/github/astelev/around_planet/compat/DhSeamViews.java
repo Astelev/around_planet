@@ -5,7 +5,7 @@ import com.seibel.distanthorizons.core.level.ClientLevelModule;
 import com.seibel.distanthorizons.core.level.ClientLevelModule.ClientRenderState;
 import com.seibel.distanthorizons.core.level.IDhClientLevel;
 import com.seibel.distanthorizons.core.pos.blockPos.DhBlockPos2D;
-import com.seibel.distanthorizons.core.render.RenderParams;
+import com.seibel.distanthorizons.core.render.RenderParam;
 import com.seibel.distanthorizons.core.util.math.DhVec3d;
 import io.github.astelev.around_planet.PlanetConfig;
 import io.github.astelev.around_planet.border.PlanetBorders;
@@ -66,17 +66,17 @@ public final class DhSeamViews {
     public synchronized void reset(){reset("module_reset");}
     public synchronized void reset(String reason){if(opposite!=null){SeamDiagnostics.event("client","dh.reset."+reason,()->"primary="+SeamDiagnostics.id(primary)+" opposite="+SeamDiagnostics.id(opposite)+" swaps="+swaps);opposite.close();}opposite=null;primary=null;lastX=Double.NaN;width=0;}
     public void close(){reset();synchronized(VIEWS){VIEWS.remove(level);}}
-    public record View(RenderParams params,int shiftChunks) {}
-    public static View select(RenderParams main) {
+    public record View(RenderParam params,int shiftChunks) {}
+    public static View select(RenderParam main) {
         DhSeamViews view;synchronized(VIEWS){view=VIEWS.get(main.dhClientLevel);}if(view==null)return null;
         synchronized(view) {
             if(!view.active() || view.opposite==null){SeamDiagnostics.count("client","dh.select_not_ready");return null;}
             double shift=main.exactCameraPosition.x>=0?view.width:-view.width;
             double sourceX=main.exactCameraPosition.x-shift;
             if(Math.abs(sourceX-view.oppositeX)>view.width/4.0){SeamDiagnostics.count("client","dh.select_stale_position");return null;}
-            var p=new RenderParams();p.update((com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiRenderParam)main);
+            var p=new RenderParam();p.update((com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiRenderParam)main);
             p.dhClientWorld=main.dhClientWorld;p.dhClientLevel=main.dhClientLevel;p.clientLevelWrapper=main.clientLevelWrapper;
-            p.lightmap=main.lightmap;p.genericRenderer=main.genericRenderer;p.vanillaFogEnabled=main.vanillaFogEnabled;
+            p.lightmap=main.lightmap;p.genericRegister=main.genericRegister;p.profiler=main.profiler;p.hasBeenValidated=main.hasBeenValidated;p.vanillaFogEnabled=main.vanillaFogEnabled;
             p.renderBufferHandler=view.opposite.renderBufferHandler;
             p.exactCameraPosition=new DhVec3d(sourceX,main.exactCameraPosition.y,main.exactCameraPosition.z);
             p.apiCopy.update(p);view.passes++;
@@ -94,15 +94,15 @@ public final class DhSeamViews {
                 .append(" diameter=").append(primary==null?0:primary.viewDiameterInBlocks).append(" swaps=").append(view.swaps).append(" selectedPasses=").append(view.passes).append(']');
         }return result.toString();
     }
-    private static String bufferCounts(ClientRenderState state){if(state==null)return "none";var buffers=state.renderBufferHandler.getColumnRenderBuffers();int uploaded=0;for(int i=0;i<buffers.size();i++)if(buffers.get(i).buffersUploaded)uploaded++;return uploaded+"/"+buffers.size();}
+    private static String bufferCounts(ClientRenderState state){if(state==null)return "none";var buffers=((io.github.astelev.around_planet.mixin.SeamDhRenderBuffersAccessor)(Object)state.renderBufferHandler).around_planet$loadedBuffers();int uploaded=0;for(int i=0;i<buffers.size();i++)if(buffers.get(i).buffersUploaded)uploaded++;return uploaded+"/"+buffers.size();}
     public record Snapshot(Object primary,Object opposite,long swaps,long passes,int uploaded,String diagnostics) {}
     public static Snapshot snapshot() {
         synchronized(VIEWS){for(var view:VIEWS.values())synchronized(view) {
             if(view.primary==null || view.opposite==null)continue;
-            int n=0;var buffers=view.opposite.renderBufferHandler.getColumnRenderBuffers();
+            int n=0;var buffers=((io.github.astelev.around_planet.mixin.SeamDhRenderBuffersAccessor)(Object)view.opposite.renderBufferHandler).around_planet$loadedBuffers();
             for(int i=0;i<buffers.size();i++)if(buffers.get(i).buffersUploaded)n++;
             long vertices=0;int zeroIds=0;
-            for(int i=0;i<buffers.size();i++)for(var vbo:buffers.get(i).vboOpaqueWrappers)
+            for(int i=0;i<buffers.size();i++)for(var vbo:buffers.get(i).getVboOpaqueWrappers())
                 if(vbo instanceof com.seibel.distanthorizons.common.render.openGl.glObject.buffer.GLVertexBuffer gl) {
                     vertices+=gl.getVertexCount();if(gl.getId()==0)zeroIds++;
                 }

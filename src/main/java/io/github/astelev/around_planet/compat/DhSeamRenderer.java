@@ -3,8 +3,7 @@ package io.github.astelev.around_planet.compat;
 import io.github.astelev.around_planet.diagnostics.SeamDiagnostics;
 import com.seibel.distanthorizons.common.render.openGl.GlDhMetaRenderer_neoforge;
 import com.seibel.distanthorizons.common.render.openGl.GlDhTerrainRenderer_neoforge;
-import com.seibel.distanthorizons.core.render.RenderParams;
-import com.seibel.distanthorizons.core.wrapperInterfaces.minecraft.IProfilerWrapper;
+import com.seibel.distanthorizons.core.render.RenderParam;
 import io.github.astelev.around_planet.PlanetConfig;
 import io.github.astelev.around_planet.border.PlanetBorders;
 import net.minecraft.client.Minecraft;
@@ -14,7 +13,8 @@ import org.lwjgl.opengl.GL20;
 /** Append translated terrain to DH's own depth/color target, before its post-processing and vanilla fade. */
 public final class DhSeamRenderer {
     public static long passes,opaqueDraws;
-    public static void append(RenderParams main,boolean opaque,IProfilerWrapper profiler) {
+    public static void append(RenderParam main,com.seibel.distanthorizons.api.enums.rendering.EDhApiTerrainRenderPass pass) {
+        boolean opaque=pass!=com.seibel.distanthorizons.api.enums.rendering.EDhApiTerrainRenderPass.TRANSPARENT;
         if(io.github.astelev.around_planet.client.SpaceRenderView.active())return;
         var mc=Minecraft.getInstance();
         if(mc.level==null || main.renderBufferHandler==null || !PlanetConfig.SPEC.isLoaded()
@@ -25,7 +25,7 @@ public final class DhSeamRenderer {
         if(GlDhMetaRenderer_neoforge.INSTANCE.shaderProgramForThisFrame!=shader)return;
         long diagnosticStart=SeamDiagnostics.start();var view=DhSeamViews.select(main);if(view==null)return;var p=view.params();
         p.renderBufferHandler.buildRenderList(p);
-        var buffers=p.renderBufferHandler.getColumnRenderBuffers();if(buffers.size()==0){SeamDiagnostics.count("client","dh.empty_render_list");SeamDiagnostics.time("client","dh.append_empty",diagnosticStart);return;}
+        var buffers=p.renderBufferHandler.getColumnRenderBuffers(p);if(buffers.size()==0){SeamDiagnostics.count("client","dh.empty_render_list");SeamDiagnostics.time("client","dh.append_empty",diagnosticStart);return;}
         shader.bind();int program=GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
         float near=GL20.glGetUniformf(program,shader.uClipDistance);
         int dither=GL20.glGetUniformi(program,shader.uDitherDhRendering);
@@ -39,7 +39,7 @@ public final class DhSeamRenderer {
             DhSeamCoverage.bind(shader,p,view.shiftChunks());
             try {
                 // Call the shader directly: re-entering the renderer would recurse into this append hook.
-                shader.render(p,opaque,buffers,profiler);passes++;SeamDiagnostics.count("client",opaque?"dh.opaque_pass":"dh.transparent_pass");
+                shader.render(p,pass,buffers);passes++;SeamDiagnostics.count("client",opaque?"dh.opaque_pass":"dh.transparent_pass");
                 if(opaque)for(int i=0;i<buffers.size();i++)if(buffers.get(i).buffersUploaded)opaqueDraws++;
             } finally {DhSeamCoverage.unbind(shader);SeamDiagnostics.time("client","dh.append_cpu",diagnosticStart);}
         } finally {

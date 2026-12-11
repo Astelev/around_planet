@@ -4,7 +4,7 @@ import io.github.astelev.around_planet.diagnostics.SeamDiagnostics;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.seibel.distanthorizons.common.render.openGl.glObject.shader.GlShaderProgram;
-import com.seibel.distanthorizons.core.render.RenderParams;
+import com.seibel.distanthorizons.core.render.RenderParam;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.*;
@@ -18,7 +18,7 @@ public final class DhSeamCoverage {
     private static long maskFrame=Long.MIN_VALUE;
     private static int maskX,maskZ,maskSize,maskHeight,maskShift,maskMinSection;
 
-    public static void bind(GlShaderProgram shader,RenderParams params,int shiftChunks) {
+    public static void bind(GlShaderProgram shader,RenderParam params,int shiftChunks) {
         long diagnosticStart=SeamDiagnostics.start();var mc=Minecraft.getInstance();
         int radius=Math.min(32,Math.max(1,mc.options.getEffectiveRenderDistance()+1));
         int size=radius*2+1;

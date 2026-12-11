@@ -70,7 +70,7 @@ dependencies {
     compileOnly('maven.modrinth:create-deep-seas:ZL3n46XL') { transitive = false } // optional sealed-room API, never bundled
     compileOnly('maven.modrinth:sable:fg9dTRz9') { transitive = false }
     compileOnly files(extractSableApi.map { it.destinationDir }).asFileTree.matching { include '*.jar' }
-    compileOnly('maven.modrinth:distanthorizons:9w34y8ai') { transitive = false } // DH 3.3.3 / 1.21.1
+    compileOnly('maven.modrinth:distanthorizons:BoqqUsRP') { transitive = false } // DH 3.4.1 / 1.21.1
     compileOnly('maven.modrinth:create:UjX6dr61') { transitive = false } // optional goggles API only
     compileOnly('maven.modrinth:simple-clouds:qpinHX2C') { transitive = false } // optional cloud render lifecycle API
     compileOnly('maven.modrinth:jei:zRGLFYRx') { transitive = false } // optional recipe browser API
@@ -171,7 +171,8 @@ if (providers.gradleProperty('planetTests').isPresent()) {
 if (providers.gradleProperty('planetClientSmoke').isPresent()) {
     sourceSets {
         planetClientSmoke {
-            if (project.providers.gradleProperty('planetThermalThrustSmoke').isPresent()) java.include('**/ThermalThrustClientSmoke.java')
+            if (project.providers.gradleProperty('planetDh341Smoke').isPresent()) java.include('**/SeamVisualSmoke.java','**/DhSeamFixture.java','**/DhSeamGpuRegression.java','**/DhProgressiveSmoke.java')
+            else if (project.providers.gradleProperty('planetThermalThrustSmoke').isPresent()) java.include('**/ThermalThrustClientSmoke.java')
             else if (project.providers.gradleProperty('planetNuclearSmoke').isPresent()) java.include('**/NuclearClientSmoke.java')
             else if (project.providers.gradleProperty('planetThermalSmoke').isPresent()) java.include('**/ThermalClientSmoke.java')
             else if (project.providers.gradleProperty('planetMarsResourcesSmoke').isPresent()) java.include('**/MarsResourcesClientSmoke.java')
@@ -254,6 +255,7 @@ if (providers.gradleProperty('planetClientSmoke').isPresent()) {
         if (providers.gradleProperty('planetCollisionSmoke').isPresent()) jvmArguments.add('-Daround_planet.collisionSmoke=true')
         if (providers.gradleProperty('planetArrivalSmoke').isPresent()) jvmArguments.add('-Daround_planet.arrivalSmoke=true')
         if (providers.gradleProperty('planetLightSmoke').isPresent()) jvmArguments.add('-Daround_planet.lightSmoke=true')
+        if (providers.gradleProperty('planetDh341Smoke').isPresent()) jvmArguments.add('-Daround_planet.dh341Smoke=true')
         if (providers.gradleProperty('planetVisualSmoke').isPresent()) jvmArguments.add('-Daround_planet.visualSmoke=true')
         if (providers.gradleProperty('planetEntitySmoke').isPresent()) jvmArguments.add('-Daround_planet.entitySmoke=true')
     }
