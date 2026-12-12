@@ -101,7 +101,8 @@
     "ThresholdPrecisionMixin",
     "ThresholdPrecisionDropsMixin",
     "NuclearMixerSpeedMixin",
-    "NuclearRodCraftAgeMixin"
+    "NuclearRodCraftAgeMixin",
+    "CreateNuclearThermalMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -68,3 +68,10 @@ type="optional"
 versionRange="[2.2.5,3.0)"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="createnuclear"
+type="optional"
+versionRange="[2.0.2,3.0)"
+ordering="AFTER"
+side="BOTH"

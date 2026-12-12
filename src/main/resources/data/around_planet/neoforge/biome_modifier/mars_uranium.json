@@ -17,6 +17,13 @@
         "type": "neoforge:mod_loaded",
         "modid": "crowns"
       }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "createnuclear"
+      }
     }
   ]
 }
