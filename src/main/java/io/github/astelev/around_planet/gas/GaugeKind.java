@@ -2,7 +2,8 @@ package io.github.astelev.around_planet.gas;
 
 public enum GaugeKind {
     BAROMETER("barometer",12,false,0,1_000_000,"atm"),
-    THERMOMETER("thermometer",-120,true,-272.15,1_000_000,"celsius");
+    THERMOMETER("thermometer",-120,true,-272.15,1_000_000,"celsius"),
+    DOSIMETER("dosimeter",1e12,false,0,1e30,"Bq");
     public final String id,unit;
     public final double defaultThreshold,min,max;
     public final boolean defaultBelow;

@@ -357,5 +357,7 @@
   "around_planet.thermal.accumulator_limit.0": "Stabilizing",
   "around_planet.thermal.accumulator_limit.1": "Insufficient FE / power limit",
   "around_planet.thermal.accumulator_limit.2": "Heat reserve empty",
-  "around_planet.thermal.accumulator_limit.3": "Storage full"
+  "around_planet.thermal.accumulator_limit.3": "Storage full",
+  "block.around_planet.dosimeter": "Dosimeter",
+  "around_planet.gauge.no_temperature": "No tank or heat conductor"
 }

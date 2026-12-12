@@ -17,8 +17,9 @@ public final class TankGaugeRenderer implements BlockEntityRenderer<TankGaugeBlo
         if(facing==net.minecraft.core.Direction.UP)pose.mulPose(Axis.XP.rotationDegrees(90));
         else pose.mulPose(Axis.YP.rotationDegrees(180-facing.toYRot()));
         pose.translate(-.5,-.5,-.5);
-        if(be.kind()==GaugeKind.BAROMETER){
-            double ratio=Math.clamp(be.reading/io.github.astelev.around_planet.PlanetConfig.GAS_MAX_PRESSURE.get(),0,1);
+        if(be.kind()!=GaugeKind.THERMOMETER){
+            double ratio=be.kind()==GaugeKind.DOSIMETER?Math.clamp(Math.log10(1+be.reading)/18,0,1):Math.clamp(be.reading/io.github.astelev.around_planet.PlanetConfig.GAS_MAX_PRESSURE.get(),0,1);
+            if(be.kind()==GaugeKind.DOSIMETER){for(int i=0;i<3;i++){pose.pushPose();pose.translate(.5,.5,12.15/16);pose.mulPose(Axis.ZP.rotationDegrees(i*120));box(pose,buffers,light,overlay,-.035,.04,0,.07,.095,.006,true);pose.popPose();}}
             pose.pushPose();pose.translate(.5,.5,12.1/16);pose.mulPose(Axis.ZP.rotationDegrees((float)(-135+270*ratio)));
             box(pose,buffers,light,overlay,-.0125,-.025,-.004,.025,.225,.008,false);pose.popPose();
             box(pose,buffers,light,overlay,.475,.475,12.0/16,.05,.05,.02,true);

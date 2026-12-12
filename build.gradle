@@ -183,6 +183,7 @@ if (providers.gradleProperty('planetClientSmoke').isPresent()) {
             else if (project.providers.gradleProperty('planetThresholdSmoke').isPresent()) java.include('**/ThresholdClientSmoke.java')
             else if (project.providers.gradleProperty('planetCarbonSmoke').isPresent()) java.include('**/CarbonClientSmoke.java')
             else if (project.providers.gradleProperty('planetSpacesuitSmoke').isPresent()) java.include('**/SpacesuitClientSmoke.java')
+            else if (project.providers.gradleProperty('planetDosimeterSmoke').isPresent()) java.include('**/DosimeterClientSmoke.java')
             else if (project.providers.gradleProperty('planetGaugeSmoke').isPresent()) java.include('**/TankGaugeClientSmoke.java')
             else if (project.providers.gradleProperty('planetShipMiningSmoke').isPresent()) java.include('**/ShipMiningClientSmoke.java')
             else if (project.providers.gradleProperty('planetPressureSmoke').isPresent()) java.include('**/PressureTankClientSmoke.java')

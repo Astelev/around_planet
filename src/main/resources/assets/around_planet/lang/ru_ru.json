@@ -357,5 +357,7 @@
   "around_planet.thermal.accumulator_limit.0": "Стабилизация",
   "around_planet.thermal.accumulator_limit.1": "Не хватает FE / лимит мощности",
   "around_planet.thermal.accumulator_limit.2": "Запас тепла исчерпан",
-  "around_planet.thermal.accumulator_limit.3": "Хранилище заполнено"
+  "around_planet.thermal.accumulator_limit.3": "Хранилище заполнено",
+  "block.around_planet.dosimeter": "Дозиметр",
+  "around_planet.gauge.no_temperature": "Нет бака или теплопровода"
 }

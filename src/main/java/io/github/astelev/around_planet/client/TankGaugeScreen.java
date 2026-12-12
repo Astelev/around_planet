@@ -24,7 +24,7 @@ public final class TankGaugeScreen extends AbstractContainerScreen<TankGaugeMenu
     private void validateInput(){apply.active=parsed()!=null;threshold.setTextColor(apply.active?0xffeeeeee:0xffff7777);}
     @Override protected void renderBg(GuiGraphics g,float partial,int mouseX,int mouseY){
         g.fill(leftPos,topPos,leftPos+imageWidth,topPos+imageHeight,0xff29343a);g.renderOutline(leftPos,topPos,imageWidth,imageHeight,0xffb4a07b);
-        var value=menu.data.get(3)==1?Component.translatable("around_planet.gauge.reading",TankGaugeBlockEntity.format(menu.reading()),menu.machine.unit()):Component.translatable("around_planet.gauge.no_tank");
+        var value=menu.data.get(3)==1?Component.translatable("around_planet.gauge.reading",menu.machine.formatReading(menu.reading()),menu.machine.unit()):menu.machine.missingTarget();
         g.drawString(font,value,leftPos+10,topPos+28,0xffe6e2d5,false);
         g.drawString(font,Component.translatable("around_planet.gauge.signal",menu.data.get(4)),leftPos+10,topPos+43,menu.data.get(4)>0?0xffa5dd89:0xffa9b5b8,false);
         g.drawString(font,Component.translatable("around_planet.gauge.value"),leftPos+10,topPos+57,0xffd0c8b3,false);

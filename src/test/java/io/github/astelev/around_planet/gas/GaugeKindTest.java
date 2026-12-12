@@ -9,7 +9,7 @@ class GaugeKindTest {
         var k=GaugeKind.THERMOMETER;assertTrue(k.active(-120,-120,true));assertTrue(k.active(-123,-120,true));assertFalse(k.active(-119,-120,true));assertTrue(k.active(23,20,false));assertTrue(k.defaultBelow);
     }
     @Test void invalidThresholdOrNonfiniteReadingNeverActivates(){
-        for(var kind:GaugeKind.values()){assertFalse(kind.active(Double.NaN,kind.defaultThreshold,false));assertFalse(kind.valid(Double.POSITIVE_INFINITY));assertFalse(kind.valid(Double.NaN));assertFalse(kind.valid(kind.min-1));assertFalse(kind.valid(kind.max+1));}
+        for(var kind:GaugeKind.values()){assertFalse(kind.active(Double.NaN,kind.defaultThreshold,false));assertFalse(kind.valid(Double.POSITIVE_INFINITY));assertFalse(kind.valid(Double.NaN));assertFalse(kind.valid(kind.min-1));assertFalse(kind.valid(Math.nextUp(kind.max)));}
         assertFalse(GaugeKind.BAROMETER.valid(-.01));assertTrue(GaugeKind.THERMOMETER.valid(-272.15));
     }
     @Test void exactPhysicalSetpointsTolerateOnlyFloatingPointRoundoff(){

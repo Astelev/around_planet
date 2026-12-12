@@ -25,7 +25,7 @@ public final class TankGaugeBlock extends BaseEntityBlock implements com.simibub
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level,BlockState state,BlockEntityType<T> type){return level.isClientSide?null:createTickerHelper(type,PressureTankRegistry.GAUGE_TYPE.get(),TankGaugeBlockEntity::tick);}
     @Override protected RenderShape getRenderShape(BlockState state){return RenderShape.MODEL;}
     @Override protected VoxelShape getShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context){
-        double lo=kind==GaugeKind.BAROMETER?3:5,hi=16-lo;
+        double lo=kind==GaugeKind.THERMOMETER?5:3,hi=16-lo;
         return switch(state.getValue(FACING)){
             case NORTH->Block.box(lo,2,11,hi,14,16);
             case SOUTH->Block.box(lo,2,0,hi,14,5);
@@ -46,14 +46,21 @@ public final class TankGaugeBlock extends BaseEntityBlock implements com.simibub
         }
         return null;
     }
+    public static BlockPos probePosition(BlockGetter level,BlockPos pos,Direction face,GaugeKind kind){
+        var support=pos.relative(face.getOpposite());if(level instanceof LevelReader reader&&!reader.hasChunkAt(support))return null;
+        if(kind==GaugeKind.DOSIMETER){var state=level.getBlockState(support);return state.isFaceSturdy(level,support,face)||state.is(PressureTankRegistry.BLOCK.get())||state.is(io.github.astelev.around_planet.thermal.ThermalRegistry.CONDUCTOR.get())?support:null;}
+        var tank=tankPosition(level,pos,face);if(tank!=null)return tank;if(kind!=GaugeKind.THERMOMETER)return null;
+        if(level.getBlockState(support).is(BlockTags.WOOL)){support=support.relative(face.getOpposite());if(level instanceof LevelReader reader&&!reader.hasChunkAt(support))return null;}
+        return level.getBlockState(support).is(io.github.astelev.around_planet.thermal.ThermalRegistry.CONDUCTOR.get())?support:null;
+    }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context){
         var face=context.getClickedFace();if(face==Direction.DOWN)return null;
-        return tankPosition(context.getLevel(),context.getClickedPos(),face)==null?null:defaultBlockState().setValue(FACING,face);
+        return probePosition(context.getLevel(),context.getClickedPos(),face,kind)==null?null:defaultBlockState().setValue(FACING,face);
     }
     @Override protected boolean canSurvive(BlockState state,LevelReader level,BlockPos pos){
         var support=pos.relative(state.getValue(FACING).getOpposite());
         if(!level.hasChunkAt(support))return true;
-        var behind=level.getBlockState(support);return behind.is(PressureTankRegistry.BLOCK.get())||behind.is(BlockTags.WOOL);
+        var behind=level.getBlockState(support);if(kind==GaugeKind.DOSIMETER)return probePosition(level,pos,state.getValue(FACING),kind)!=null;return behind.is(PressureTankRegistry.BLOCK.get())||behind.is(BlockTags.WOOL)||kind==GaugeKind.THERMOMETER&&behind.is(io.github.astelev.around_planet.thermal.ThermalRegistry.CONDUCTOR.get());
     }
     @Override protected BlockState updateShape(BlockState state,Direction side,BlockState neighbor,LevelAccessor level,BlockPos pos,BlockPos other){
         if(side==state.getValue(FACING).getOpposite()&&!canSurvive(state,level,pos))return Blocks.AIR.defaultBlockState();

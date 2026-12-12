@@ -37,7 +37,7 @@ public final class TankGaugeGameTests {
                 }
             }
             var stack=new net.minecraft.world.item.ItemStack(PressureTankRegistry.BAROMETER_ITEM.get());
-            for(var kind:GaugeKind.values()){
+            for(var kind:List.of(GaugeKind.BAROMETER,GaugeKind.THERMOMETER)){
                 var item=kind==GaugeKind.BAROMETER?PressureTankRegistry.BAROMETER_ITEM.get():PressureTankRegistry.THERMOMETER_ITEM.get();
                 for(int jacket=0;jacket<2;jacket++){
                     var support=jacket==0?p:p.above();if(jacket==1)l.setBlockAndUpdate(support,Blocks.WHITE_WOOL.defaultBlockState());
@@ -113,5 +113,35 @@ public final class TankGaugeGameTests {
             PressureTankGameTests.settle(l,cells);be.sample();h.assertTrue(be.tank()==PressureTankGameTests.root(l,p)&&be.tank().getWidth()==2,"Gauge failed to reconnect after reform");
             h.succeed();
         }finally{l.removeBlock(at,false);PressureTankGameTests.clean(l,cells);}
+    }
+
+    @GameTest(template="empty",templateNamespace="around_planet",batch="thermalGauge",timeoutTicks=100)
+    public static void thermometerReadsIdealNetworkThroughWoolAndFailsSafeOnDisconnect(GameTestHelper h){
+        var l=h.getLevel();var p=h.absolutePos(new BlockPos(3,3,3));var engine=ThermalGameTests.engine(l,p,1800);var pipe=p.east();ThermalGameTests.pipe(l,pipe);
+        var jacket=pipe.above();l.setBlockAndUpdate(jacket,Blocks.WHITE_WOOL.defaultBlockState());var at=jacket.above();var gauge=place(l,at,Direction.UP,GaugeKind.THERMOMETER);
+        try{io.github.astelev.around_planet.thermal.ThermalNetworks.invalidate(l);gauge.configure(1700,false);h.assertTrue(gauge.valid&&Math.abs(gauge.reading-1800)<1e-8&&l.getSignal(at,Direction.UP)==15,"Thermometer did not read pipe through top wool");
+            engine.thermal.heat.set(1200);gauge.sample();h.assertTrue(gauge.reading==1200&&l.getSignal(at,Direction.UP)==0,"Thermometer retained old temperature");
+            gauge.configure(1200,true);h.assertTrue(l.getSignal(at,Direction.UP)==15,"Cooling threshold failed");l.removeBlock(p,false);io.github.astelev.around_planet.thermal.ThermalNetworks.invalidate(l);gauge.sample();h.assertTrue(!gauge.valid&&l.getSignal(at,Direction.UP)==0,"Disconnected conductor retained signal");h.succeed();
+        }finally{for(var x:List.of(at,jacket,pipe,p))l.removeBlock(x,false);}
+    }
+    @GameTest(template="empty",templateNamespace="around_planet",batch="radiationGauge",timeoutTicks=100)
+    public static void dosimeterSupportsOrdinaryWallsAndTopAndPreciseActivitySettings(GameTestHelper h){
+        var l=h.getLevel();var support=h.absolutePos(new BlockPos(4,3,4));l.setBlockAndUpdate(support,Blocks.STONE.defaultBlockState());var player=net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(l);var oldPos=player.position();var oldMenu=player.containerMenu;
+        var id=net.minecraft.resources.ResourceLocation.parse("around_planet:test_radiation");var value=new double[]{0};io.github.astelev.around_planet.radiation.RadiationSources.register(id,(world,center,radius)->world==l&&center.distanceToSqr(support.getCenter())<4?value[0]:0);
+        try{player.setPos(support.getCenter().add(3,0,0));for(var face:List.of(Direction.NORTH,Direction.SOUTH,Direction.EAST,Direction.WEST,Direction.UP)){
+                var item=PressureTankRegistry.DOSIMETER_ITEM.get();var stack=new net.minecraft.world.item.ItemStack(item);var ctx=new net.minecraft.world.item.context.BlockPlaceContext(player,net.minecraft.world.InteractionHand.MAIN_HAND,stack,new net.minecraft.world.phys.BlockHitResult(support.getCenter(),face,support,false));
+                h.assertTrue(item.place(ctx).consumesAction(),"Dosimeter did not mount "+face);var at=support.relative(face);var be=(TankGaugeBlockEntity)l.getBlockEntity(at);be.sample();h.assertTrue(be.valid&&be.reading==0,"Dosimeter without sources is not valid zero");
+                value[0]=1.25e15;be.configure(value[0],false);h.assertTrue(be.reading==value[0]&&l.getSignal(at,face)==15,"Bq inclusive threshold failed");be.configure(1.3e15,false);h.assertTrue(l.getSignal(at,face)==0,"Dose threshold comparison failed");be.configure(1.3e15,true);h.assertTrue(l.getSignal(at,face)==15,"Dose below mode failed");
+                var tag=be.saveWithFullMetadata(l.registryAccess());be.loadWithComponents(tag,l.registryAccess());h.assertTrue(be.threshold==1.3e15&&be.below,"Large threshold save lost precision");
+                player.setPos(at.getCenter());player.containerMenu=new TankGaugeMenu(92,player.getInventory(),be,be.threshold,be.below);h.assertTrue(new TankGaugeConfigurePayload(92,Double.parseDouble("1e12"),false).apply(player)&&be.threshold==1e12,"Scientific Bq threshold packet failed");h.assertTrue(Math.abs(((TankGaugeMenu)player.containerMenu).reading()/value[0]-1)<1e-6,"Bq menu sync overflowed");player.containerMenu=oldMenu;
+                l.removeBlock(at,false);value[0]=0;
+            }h.succeed();
+        }finally{io.github.astelev.around_planet.radiation.RadiationSources.unregister(id);player.containerMenu=oldMenu;player.setPos(oldPos);for(var face:Direction.values())l.removeBlock(support.relative(face),false);l.removeBlock(support,false);}
+    }
+
+    @GameTest(template="empty",templateNamespace="around_planet",batch="radiationBoundary",timeoutTicks=100)
+    public static void radiationBoundsRejectDiagonalAndInvalidActivity(GameTestHelper h){
+        var zero=net.minecraft.world.phys.Vec3.ZERO;h.assertTrue(io.github.astelev.around_planet.radiation.RadiationSources.within(zero.add(4,0,0),zero,4)&&!io.github.astelev.around_planet.radiation.RadiationSources.within(zero.add(3,0,3),zero,4)&&!io.github.astelev.around_planet.radiation.RadiationSources.within(zero,zero,-1),"Wrong radiation sphere");
+        h.assertTrue(io.github.astelev.around_planet.radiation.RadiationSources.sanitize(Double.NaN)==0&&io.github.astelev.around_planet.radiation.RadiationSources.sanitize(-1)==0&&io.github.astelev.around_planet.radiation.RadiationSources.sanitize(Double.POSITIVE_INFINITY)==1e30,"Nonfinite radiation not sanitized");h.succeed();
     }
 }

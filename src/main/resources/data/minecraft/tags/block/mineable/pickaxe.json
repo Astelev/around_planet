@@ -42,6 +42,7 @@
     "around_planet:lunar_uranium_ore",
     "around_planet:martian_uranium_ore",
     "around_planet:nuclear_fuel_rod",
-    "around_planet:thermal_accumulator"
+    "around_planet:thermal_accumulator",
+    "around_planet:dosimeter"
   ]
 }
