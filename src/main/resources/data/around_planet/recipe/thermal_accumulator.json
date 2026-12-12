@@ -1,0 +1,40 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "pattern": [
+    "CBC",
+    "RHR",
+    "CBC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_block"
+    },
+    "B": {
+      "item": "minecraft:bricks"
+    },
+    "R": {
+      "item": "around_planet:heat_conductor"
+    },
+    "H": {
+      "type": "around_planet:qualified_part",
+      "part": "precision_housing",
+      "minimum": {
+        "wear_resistance": 0,
+        "working_temperature": 2600,
+        "load_capacity": 0.6,
+        "corrosion_resistance": 0
+      }
+    }
+  },
+  "result": {
+    "id": "around_planet:thermal_accumulator",
+    "count": 1
+  }
+}

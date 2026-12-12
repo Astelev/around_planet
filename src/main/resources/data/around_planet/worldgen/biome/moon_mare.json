@@ -13,5 +13,17 @@
   "spawners": {},
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "around_planet:moon_iron",
+      "around_planet:moon_copper",
+      "around_planet:moon_ancient_debris"
+    ]
+  ]
 }

@@ -1,0 +1,14 @@
+{
+  "type": "around_planet:liquefaction",
+  "ingredient": {
+    "tag": "c:hydrogen",
+    "amount": 800
+  },
+  "result": {
+    "id": "around_planet:liquid_hydrogen",
+    "amount": 100
+  },
+  "processingTime": 20,
+  "energy_per_tick": 80,
+  "builtin": true
+}

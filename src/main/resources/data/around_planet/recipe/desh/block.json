@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "DDD",
+    "DDD",
+    "DDD"
+  ],
+  "key": {
+    "D": {
+      "tag": "c:ingots/desh"
+    }
+  },
+  "result": {
+    "id": "around_planet:desh_block"
+  }
+}

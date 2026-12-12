@@ -65,11 +65,15 @@ dependencies {
     createCompileBundle('maven.modrinth:create:UjX6dr61') { transitive = false }
     compileOnly files(extractCreateApi.map { it.destinationDir }).asFileTree.matching { include '*.jar' }
     sableCompileBundle('maven.modrinth:sable:fg9dTRz9') { transitive = false }
+    compileOnly('maven.modrinth:formicapi:KFLSWnM1') { transitive = false } // Crowns fluid thermodynamics, test API only
+    compileOnly('maven.modrinth:create-crowns:oXIJWFli') { transitive = false } // optional temperature/capacity API
     compileOnly('maven.modrinth:create-deep-seas:ZL3n46XL') { transitive = false } // optional sealed-room API, never bundled
     compileOnly('maven.modrinth:sable:fg9dTRz9') { transitive = false }
     compileOnly files(extractSableApi.map { it.destinationDir }).asFileTree.matching { include '*.jar' }
-    compileOnly('maven.modrinth:distanthorizons:9w34y8ai') { transitive = false } // DH 3.3.3 / 1.21.1
+    compileOnly('maven.modrinth:distanthorizons:BoqqUsRP') { transitive = false } // DH 3.4.1 / 1.21.1
     compileOnly('maven.modrinth:create:UjX6dr61') { transitive = false } // optional goggles API only
+    compileOnly('maven.modrinth:simple-clouds:qpinHX2C') { transitive = false } // optional cloud render lifecycle API
+    compileOnly('maven.modrinth:jei:zRGLFYRx') { transitive = false } // optional recipe browser API
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -121,10 +125,34 @@ if (providers.gradleProperty('planetTests').isPresent()) {
         }
     }
     neoForge.mods.named(mod_id) { sourceSet(sourceSets.planetTests) }
+    if (providers.gradleProperty('planetKubeTests').isPresent()) {
+        def fixtures = tasks.register('prepareManufacturingKubeFixtures', Copy) {
+            from 'src/planetTests/fixtures/kubejs'
+            into project.file(providers.gradleProperty('planetTestRunDir').get() + '/kubejs')
+        }
+        tasks.matching { it.name == 'runGameTestServer' }.configureEach { dependsOn fixtures }
+    }
     neoForge.runs {
         gameTestServer {
             type = 'gameTestServer'
             systemProperty 'around_planet.gameTestDimensions', 'true'
+            if (providers.gradleProperty('planetKubeTests').isPresent()) systemProperty 'around_planet.kubeManufacturingTests', 'true'
+            if (providers.gradleProperty('planetMoonBorderTests').isPresent()) systemProperty 'around_planet.moonBorderTests', 'true'
+            if (providers.gradleProperty('planetManufacturingTests').isPresent()) systemProperty 'around_planet.manufacturingTests', 'true'
+            if (providers.gradleProperty('planetChlorellaTests').isPresent()) systemProperty 'around_planet.chlorellaTests', 'true'
+            if (providers.gradleProperty('planetPrecisionSwitchTests').isPresent()) systemProperty 'around_planet.precisionSwitchTests', 'true'
+            if (providers.gradleProperty('planetMarsTests').isPresent()) systemProperty 'around_planet.marsTests', 'true'
+            if (providers.gradleProperty('planetCrownsTests').isPresent()) systemProperty 'around_planet.crownsTests', 'true'
+            if (providers.gradleProperty('planetNuclearTests').isPresent()) systemProperty 'around_planet.nuclearTests', 'true'
+            if (providers.gradleProperty('planetThermalTests').isPresent()) systemProperty 'around_planet.thermalTests', 'true'
+            if (providers.gradleProperty('planetMarsResourcesTests').isPresent()) systemProperty 'around_planet.marsResourcesTests', 'true'
+            if (providers.gradleProperty('planetIndustryTests').isPresent()) systemProperty 'around_planet.industryTests', 'true'
+            if (providers.gradleProperty('planetOxygenRateTests').isPresent()) systemProperty 'around_planet.oxygenRateTests', 'true'
+            if (providers.gradleProperty('planetMachineOxygenTests').isPresent()) systemProperty 'around_planet.machineOxygenTests', 'true'
+            if (providers.gradleProperty('planetCarbonTests').isPresent()) systemProperty 'around_planet.carbonTests', 'true'
+            if (providers.gradleProperty('planetSpacesuitTests').isPresent()) systemProperty 'around_planet.spacesuitTests', 'true'
+            if (providers.gradleProperty('planetPressureTests').isPresent()) systemProperty 'around_planet.pressureTests', 'true'
+            if (providers.gradleProperty('planetFuelProductionTests').isPresent()) systemProperty 'around_planet.fuelProductionTests', 'true'
             if (providers.gradleProperty('planetTerrainTests').isPresent()) systemProperty 'around_planet.terrainTests', 'true'
             if (providers.gradleProperty('planetRsuTests').isPresent()) systemProperty 'around_planet.rsuTests', 'true'
             if (providers.gradleProperty('planetSolarTests').isPresent()) systemProperty 'around_planet.solarTests', 'true'
@@ -143,7 +171,34 @@ if (providers.gradleProperty('planetTests').isPresent()) {
 if (providers.gradleProperty('planetClientSmoke').isPresent()) {
     sourceSets {
         planetClientSmoke {
-            if (project.providers.gradleProperty('planetRegolithSmoke').isPresent()) java.include('**/RegolithClientSmoke.java', '**/MoonCompatibilityChecks.java')
+            if (project.providers.gradleProperty('planetDh341Smoke').isPresent()) java.include('**/SeamVisualSmoke.java','**/DhSeamFixture.java','**/DhSeamGpuRegression.java','**/DhProgressiveSmoke.java')
+            else if (project.providers.gradleProperty('planetThermalThrustSmoke').isPresent()) java.include('**/ThermalThrustClientSmoke.java')
+            else if (project.providers.gradleProperty('planetNuclearSmoke').isPresent()) java.include('**/NuclearClientSmoke.java')
+            else if (project.providers.gradleProperty('planetThermalSmoke').isPresent()) java.include('**/ThermalClientSmoke.java')
+            else if (project.providers.gradleProperty('planetMarsResourcesSmoke').isPresent()) java.include('**/MarsResourcesClientSmoke.java')
+            else if (project.providers.gradleProperty('planetMarsLayerSmoke').isPresent()) java.include('**/MarsLayerClientSmoke.java')
+            else if (project.providers.gradleProperty('planetMarsTerrainSmoke').isPresent()) java.include('**/MarsTerrainClientSmoke.java')
+            else if (project.providers.gradleProperty('planetMarsSmoke').isPresent()) java.include('**/MarsClientSmoke.java')
+            else if (project.providers.gradleProperty('planetChlorellaSmoke').isPresent()) java.include('**/ChlorellaClientSmoke.java')
+            else if (project.providers.gradleProperty('planetThresholdSmoke').isPresent()) java.include('**/ThresholdClientSmoke.java')
+            else if (project.providers.gradleProperty('planetCarbonSmoke').isPresent()) java.include('**/CarbonClientSmoke.java')
+            else if (project.providers.gradleProperty('planetSpacesuitSmoke').isPresent()) java.include('**/SpacesuitClientSmoke.java')
+            else if (project.providers.gradleProperty('planetDosimeterSmoke').isPresent()) java.include('**/DosimeterClientSmoke.java')
+            else if (project.providers.gradleProperty('planetGaugeSmoke').isPresent()) java.include('**/TankGaugeClientSmoke.java')
+            else if (project.providers.gradleProperty('planetShipMiningSmoke').isPresent()) java.include('**/ShipMiningClientSmoke.java')
+            else if (project.providers.gradleProperty('planetPressureSmoke').isPresent()) java.include('**/PressureTankClientSmoke.java')
+            else if (project.providers.gradleProperty('planetFuelProductionSmoke').isPresent()) java.include('**/FuelProductionClientSmoke.java')
+            else if (project.providers.gradleProperty('planetTerrainSmoke').isPresent()) java.include('**/LunarTerrainClientSmoke.java')
+            else if (project.providers.gradleProperty('planetFogSkySmoke').isPresent()) java.include('**/FogSkyClientSmoke.java','**/StandingLaunchClientSmoke.java','**/SolarClientSmoke.java')
+            else if (project.providers.gradleProperty('planetStandingLaunchSmoke').isPresent()) java.include('**/StandingLaunchClientSmoke.java','**/SolarClientSmoke.java')
+            else if (project.providers.gradleProperty('planetPlannerSurfaceSmoke').isPresent()) java.include('**/PlannerSurfaceClientSmoke.java','**/SolarClientSmoke.java')
+            else if (project.providers.gradleProperty('planetSurfaceMapSmoke').isPresent()) java.include('**/SurfaceMapClientSmoke.java','**/SolarClientSmoke.java')
+            else if (project.providers.gradleProperty('planetEntrySmoke').isPresent()) java.include('**/EntryMapClientSmoke.java','**/SolarClientSmoke.java')
+            else if (project.providers.gradleProperty('planetShipSyncSmoke').isPresent()) java.include('**/ShipSyncClientSmoke.java')
+            else if (project.providers.gradleProperty('planetMoonCurvatureSmoke').isPresent()) java.include('**/MoonCurvatureClientSmoke.java')
+            else if (project.providers.gradleProperty('planetCloudDhSmoke').isPresent()) java.include('**/CloudDhClientSmoke.java')
+            else if (project.providers.gradleProperty('planetManufacturingSmoke').isPresent()) java.include('**/ManufacturingClientSmoke.java')
+            else if (project.providers.gradleProperty('planetRegolithSmoke').isPresent()) java.include('**/RegolithClientSmoke.java', '**/MoonCompatibilityChecks.java')
             else if (project.providers.gradleProperty('planetMapSurfacesSmoke').isPresent()) java.include('**/MapSurfacesClientSmoke.java', '**/SolarClientSmoke.java')
             else if (project.providers.gradleProperty('planetSolarSmoke').isPresent()) java.include('**/SolarClientSmoke.java')
             else if (project.providers.gradleProperty('planetVacuumSmoke').isPresent()) java.include('**/VacuumClientSmoke.java')
@@ -187,6 +242,10 @@ if (providers.gradleProperty('planetClientSmoke').isPresent()) {
         if (providers.gradleProperty('planetRendezvousReloadSmoke').isPresent()) jvmArguments.add('-Daround_planet.rendezvousReloadSmoke=true')
         if (providers.gradleProperty('planetRendezvousSmoke').isPresent()) jvmArguments.add('-Daround_planet.rendezvousSmoke=true')
         if (providers.gradleProperty('planetMoonSmoke').isPresent()) jvmArguments.add('-Daround_planet.moonSmoke=true')
+        if (providers.gradleProperty('planetFogSkySmoke').isPresent()) jvmArguments.add('-Daround_planet.fogSkySmoke=true')
+        if (providers.gradleProperty('planetSeatedLaunchSmoke').isPresent()) jvmArguments.add('-Daround_planet.seatedLaunchSmoke=true')
+        if (providers.gradleProperty('planetStandingLaunchSmoke').isPresent()) jvmArguments.add('-Daround_planet.standingLaunchSmoke=true')
+        if (providers.gradleProperty('planetPlannerSurfaceSmoke').isPresent()) jvmArguments.add('-Daround_planet.plannerSurfaceSmoke=true')
         if (providers.gradleProperty('planetManeuverSmoke').isPresent()) jvmArguments.add('-Daround_planet.maneuverSmoke=true')
         if (providers.gradleProperty('planetAtlasSmoke').isPresent()) jvmArguments.add('-Daround_planet.atlasSmoke=true')
         if (providers.gradleProperty('planetSpaceEntrySmoke').isPresent()) jvmArguments.add('-Daround_planet.spaceEntrySmoke=true')
@@ -197,6 +256,7 @@ if (providers.gradleProperty('planetClientSmoke').isPresent()) {
         if (providers.gradleProperty('planetCollisionSmoke').isPresent()) jvmArguments.add('-Daround_planet.collisionSmoke=true')
         if (providers.gradleProperty('planetArrivalSmoke').isPresent()) jvmArguments.add('-Daround_planet.arrivalSmoke=true')
         if (providers.gradleProperty('planetLightSmoke').isPresent()) jvmArguments.add('-Daround_planet.lightSmoke=true')
+        if (providers.gradleProperty('planetDh341Smoke').isPresent()) jvmArguments.add('-Daround_planet.dh341Smoke=true')
         if (providers.gradleProperty('planetVisualSmoke').isPresent()) jvmArguments.add('-Daround_planet.visualSmoke=true')
         if (providers.gradleProperty('planetEntitySmoke').isPresent()) jvmArguments.add('-Daround_planet.entitySmoke=true')
     }

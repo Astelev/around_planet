@@ -6,7 +6,7 @@ public final class OrbitSurfaces {
  public static List<Body> scene(CelestialSystem system,String chart,long tick){
   if(system==null||!system.managed(chart))return List.of();
   var bodies=new ArrayList<Body>();
-  for(var primary:List.of(CelestialSystem.SUN,CelestialSystem.EARTH,CelestialSystem.MOON))if(OrbitChart.visible(primary,chart))
+  for(var primary:List.of(CelestialSystem.SUN,CelestialSystem.EARTH,CelestialSystem.MOON,CelestialSystem.MARS))if(OrbitChart.visible(primary,chart))
    bodies.add(new Body(primary,OrbitChart.offset(system,primary,chart,tick),system.radius(primary),system.sunlight(primary,SpaceVector.ZERO,tick)));
   return List.copyOf(bodies);
  }

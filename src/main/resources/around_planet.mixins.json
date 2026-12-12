@@ -5,6 +5,7 @@
   "package": "io.github.astelev.around_planet.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "CrownsThermalLifecycleMixin",
     "WorldBorderMixin",
     "SensorGogglesMixin",
     "InstrumentWrenchMixin",
@@ -57,6 +58,7 @@
     "SpacePhysicsStepMixin",
     "SpaceEntityGravityMixin",
     "SpaceUnloadCaptureMixin",
+    "SpaceObjectRemovalMixin",
     "PlannerGogglesMixin",
     "DimensionalPassengersMixin",
     "DimensionalItemDataMixin",
@@ -73,12 +75,40 @@
     "PondusInventoryLedgerMixin",
     "PondusInventorySeedMixin",
     "AeroLunarWindMixin",
-    "AeroLunarFieldMixin"
+    "AeroLunarFieldMixin",
+    "VacuumBlockEntityMixin",
+    "VacuumBlockTicksMixin",
+    "VacuumWaterPlantMixin",
+    "VacuumFireMixin",
+    "VacuumBucketMixin",
+    "VacuumAeroCombustorMixin",
+    "VacuumAeroAfterburnerMixin",
+    "StationaryDiffuserMixin",
+    "DeepSeasCarbonMixin",
+    "DeepSeasVacuumPressureMixin",
+    "DeepSeasDiffuserPortsMixin",
+    "StationaryOxygenatorMixin",
+    "StationaryAirBlocksMixin",
+    "ShutdownWatchMixin",
+    "DeepSeasElectrolyzerMixin",
+    "DeepSeasElectrolyzerPortsMixin",
+    "FiniteWaterSourcesMixin",
+    "PondusPressureTankMixin",
+    "PondusPressureInventoryMixin",
+    "ShipMiningActionMixin",
+    "ShipMiningResultMixin",
+    "ShipDisassemblyTraceMixin",
+    "ThresholdPrecisionMixin",
+    "ThresholdPrecisionDropsMixin",
+    "NuclearMixerSpeedMixin",
+    "NuclearRodCraftAgeMixin"
   ],
   "injectors": {
     "defaultRequire": 1
   },
   "client": [
+    "SpaceTransferHoldMixin",
+    "SpaceTransferArrivalMixin",
     "AeroOrbitalHudMixin",
     "PlanetClientTimeMixin",
     "PlanetClientLightMixin",
@@ -109,6 +139,7 @@
     "SeamViewAreaAccess",
     "SeamDhModuleMixin",
     "SeamDhTerrainMixin",
+    "SeamDhRenderBuffersAccessor",
     "SeamDhShaderSourceMixin",
     "SeamDhShaderUniformMixin",
     "SeamClientCollisionMixin",
@@ -140,6 +171,10 @@
     "SpaceLightmapMixin",
     "PlasmaHullBlocksMixin",
     "PlasmaHullChunksMixin",
-    "AeroLunarVisualMixin"
+    "AeroLunarVisualMixin",
+    "CloudPipelineStateMixin",
+    "CloudDhEventsMixin",
+    "ShipMiningClientMixin",
+    "ThresholdPrecisionScreenMixin"
   ]
 }

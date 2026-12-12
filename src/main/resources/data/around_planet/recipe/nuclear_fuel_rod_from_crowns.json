@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "crowns"
+    }
+  ],
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "pattern": [
+    "GCG",
+    "CFC",
+    "GHG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "C": {
+      "item": "minecraft:coal_block"
+    },
+    "F": {
+      "item": "crowns:fuel_assembly"
+    },
+    "H": {
+      "type": "around_planet:qualified_part",
+      "part": "precision_housing",
+      "material": "around_planet:netherite"
+    }
+  },
+  "result": {
+    "id": "around_planet:nuclear_fuel_rod"
+  }
+}

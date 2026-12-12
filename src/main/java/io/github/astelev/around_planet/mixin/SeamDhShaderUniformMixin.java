@@ -1,7 +1,7 @@
 package io.github.astelev.around_planet.mixin;
 
 import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiRenderParam;
-import com.seibel.distanthorizons.core.render.RenderParams;
+import com.seibel.distanthorizons.core.render.RenderParam;
 import io.github.astelev.around_planet.border.PlanetBorders;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.*;
@@ -30,10 +30,10 @@ public abstract class SeamDhShaderUniformMixin {
         shader.setUniform(around_planet$sampler,7);
         var level=Minecraft.getInstance().level;
         var topology=level==null?null:PlanetBorders.get(level.getWorldBorder());
-        boolean enabled=topology!=null && parameters instanceof RenderParams;
+        boolean enabled=topology!=null && parameters instanceof RenderParam;
         shader.setUniform(around_planet$enabled,enabled);
         if(enabled) {
-            double cameraX=((RenderParams)parameters).exactCameraPosition.x;
+            double cameraX=((RenderParam)parameters).exactCameraPosition.x;
             shader.setUniform(around_planet$min,(float)(topology.west()-cameraX));
             shader.setUniform(around_planet$max,(float)(topology.east()-cameraX));
         }

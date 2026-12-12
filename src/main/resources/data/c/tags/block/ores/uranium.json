@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "around_planet:uranium_ore",
+    "around_planet:deepslate_uranium_ore",
+    "around_planet:lunar_uranium_ore",
+    "around_planet:martian_uranium_ore"
+  ]
+}

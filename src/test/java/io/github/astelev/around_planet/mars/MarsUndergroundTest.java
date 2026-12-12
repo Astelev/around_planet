@@ -1,0 +1,10 @@
+package io.github.astelev.around_planet.mars;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+class MarsUndergroundTest {
+ private final MarsTerrain terrain=new MarsTerrain(69728,1234);private final MarsUnderground caves=new MarsUnderground(69728,1234);
+ @Test void cavesIncludeAirFrozenWaterAndFossilLavaWithoutLiquids(){var counts=new java.util.EnumMap<MarsTerrain.Material,Integer>(MarsTerrain.Material.class);for(int cz=-5;cz<5;cz++)for(int cx=-5;cx<5;cx++){var chunk=caves.chunk(cx*7,cz*7);for(int z=0;z<16;z+=4)for(int x=0;x<16;x+=4){int wx=cx*112+x,wz=cz*112+z;var p=terrain.sample(wx,wz);var c=chunk.column(wx,wz,p);for(int y=-59;y<p.rockHeight()-6;y++)counts.merge(c.materialAt(y),1,Integer::sum);}}for(var m:new MarsTerrain.Material[]{MarsTerrain.Material.AIR,MarsTerrain.Material.WATER_ICE,MarsTerrain.Material.BLUE_ICE,MarsTerrain.Material.BASALT,MarsTerrain.Material.OBSIDIAN})assertTrue(counts.getOrDefault(m,0)>30,m+" missing "+counts);assertTrue(counts.get(MarsTerrain.Material.STONE)>counts.get(MarsTerrain.Material.AIR)*2);}
+ @Test void bedrockSandAndPolarIceStayIntact(){for(int z:new int[]{0,16000,17300})for(int x=0;x<2000;x+=79){var p=terrain.sample(x,z);var c=caves.chunk(x>>4,z>>4).column(x,z,p);assertEquals(MarsTerrain.Material.BEDROCK,c.materialAt(-61));for(int y=p.rockHeight()+1;y<=p.height()+1;y++)assertEquals(p.materialAt(y),c.materialAt(y));}}
+ @Test void caveColumnsAndDhIntervalsAreIdentical(){for(int z=0;z<2000;z+=193)for(int x=0;x<2000;x+=337){var p=terrain.sample(x,z);var c=caves.chunk(x>>4,z>>4).column(x,z,p);int next=-64;for(var layer:c.layers()){assertEquals(next,layer.bottom());for(int y=layer.bottom();y<layer.top();y++)assertEquals(c.materialAt(y),layer.material());next=layer.top();}assertEquals(p.height()+1,next);assertTrue(c.height()<=p.height()+1);}}
+ @Test void undergroundRepeatsAcrossPlanetLongitude(){for(int z=-1000;z<1000;z+=127){int x=-34864;var a=caves.chunk(x>>4,z>>4).column(x,z,terrain.sample(x,z));var b=caves.chunk((x+69728)>>4,z>>4).column(x+69728,z,terrain.sample(x+69728,z));for(int y=-60;y<100;y++)assertEquals(a.materialAt(y),b.materialAt(y));}}
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "around_planet:desh_block"
+    }
+  ],
+  "result": {
+    "id": "around_planet:desh_ingot",
+    "count": 9
+  }
+}

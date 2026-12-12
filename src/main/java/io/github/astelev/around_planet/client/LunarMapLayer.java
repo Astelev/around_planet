@@ -8,7 +8,7 @@ import java.util.*;
 final class LunarMapLayer {
     private final OrbitMapScreen map;private Button view;private String chart=CelestialSystem.EARTH,actual;
     LunarMapLayer(OrbitMapScreen map){this.map=map;}
-    Button init(){view=Button.builder(Component.literal("Earth"),b->{chart=CelestialSystem.SUN.equals(chart)?CelestialSystem.EARTH:CelestialSystem.EARTH.equals(chart)?CelestialSystem.MOON:CelestialSystem.SUN;map.reframe();}).bounds(map.width-300,8,108,20).build();return view;}
+    Button init(){view=Button.builder(Component.literal("Earth"),b->{chart=CelestialSystem.SUN.equals(chart)?CelestialSystem.EARTH:CelestialSystem.EARTH.equals(chart)?CelestialSystem.MOON:CelestialSystem.MOON.equals(chart)?CelestialSystem.MARS:CelestialSystem.SUN;map.reframe();}).bounds(map.width-300,8,108,20).build();return view;}
     CelestialSystem system(){var p=ManeuverClient.current();return p==null?null:p.system();}
     boolean enabled(){var p=ManeuverClient.current();return p!=null&&system()!=null&&system().managed(p.trajectory().primary());}
     String primary(){return enabled()?chart:ManeuverClient.current()==null?"":ManeuverClient.current().trajectory().primary();}
@@ -16,13 +16,14 @@ final class LunarMapLayer {
     boolean moon(){return enabled()&&CelestialSystem.MOON.equals(chart);}
     boolean sun(){return enabled()&&CelestialSystem.SUN.equals(chart);}
     void update(){var p=ManeuverClient.current();if(enabled()&&!Objects.equals(actual,p.trajectory().primary())){boolean changed=actual!=null;actual=p.trajectory().primary();chart=actual;if(changed)map.reframe();}if(view!=null){view.visible=enabled();view.active=enabled();view.setMessage(Component.translatable("around_planet.celestial.chart",bodyName(chart)));}}
-    private static Component bodyName(String primary){return Component.translatable("around_planet.celestial."+(CelestialSystem.SUN.equals(primary)?"sun":CelestialSystem.MOON.equals(primary)?"moon":"earth"));}
+    private static Component bodyName(String primary){return Component.translatable("around_planet.celestial."+(CelestialSystem.SUN.equals(primary)?"sun":CelestialSystem.MOON.equals(primary)?"moon":CelestialSystem.MARS.equals(primary)?"mars":"earth"));}
     void render(GuiGraphics g,ManeuverPreview preview){if(!enabled())return;var sys=system();long now=ManeuverClient.now();
         if(sun()){
+            circle(g,t->sys.mars(t).position(),now,sys.marsPeriod(),0xffb8754e);map.marker(g,sys.mars(now).position(),0xffe6a370,bodyName(CelestialSystem.MARS).getString());
             circle(g,t->sys.earth(t).position(),now,sys.solarPeriod(),0xff6c9dcb);
             map.marker(g,sys.earth(now).position(),0xff8fc9ff,bodyName(CelestialSystem.EARTH).getString());
         }
-        if(!moon()){
+        if(!moon()&&!CelestialSystem.MARS.equals(chart)){
             var offset=sun()?sys.earth(now).position():SpaceVector.ZERO;
             circle(g,t->sys.moon(t).position().add(offset),now,sys.period(),0xff727b9b);
             map.marker(g,sys.moon(now).position().add(offset),0xffdadde5,bodyName(CelestialSystem.MOON).getString());

@@ -1,0 +1,19 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "around_planet:mars_craters",
+    "around_planet:mars_polar",
+    "around_planet:mars_lake",
+    "around_planet:mars_mountains",
+    "around_planet:mars_river",
+    "around_planet:mars_dunes"
+  ],
+  "features": "around_planet:mars_crowns_uranium",
+  "step": "underground_ores",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "crowns"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "around_planet:block/peltier_side",
+    "north": "around_planet:block/peltier_hot",
+    "south": "around_planet:block/peltier_cold",
+    "east": "around_planet:block/peltier_side",
+    "west": "around_planet:block/peltier_side",
+    "up": "around_planet:block/peltier_side",
+    "down": "around_planet:block/peltier_side"
+  }
+}

@@ -21,10 +21,10 @@ public final class SpaceWeatherSounds {
     private static boolean wasInSpace;
     public static boolean weather(SoundInstance sound){return sound.getSource()==SoundSource.WEATHER||THUNDER.contains(sound.getLocation());}
     @SubscribeEvent public static void play(PlaySoundEvent event){
-        if(SpaceRenderView.active()&&event.getSound()!=null&&weather(event.getSound()))event.setSound(null);
+        if(SpaceRenderView.noWeather()&&event.getSound()!=null&&weather(event.getSound()))event.setSound(null);
     }
     @SubscribeEvent public static void tick(ClientTickEvent.Post event){
-        boolean inSpace=SpaceRenderView.active();
+        boolean inSpace=SpaceRenderView.noWeather();
         if(inSpace&&!wasInSpace){var sounds=Minecraft.getInstance().getSoundManager();sounds.stop(null,SoundSource.WEATHER);for(var id:THUNDER)sounds.stop(id,null);}
         wasInSpace=inSpace;
     }

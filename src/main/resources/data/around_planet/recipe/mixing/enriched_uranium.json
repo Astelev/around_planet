@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "crowns"
+      }
+    }
+  ],
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "tag": "c:raw_materials/uranium"
+    },
+    {
+      "tag": "c:raw_materials/uranium"
+    }
+  ],
+  "results": [
+    {
+      "id": "around_planet:enriched_uranium"
+    }
+  ],
+  "processingTime": 400,
+  "heat_requirement": "none"
+}

@@ -1,0 +1,38 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.2,
+  "downfall": 0.0,
+  "effects": {
+    "fog_color": 10975328,
+    "sky_color": 12026729,
+    "water_color": 6064019,
+    "water_fog_color": 7690315,
+    "grass_color": 6777202,
+    "foliage_color": 6777202
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "around_planet:mars_iron_upper",
+      "around_planet:mars_iron_middle",
+      "around_planet:mars_iron_small",
+      "around_planet:mars_copper",
+      "around_planet:mars_gold",
+      "around_planet:mars_gold_lower",
+      "around_planet:mars_redstone",
+      "around_planet:mars_redstone_lower",
+      "around_planet:mars_emerald",
+      "around_planet:mars_lapis",
+      "around_planet:mars_lapis_buried",
+      "around_planet:mars_ancient_organic"
+    ]
+  ]
+}
