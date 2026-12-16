@@ -353,5 +353,10 @@
   "around_planet.thermal.limit.3": "Limited: insufficient heat",
   "around_planet.thermal.limit.4": "Disabled by redstone",
   "block.around_planet.dosimeter": "Dosimeter",
-  "around_planet.gauge.no_temperature": "No tank or heat conductor"
+  "around_planet.gauge.no_temperature": "No tank or heat conductor",
+  "around_planet.gauge.zero_label": "Signal 0 (Bq)",
+  "around_planet.gauge.full_label": "Signal 15 (Bq)",
+  "around_planet.gauge.range_zero": "Signal 0: %s Bq",
+  "around_planet.gauge.range_full": "Signal 15: %s Bq",
+  "around_planet.gauge.range_invalid": "Use different values ≥ 0"
 }

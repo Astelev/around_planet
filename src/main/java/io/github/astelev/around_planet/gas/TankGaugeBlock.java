@@ -76,11 +76,11 @@ public final class TankGaugeBlock extends BaseEntityBlock implements com.simibub
     @Override protected BlockState mirror(BlockState state,Mirror mirror){return rotate(state,mirror.getRotation(state.getValue(FACING)));}
     @Override protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit){
         if(!level.isClientSide&&level.getBlockEntity(pos) instanceof TankGaugeBlockEntity be&&!player.isSpectator())
-            player.openMenu(be,b->{b.writeBlockPos(pos);b.writeDouble(be.threshold);b.writeBoolean(be.below);});
+            player.openMenu(be,b->{b.writeBlockPos(pos);b.writeDouble(be.threshold);b.writeBoolean(be.below);if(kind==GaugeKind.DOSIMETER){b.writeDouble(be.rangeZero);b.writeDouble(be.rangeFull);}});
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
     @Override protected boolean isSignalSource(BlockState state){return true;}
-    @Override protected int getSignal(BlockState state,BlockGetter level,BlockPos pos,Direction side){return state.getValue(POWERED)?15:0;}
+    @Override protected int getSignal(BlockState state,BlockGetter level,BlockPos pos,Direction side){return kind==GaugeKind.DOSIMETER?level.getBlockEntity(pos) instanceof TankGaugeBlockEntity be?be.signal():0:state.getValue(POWERED)?15:0;}
     @Override protected int getDirectSignal(BlockState state,BlockGetter level,BlockPos pos,Direction side){return getSignal(state,level,pos,side);}
     public static void notifyPower(Level level,BlockPos pos,BlockState state){
         level.updateNeighborsAt(pos,state.getBlock());level.updateNeighborsAt(pos.relative(state.getValue(FACING).getOpposite()),state.getBlock());

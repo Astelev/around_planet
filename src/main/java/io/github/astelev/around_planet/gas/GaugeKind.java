@@ -9,6 +9,8 @@ public enum GaugeKind {
     public final boolean defaultBelow;
     GaugeKind(String id,double threshold,boolean below,double min,double max,String unit){this.id=id;this.defaultThreshold=threshold;this.defaultBelow=below;this.min=min;this.max=max;this.unit=unit;}
     public boolean valid(double threshold){return Double.isFinite(threshold)&&threshold>=min&&threshold<=max;}
+    public static boolean validRange(double zero,double full){return DOSIMETER.valid(zero)&&DOSIMETER.valid(full)&&zero!=full;}
+    public static int rangeSignal(double value,double zero,double full){if(!Double.isFinite(value)||!validRange(zero,full))return 0;double scaled=Math.clamp((value-zero)/(full-zero),0,1)*15;return (int)Math.floor(scaled+8*Math.ulp(scaled));}
     public boolean active(double reading,double threshold,boolean below){
         if(!Double.isFinite(reading)||!valid(threshold))return false;
         // pV/nT arithmetic can produce 12.499999999999998 for an exact 12.5-atm setpoint.

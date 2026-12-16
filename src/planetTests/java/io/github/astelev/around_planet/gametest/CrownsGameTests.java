@@ -55,7 +55,7 @@ public final class CrownsGameTests {
   var l=h.getLevel();var p=h.absolutePos(new BlockPos(5,3,5));var a=assembly(h,p.east(4),1000);var b=assembly(h,p.west(2),1000);var outside=assembly(h,p.offset(3,0,3),1000);
   l.setBlockAndUpdate(p.below(),Blocks.STONE.defaultBlockState());l.setBlockAndUpdate(p,io.github.astelev.around_planet.gas.PressureTankRegistry.DOSIMETER.get().defaultBlockState().setValue(io.github.astelev.around_planet.gas.TankGaugeBlock.FACING,Direction.UP));var gauge=(io.github.astelev.around_planet.gas.TankGaugeBlockEntity)l.getBlockEntity(p);
   try{double expected=((double)a.getRadioactiveActivity()+b.getRadioactiveActivity())*20e6;gauge.configure(expected,false);h.assertTrue(expected>0&&gauge.valid&&Math.abs(gauge.reading-expected)<1&&l.getSignal(p,Direction.UP)==15,"Activity sum/radius/Bq conversion failed: "+gauge.reading+" expected "+expected);
-   l.removeBlock(a.getBlockPos(),false);gauge.sample();h.assertTrue(Math.abs(gauge.reading-(double)b.getRadioactiveActivity()*20e6)<1&&l.getSignal(p,Direction.UP)==0,"Removed assembly still measured");
+   l.removeBlock(a.getBlockPos(),false);gauge.sample();h.assertTrue(Math.abs(gauge.reading-(double)b.getRadioactiveActivity()*20e6)<1&&l.getSignal(p,Direction.UP)==7,"Removed assembly still measured / analog signal incorrect");
    l.removeBlock(b.getBlockPos(),false);gauge.sample();h.assertTrue(gauge.valid&&gauge.reading==0,"Diagonal assembly outside radius four was counted");h.succeed();
   }finally{for(var x:List.of(p,p.below(),a.getBlockPos(),b.getBlockPos(),outside.getBlockPos()))l.removeBlock(x,false);}
  }

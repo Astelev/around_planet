@@ -353,5 +353,10 @@
   "around_planet.thermal.limit.3": "Ограничение: недостаточно тепла",
   "around_planet.thermal.limit.4": "Отключён редстоуном",
   "block.around_planet.dosimeter": "Дозиметр",
-  "around_planet.gauge.no_temperature": "Нет бака или теплопровода"
+  "around_planet.gauge.no_temperature": "Нет бака или теплопровода",
+  "around_planet.gauge.zero_label": "Сигнал 0, Бк",
+  "around_planet.gauge.full_label": "Сигнал 15, Бк",
+  "around_planet.gauge.range_zero": "Сигнал 0: %s Бк",
+  "around_planet.gauge.range_full": "Сигнал 15: %s Бк",
+  "around_planet.gauge.range_invalid": "Нужны разные значения ≥ 0"
 }

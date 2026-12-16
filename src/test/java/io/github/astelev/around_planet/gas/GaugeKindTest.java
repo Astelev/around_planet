@@ -18,4 +18,7 @@ class GaugeKindTest {
         assertFalse(GaugeKind.BAROMETER.active(12.4999,12.5,false));
         assertFalse(GaugeKind.THERMOMETER.active(-119.9999,-120,true));
     }
+
+ @Test void analogRangeClampsAndResolvesAllSixteenLevels(){for(int i=0;i<=15;i++)assertEquals(i,GaugeKind.rangeSignal(1e12+i*1e12,1e12,16e12));assertEquals(0,GaugeKind.rangeSignal(0,1e12,16e12));assertEquals(15,GaugeKind.rangeSignal(1e30,1e12,16e12));assertEquals(7,GaugeKind.rangeSignal(8.5e12,1e12,16e12));}
+ @Test void analogRangeSupportsReverseScaleAndRejectsBadEndpoints(){assertEquals(15,GaugeKind.rangeSignal(0,1e12,0));assertEquals(3,GaugeKind.rangeSignal(8e11,1e12,0));assertEquals(0,GaugeKind.rangeSignal(2e12,1e12,0));assertFalse(GaugeKind.validRange(1,1));assertFalse(GaugeKind.validRange(-1,1));assertFalse(GaugeKind.validRange(0,Double.NaN));assertEquals(0,GaugeKind.rangeSignal(Double.NaN,0,1));}
 }

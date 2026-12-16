@@ -16,6 +16,7 @@ public record TankGaugeConfigurePayload(int menuId,double threshold,boolean belo
         return player.containerMenu instanceof io.github.astelev.around_planet.gas.TankGaugeMenu menu&&menu.containerId==menuId&&menu.configure(player,threshold,below);
     }
     public static void register(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event){
+        DosimeterRangePayload.register(event);
         event.registrar("1").optional().playToServer(TYPE,CODEC,(value,context)->{
             if(net.neoforged.fml.ModList.get().isLoaded("create"))context.enqueueWork(()->{
                 value.apply(context.player());
