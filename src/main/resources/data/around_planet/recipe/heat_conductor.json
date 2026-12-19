@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " D ",
+    "CDC",
+    " D "
+  ],
+  "key": {
+    "D": {
+      "tag": "c:ingots/desh"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    }
+  },
+  "result": {
+    "id": "around_planet:heat_conductor",
+    "count": 8
+  }
+}

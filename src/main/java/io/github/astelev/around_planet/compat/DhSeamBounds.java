@@ -4,7 +4,7 @@ import io.github.astelev.around_planet.border.PlanetBorders;
 import io.github.astelev.around_planet.topology.EastWestTopology;
 import net.minecraft.world.level.Level;
 
-/** DH 3.3.3 section encoding; isolated from all DH class dependencies. */
+/** DH 3.4.1 section encoding; isolated from all DH class dependencies. */
 public final class DhSeamBounds {
     public static long minX(long pos) { int x=(int)((pos>>8)&0xfffffff); x=x<<4>>4; return (long)x << (int)(pos&127); }
     public static long maxX(long pos) { return minX(pos)+(1L<<(int)(pos&127)); }

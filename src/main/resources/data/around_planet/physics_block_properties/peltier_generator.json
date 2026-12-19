@@ -1,0 +1,6 @@
+{
+  "selector": "around_planet:peltier_generator",
+  "properties": {
+    "sable:mass": 12
+  }
+}

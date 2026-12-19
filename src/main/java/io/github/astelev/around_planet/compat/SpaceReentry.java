@@ -17,10 +17,11 @@ import java.util.*;
 
 /** A cell returns as one transaction: all loaded bodies, free entities and native seat trees. */
 public final class SpaceReentry {
-    private static final Map<ServerLevel,Map<UUID,SpaceVector>> LAST=new WeakHashMap<>();
+    private record Sample(long tick,SpaceVector position){}
+    private static final Map<ServerLevel,Map<UUID,Sample>> LAST=new WeakHashMap<>();
     private static final TicketType<ChunkPos> TICKET=TicketType.create("around_planet_reentry",Comparator.comparingLong(ChunkPos::toLong),100);
     public static void clear(ServerLevel level){LAST.remove(level);SpaceAtmosphere.clear(level);}
-    public static void entered(ServerLevel level,UUID id,SpaceVector position){LAST.computeIfAbsent(level,k->new HashMap<>()).put(id,position);}
+    public static void entered(ServerLevel level,UUID id,SpaceVector position){LAST.computeIfAbsent(level,k->new HashMap<>()).put(id,new Sample(level.getGameTime(),position));}
     public static void check(ServerLevel level,ServerSubLevelContainer c,Set<UUID> requests,Map<UUID,Long> cooldown) {
         var data=SpaceOrbitData.get(level.getServer());var cells=SpaceCells.get(level);var last=LAST.computeIfAbsent(level,k->new HashMap<>());
         last.keySet().removeIf(id->cells.all().stream().noneMatch(cell->cell.id().equals(id)));
@@ -28,10 +29,16 @@ public final class SpaceReentry {
             var nav=SpaceLocalPhysics.navigation(level,cell);var trajectory=data.get(cell.id());if(trajectory.isEmpty()||!CelestialSystem.EARTH.equals(trajectory.get().primary()))continue;
             long now=level.getGameTime();SpaceAtmosphere.advance(level,cell.id(),cell);var state=data.sample(cell.id(),now);double shell=SpaceAtmosphere.returnAltitude();
             if(data.reentry(cell.id()).isEmpty()) {
-                SpaceVector previous=last.put(cell.id(),state.position());SpaceVector contact=null;
-                if(requests.contains(cell.id()) || state.position().length()<nav.planet().radius()+shell && state.position().dot(state.velocity())<0)
+                var previous=last.put(cell.id(),new Sample(now,state.position()));SpaceVector contact=null;
+                if(requests.contains(cell.id()))
                     contact=state.position().scale((nav.planet().radius()+shell)/state.position().length());
-                else {var before=previous==null?trajectory.get().initial().position():previous;contact=nav.planet().inwardCrossing(before,state.position(),shell).orElse(null);}
+                else contact=OrbitEntryContact.find(trajectory.get(),now,previous==null?null:previous.tick(),nav.planet().radius()+shell).orElse(null);
+                // A free-flight step can cross the whole shell, then receive an impulse
+                // which resets its epoch in this same tick. Retain the actual recent
+                // observation in that case; never substitute a saved orbital epoch.
+                if(contact==null && previous!=null && trajectory.get().mu()==0
+                    && now>=previous.tick() && now-previous.tick()<=1)
+                    contact=nav.planet().inwardCrossing(previous.position(),state.position(),shell).orElse(null);
                 if(contact==null)continue;
                 SpaceAtmosphere.handoff(level,cell.id(),cell);data.reenterRotating(cell.id(),contact,now,PlanetDaylight.spin(level));
             }

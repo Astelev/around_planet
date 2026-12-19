@@ -17,7 +17,7 @@ public final class TelescopeAccess {
         if(target.distanceSquared(viewer)>64){close(p);return false;}return true;
     }
     public static boolean authorize(ServerPlayer p,BlockPos block){
-        if(!p.level().dimension().equals(net.minecraft.world.level.Level.OVERWORLD)&&!p.level().dimension().equals(MoonSurface.dimension()))return false;
+        if(!p.level().dimension().equals(net.minecraft.world.level.Level.OVERWORLD)&&!p.level().dimension().equals(MoonSurface.dimension())&&!p.level().dimension().equals(MarsSurface.dimension()))return false;
         sessions.put(p,new Session(block.immutable(),p.level().dimension().location()));if(!active(p))return false;
         var data=SpaceOrbitData.get(p.getServer());if(data.system()==null){double r=new PlanetScale(PlanetConfig.PLANET_SIZE.get()).radius();data.system(new CelestialSystem(r,Math.max(.000001,PlanetConfig.SPACE_GRAVITY.get())*r*r,0,PlanetConfig.SPACE_ENTRY.get(),PlanetConfig.YEAR_LENGTH_DAYS.get()*PlanetDaylight.periodSeconds()));}
         return true;
@@ -34,6 +34,7 @@ public final class TelescopeAccess {
         var data=SpaceOrbitData.get(p.getServer());var list=new ArrayList<SpaceMapPayload.Body>();long now=p.level().getGameTime();
         var cells=SpaceCells.get(p.getServer().overworld());var container=dev.ryanhcode.sable.api.sublevel.SubLevelContainer.getContainer(p.getServer().overworld());
         for(var id:new TreeSet<>(data.ids())){
+            if(!SpaceObjectCatalog.backed(p.getServer().overworld(),id))continue;
             var path=data.get(id).orElseThrow();var state=data.sample(id,now);var r=state.position();var v=state.velocity();
             var cell=cells.all().stream().filter(c->c.id().equals(id)).findFirst().orElse(null);var dormant=SpaceDormantData.get(p.getServer()).get(id);
             boolean loaded=cell!=null&&container!=null&&cell.ships().stream().allMatch(ship->container.getSubLevel(ship)!=null);

@@ -13,13 +13,13 @@ final class DhSeamGpuRegression {
         String vertex="""
                 #version 330 core
                 out vec4 vPos; out vec4 vertexColor; out vec3 vertexWorldPos; out vec3 vBlockPos;
-                flat out uint vNormalIndex; flat out uint vTextureTileId;
+                flat out uint vNormalIndex; flat out uint vTextureTileId; out vec2 vModelUv; flat out uint vUsesModelUv;
                 void main() {
                     vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.0-1.0;
                     gl_Position=vec4(p,0.0,1.0);
                     vPos=vec4(0.0);vertexColor=vec4(1.0,0.0,0.0,1.0);
                     vertexWorldPos=vec3(p.x*2.0,0.0,0.25);vBlockPos=vec3(0.0);
-                    vNormalIndex=0u;vTextureTileId=0u;
+                    vNormalIndex=0u;vTextureTileId=0u;vModelUv=vec2(0.0);vUsesModelUv=0u;
                 }
                 """;
         int vs=compile(GL20.GL_VERTEX_SHADER,vertex);
@@ -111,7 +111,7 @@ final class DhSeamGpuRegression {
     private static void nativeMaskEdge() {
         var mc=net.minecraft.client.Minecraft.getInstance();
         int radius=Math.min(32,mc.options.getEffectiveRenderDistance()+1);
-        var params=new com.seibel.distanthorizons.core.render.RenderParams();
+        var params=new com.seibel.distanthorizons.core.render.RenderParam();
         params.exactCameraPosition=new com.seibel.distanthorizons.core.util.math.DhVec3d((-16-radius)*16+0.5,82.5,8.5);
         var shader=com.seibel.distanthorizons.common.render.openGl.GlDhTerrainRenderer_neoforge.INSTANCE.getTerrainShaderProgram();
         shader.bind();

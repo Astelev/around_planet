@@ -11,5 +11,5 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.spongepowered.asm.mixin.Mixin;
 @Mixin(net.minecraft.world.level.block.BedBlock.class)
 public abstract class PlanetBedDayMixin {
-    @WrapMethod(method="useWithoutItem") private InteractionResult planet$bedClock(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit,Operation<InteractionResult> original){try(var scope=PlanetDaylight.scope(level,PlanetDaylight.worldX(level,pos))){return original.call(state,level,pos,player,hit);}}
+    @WrapMethod(method="useWithoutItem") private InteractionResult planet$bedClock(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit,Operation<InteractionResult> original){try(var scope=PlanetDaylight.scope(level,pos)){return original.call(state,level,pos,player,hit);}}
 }

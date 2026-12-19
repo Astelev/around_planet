@@ -1,0 +1,6 @@
+{
+  "selector": "around_planet:heat_conductor",
+  "properties": {
+    "sable:mass": 3
+  }
+}

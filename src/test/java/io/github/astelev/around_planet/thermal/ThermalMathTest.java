@@ -1,0 +1,12 @@
+package io.github.astelev.around_planet.thermal;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+class ThermalMathTest {
+ @Test void sourcesAgreeWithTankScale(){assertEquals(23,ThermalMath.source(0,0));assertEquals(1500,ThermalMath.source(18,0),1e-10);assertEquals(-10,ThermalMath.source(0,33));assertEquals(-30,ThermalMath.source(0,53));assertEquals(-60,ThermalMath.source(0,83));}
+ @Test void ambientCannotProduceFreeThrust(){assertEquals(0,ThermalMath.exhaust(23,4200,.5));assertEquals(0,ThermalMath.exhaust(-60,4200,.5));assertEquals(0,ThermalMath.exhaust(Double.NaN,4200,.5));}
+ @Test void exhaustEnergyAndTemperatureAreLinked(){double v=ThermalMath.exhaust(1500,4200,.5);assertEquals(4200*.5*(1500-23),v*v/2,1e-6);assertEquals(2,ThermalMath.exhaust(423,4200,.5)/ThermalMath.exhaust(123,4200,.5),1e-10);}
+ @Test void generatorIsSymmetricAndBounded(){assertEquals(0,ThermalMath.generation(23,23,.5,2000));assertEquals(16.5,ThermalMath.generation(23,-10,.5,2000));assertEquals(16.5,ThermalMath.generation(-10,23,.5,2000));assertEquals(2000,ThermalMath.generation(10000,-10,.5,2000));}
+ @Test void fixedImpulseCompensatesForTemperatureAndPaysForCooling(){double previous=0;for(double t:new double[]{2100,1400,800,400,200}){double speed=ThermalMath.exhaust(t,1050,.5),mass=ThermalMath.massForImpulse(speed,50,2,.5);assertTrue(mass>previous&&mass<=.5);var heat=new HeatBuffer();heat.set(t);assertEquals(50,heat.exhaustImpulse(mass,1050,.5,2),1e-8);assertTrue(heat.value()<t);previous=mass;}}
+ @Test void unreachableImpulseSaturatesWithoutInventingHeatOrFuel(){double speed=ThermalMath.exhaust(30,1050,.5);assertEquals(.5,ThermalMath.massForImpulse(speed,1e9,2,.5));assertTrue(ThermalMath.impulse(speed,.5,2)<1e9);assertEquals(0,ThermalMath.massForImpulse(0,100,2,.5));assertEquals(0,ThermalMath.massForImpulse(100,0,2,.5));assertEquals(0,ThermalMath.massForImpulse(100,100,2,Double.NaN));}
+ @Test void fixedThrustDoesNotDependOnPhysicsSubsteps(){var one=new HeatBuffer();var many=new HeatBuffer();one.set(2100);many.set(2100);double m=ThermalMath.massForImpulse(ThermalMath.exhaust(one.value(),1050,.5),200,2,2),impulse=one.exhaustImpulse(m,1050,.5,2),sum=0;for(int n=0;n<100;n++){double part=ThermalMath.massForImpulse(ThermalMath.exhaust(many.value(),1050,.5),2,2,.02);sum+=many.exhaustImpulse(part,1050,.5,2);}assertEquals(200,impulse,1e-8);assertEquals(impulse,sum,1e-7);assertEquals(one.value(),many.value(),1e-7);}
+}

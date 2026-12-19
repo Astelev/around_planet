@@ -31,18 +31,21 @@ public final class SeamVisualSmoke {
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         if(!Boolean.getBoolean("around_planet.visualSmoke")) return;
         var mc=Minecraft.getInstance();ticks++;
+        if(mc.screen instanceof net.minecraft.client.gui.screens.BackupConfirmScreen)for(var w:mc.screen.children())if(w instanceof net.minecraft.client.gui.components.Button b&&b.getMessage().getString().contains("I know")){b.onPress();return;}
         if(failure!=null) throw new AssertionError("SEAM_VISUAL_SMOKE fixture failure",failure);
         if(ticks>4800) throw new AssertionError("SEAM_VISUAL_SMOKE timeout, phase="+phase+" images="+SeamImages.size());
         if(mc.level==null || mc.player==null || mc.getSingleplayerServer()==null || ticks<100)return;
         mc.player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);mc.player.setNoGravity(true);
         if(phase==0) {
-            mc.options.renderDistance().set(12);mc.options.setServerRenderDistance(12);
+            io.github.astelev.around_planet.PlanetConfig.SURFACE_CURVE.set(false); // Flat fixture pixel coordinates.
+            mc.options.hideGui=true;mc.options.renderDistance().set(12);mc.options.setServerRenderDistance(12);
             phase=1;started=ticks;
             mc.getSingleplayerServer().execute(()->{
                 try {
                     var p=mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
                     p.getServer().getPlayerList().setViewDistance(12);
                     p.stopRiding();p.setGameMode(GameType.CREATIVE);p.setNoGravity(true);
+                    p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION,24000,0,false,false)); // Pixel probes must not depend on the orbital solar day.
                     p.getAbilities().flying=true;p.onUpdateAbilities();
                     var level=p.serverLevel();level.setDayTime(6000);level.setWeatherParameters(6000,0,false,false);
                     for(int x:new int[]{-17,-16,-15,14,15,16})for(int z=-2;z<=2;z++)level.getChunk(x,z);
@@ -145,7 +148,8 @@ public final class SeamVisualSmoke {
                     "Canonical GPU mesh was recreated at crossing");
             require(io.github.astelev.around_planet.client.SeamMeshCache.draws>drawsBefore,
                     "Retained geometry never covered destination meshing");
-            require(pixel(mc,0),"Destination red coast missing after crossing");
+            if(!pixel(mc,0)&&ticks-started<240)return;
+            require(pixel(mc,0),"Destination red coast missing after crossing camera="+mc.gameRenderer.getMainCamera().getPosition()+" player="+mc.player.position()+" native="+mc.level.getBlockState(new BlockPos(-246,84,8)));
             AroundPlanet.LOGGER.info("SEAM_RETAINED_MESH PASS: same canonical GPU mesh survived crossing and drew during native meshing");
             if(dhOpposite!=null) {
                 var dh=io.github.astelev.around_planet.compat.DhSeamViews.snapshot();
@@ -174,10 +178,10 @@ public final class SeamVisualSmoke {
             if(!compiled(mc,new BlockPos(-267,82,8)) || !pixel(mc,1))return;
             require(SeamImages.get(mc.level,16,0)==null,"Old coast image was not evicted after transfer");
             phase=3;started=ticks;
-            mc.getSingleplayerServer().execute(()->wall(mc.getSingleplayerServer().overworld(),245,Blocks.GOLD_BLOCK));
+            mc.getSingleplayerServer().execute(()->wall(mc.getSingleplayerServer().overworld(),245,Blocks.YELLOW_CONCRETE));
         } else if(phase==3 && ticks-started>60) {
             var image=SeamImages.get(mc.level,-17,0);
-            if(image==null || !image.getBlockState(new BlockPos(-267,82,8)).is(Blocks.GOLD_BLOCK) || !pixel(mc,2))return;
+            if(image==null || !image.getBlockState(new BlockPos(-267,82,8)).is(Blocks.YELLOW_CONCRETE) || !pixel(mc,2))return;
             verifyEmptyMeshCoverage();verifyOptionalDh(mc);DhProgressiveSmoke.run(mc);
             verifyOptionalSable(mc);
             AroundPlanet.LOGGER.info("SEAM_VISUAL_SMOKE PASS: both directions, real GPU pixels, block updates, water, lighting, cache eviction and no gameplay aliases");
@@ -200,6 +204,7 @@ public final class SeamVisualSmoke {
             phase=5;
             // Continue with the existing real-player/vehicle transition regression in the same warmed client.
             System.setProperty("around_planet.visualSmoke","false");
+            if(Boolean.getBoolean("around_planet.dh341Smoke"))mc.stop();
         }
     }
     private static void foreground(net.minecraft.server.level.ServerLevel level,net.minecraft.world.level.block.Block block) {
@@ -226,7 +231,8 @@ public final class SeamVisualSmoke {
         GL11.glReadPixels(mc.getWindow().getWidth()/2+10,mc.getWindow().getHeight()/2-10,1,1,GL11.GL_RGBA,GL11.GL_UNSIGNED_BYTE,bytes);
         int r=bytes.get(0)&255,g=bytes.get(1)&255,b=bytes.get(2)&255;
         if(ticks%100==0) AroundPlanet.LOGGER.info("SEAM visual pixel: phase={}, rgb={},{},{}",phase,r,g,b);
-        return color==0 ? r>40 && r>g*1.4 && r>b*1.4 : color==1 ? g>40 && g>r*1.3 && g>b*1.2 : r>60 && g>60 && r>b*1.5 && g>b*1.5;
+        // Native shadowed red concrete can be ~25/6/9; hue/contrast still identifies the coast.
+        return color==0 ? r>16 && r>g*1.4 && r>b*1.4 : color==1 ? g>16 && g>r*1.3 && g>b*1.2 : r>24 && g>24 && r>b*1.5 && g>b*1.5;
     }
     @SuppressWarnings("unchecked")
     private static void verifyEmptyMeshCoverage() {

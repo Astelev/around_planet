@@ -11,6 +11,15 @@ public final class SpaceCargo {
     private static final Map<ServerLevel,Map<UUID,Pending>> PENDING=new WeakHashMap<>();
     public static void capture(ServerSubLevel ship){var level=ship.getLevel();if(!level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)||!SpaceCells.hasCells(level))return;var binding=SpaceDormantData.get(level.getServer()).forShip(ship.getUniqueId());if(binding!=null){PENDING.computeIfAbsent(level,k->new HashMap<>()).put(ship.getUniqueId(),snapshot(ship,binding.orbit()));return;}var cell=SpaceCells.get(level).all().stream().filter(c->SpaceLocalPhysics.inCell(ship,c)).findFirst().orElse(null);if(cell!=null)PENDING.computeIfAbsent(level,k->new HashMap<>()).put(ship.getUniqueId(),snapshot(ship,cell.id()));}
     public static void saved(ServerLevel level,net.minecraft.world.level.ChunkPos chunk){var pending=PENDING.remove(level);if(pending==null)return;var c=SubLevelContainer.getContainer(level);var data=SpaceCargoData.get(level.getServer());for(var e:pending.entrySet()){var held=c.getHoldingChunkMap().getHoldingSubLevel(e.getKey());if(held==null)continue;RESTORED.computeIfAbsent(level,k->new HashSet<>()).remove(e.getKey());data.put(new SpaceCargoData.Cargo(e.getKey(),e.getValue().cell(),chunk.toLong(),(short)0,(short)0,e.getValue().velocity(),e.getValue().angular()));}}
+    public static void savedActive(ServerSubLevel ship){
+        var level=ship.getLevel();if(!level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD))return;
+        var pointer=ship.getLastSerializationPointer();if(pointer==null)return;
+        var binding=SpaceDormantData.get(level.getServer()).forShip(ship.getUniqueId());
+        var cell=SpaceCells.get(level).forShip(ship.getUniqueId());
+        if(cell==null&&binding==null){capture(ship);var map=PENDING.get(level);var snapshot=map==null?null:map.remove(ship.getUniqueId());if(snapshot==null)return;SpaceCargoData.get(level.getServer()).put(new SpaceCargoData.Cargo(ship.getUniqueId(),snapshot.cell(),pointer.chunkPos().toLong(),pointer.storageIndex(),pointer.subLevelIndex(),snapshot.velocity(),snapshot.angular()));return;}
+        var snap=snapshot(ship,binding!=null?binding.orbit():cell.id());
+        SpaceCargoData.get(level.getServer()).put(new SpaceCargoData.Cargo(ship.getUniqueId(),snap.cell(),pointer.chunkPos().toLong(),pointer.storageIndex(),pointer.subLevelIndex(),snap.velocity(),snap.angular()));
+    }
     public static void clear(ServerLevel level){PENDING.remove(level);RESTORED.remove(level);}
     private static Pending snapshot(ServerSubLevel ship,UUID cell){var pipe=SubLevelContainer.getContainer(ship.getLevel()).physicsSystem().getPipeline();return new Pending(cell,vector(pipe.getLinearVelocity(ship,new org.joml.Vector3d())),vector(pipe.getAngularVelocity(ship,new org.joml.Vector3d())));}
     /** Native holding does not preserve pipeline motion. Restore the saved local motion once. */

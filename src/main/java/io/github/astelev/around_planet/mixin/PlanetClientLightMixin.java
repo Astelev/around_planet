@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class PlanetClientLightMixin {
     private boolean planet$cameraDaylight(){return (Object)this instanceof ClientLevel && PlanetDaylight.enabled((Level)(Object)this) && !io.github.astelev.around_planet.client.SpaceRenderView.active();}
     @Inject(method="getSkyDarken",at=@At("HEAD"),cancellable=true)
-    private void planet$cameraDark(CallbackInfoReturnable<Integer> ci){if(planet$cameraDaylight())ci.setReturnValue(PlanetDaylight.darken((Level)(Object)this,Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().x));}
+    private void planet$cameraDark(CallbackInfoReturnable<Integer> ci){if(planet$cameraDaylight())ci.setReturnValue(PlanetDaylight.darken((Level)(Object)this,Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().x,Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().z));}
     @Inject(method="isDay",at=@At("HEAD"),cancellable=true)
-    private void planet$cameraDay(CallbackInfoReturnable<Boolean> ci){if(planet$cameraDaylight())ci.setReturnValue(PlanetDaylight.darken((Level)(Object)this,Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().x)<4);}
+    private void planet$cameraDay(CallbackInfoReturnable<Boolean> ci){if(planet$cameraDaylight())ci.setReturnValue(PlanetDaylight.darken((Level)(Object)this,Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().x,Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().z)<4);}
 }
