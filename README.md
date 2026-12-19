@@ -689,3 +689,5 @@ GPU-рендер обоих берегов, вода, обновления бл�
 С Cruising 1.1.0+ прогрессивной генерацией управляет Cruising. Around Planet
 не запускает вторую очередь, даже если эксперимент включён в старом конфиге мира.
 Без новой версии Cruising прежний эксперимент остаётся доступен.
+
+Alpha.135 adds a fuel computer: Shift+right-click tanks and engines with its item, then place it on their physical structure to estimate ideal delta-v. Thermal engine calculations accept an assumed operating temperature. [Usage and assumptions](docs/fuel-computer.md).

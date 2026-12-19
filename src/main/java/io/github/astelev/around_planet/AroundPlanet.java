@@ -37,6 +37,7 @@ public final class AroundPlanet {
         bus.addListener(io.github.astelev.around_planet.network.ManeuverPayload::register);
         bus.addListener(io.github.astelev.around_planet.network.RendezvousPayload::register);
         io.github.astelev.around_planet.sensor.OrbitalSensorRegistry.register(bus);
+        io.github.astelev.around_planet.fuelcomputer.FuelComputerRegistry.register(bus);
         io.github.astelev.around_planet.propulsion.PropulsionRegistry.register(bus);
         io.github.astelev.around_planet.fuel.CryogenicFluids.register(bus);
         io.github.astelev.around_planet.fuel.LiquefactionRegistry.register(bus);
