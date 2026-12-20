@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "petrochem:nitrogen",
+      "required": false
+    },
+    {
+      "id": "petrochem:flowing_nitrogen",
+      "required": false
+    }
+  ]
+}

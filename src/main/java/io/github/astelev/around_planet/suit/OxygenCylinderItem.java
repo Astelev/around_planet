@@ -16,8 +16,8 @@ public final class OxygenCylinderItem extends Item {
     public OxygenCylinderItem(Properties p){super(p);}
     public static int oxygen(ItemStack stack){return stack.getItem() instanceof OxygenCylinderItem?Math.clamp(stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getInt(AMOUNT),0,CAPACITY):0;}
     public static void oxygen(ItemStack stack,int amount){CustomData.update(DataComponents.CUSTOM_DATA,stack,n->n.putInt(AMOUNT,Math.clamp(amount,0,CAPACITY)));}
-    public static boolean breathable(FluidStack fluid){return !fluid.isEmpty()&&net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(fluid.getFluid()).equals(ResourceLocation.parse("create_submarine:oxygen"));}
-    private static net.minecraft.world.level.material.Fluid fluid(){return net.minecraft.core.registries.BuiltInRegistries.FLUID.get(ResourceLocation.parse("create_submarine:oxygen"));}
+    public static boolean breathable(FluidStack fluid){return io.github.astelev.around_planet.compat.petrochem.BreathingGases.oxygen(fluid);}
+    private static net.minecraft.world.level.material.Fluid fluid(){return io.github.astelev.around_planet.compat.petrochem.BreathingGases.oxygen();}
     @Override public boolean isBarVisible(ItemStack s){return oxygen(s)>0;}
     @Override public int getBarWidth(ItemStack s){return Math.round(13f*oxygen(s)/CAPACITY);}
     @Override public int getBarColor(ItemStack s){return 0x71d9e8;}

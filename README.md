@@ -1,3 +1,5 @@
+Обновление alpha.137: [интеграция газов Petrochem, разделение воздуха и воздушные теплицы](docs/petrochem.md).
+
 Обновление alpha.134: [управление датчиками через CC: Tweaked и Gadgets & Gizmos](docs/computer-instruments.md).
 
 Обновление 0.11.0-alpha.133: [аналоговый диапазон дозиметра 0–15](docs/dosimeter-range.md).

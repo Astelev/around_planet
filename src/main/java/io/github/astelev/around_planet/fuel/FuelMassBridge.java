@@ -9,12 +9,11 @@ public final class FuelMassBridge {
  public static void registerDefaults(){if(!pondus())return;var be=new PropulsionBlockEntity(net.minecraft.core.BlockPos.ZERO,PropulsionRegistry.LIQUID.get().defaultBlockState());kgPerMb(be,false);kgPerMb(be,true);registerHydrogenGasDefault();}
  /** Gas has one eighth of the liquid mass per bucket in the stock 8:1 phase recipe. */
  private static void registerHydrogenGasDefault(){initialize();try{
-  if(fluidEntry.invoke(null,CryogenicFluids.HYDROGEN_GAS.get())==null){
-   var liquid=fluidEntry.invoke(null,CryogenicFluids.HYDROGEN.get());
-   double mass=(double)fluidMass.invoke(liquid,1000)/8;
-   registerFluid.invoke(null,"around_planet:hydrogen",fluidConstructor.newInstance("around_planet:hydrogen",Double.toString(mass)));
-  }
+  var liquid=fluidEntry.invoke(null,CryogenicFluids.HYDROGEN.get());double mass=(double)fluidMass.invoke(liquid,1000)/8;
+  var gases=new java.util.HashSet<net.minecraft.world.level.material.Fluid>();gases.add(CryogenicFluids.HYDROGEN_GAS.get());gases.add(io.github.astelev.around_planet.compat.petrochem.BreathingGases.hydrogen());
+  for(var gas:gases)if(fluidEntry.invoke(null,gas)==null){String id=net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(gas).toString();registerFluid.invoke(null,id,fluidConstructor.newInstance(id,Double.toString(mass)));}
  }catch(ReflectiveOperationException e){throw new IllegalStateException("Cannot register Pondus hydrogen gas mass",e);}}
+
 
  public static boolean pondus(){return net.neoforged.fml.ModList.get().isLoaded("pondus_inventory_fi");}
  private static void initialize(){if(initialized)return;try{String root="org.fractalinteractive.ci.pondus_inventory_fi.";var registry=Class.forName(root+"mass.MassRegistry");var fluid=Class.forName(root+"config.FluidMassEntry");var block=Class.forName(root+"config.BlockMassEntry");var global=Class.forName(root+"config.GlobalConfig");fluidEntry=registry.getMethod("getFluidMass",net.minecraft.world.level.material.Fluid.class);blockEntry=registry.getMethod("getBlockMass",net.minecraft.world.level.block.Block.class,net.minecraft.world.level.block.state.BlockState.class);registerFluid=registry.getMethod("registerFluid",String.class,fluid);registerBlock=registry.getMethod("registerBlock",String.class,block);fluidConstructor=fluid.getConstructor(String.class,String.class);blockConstructor=block.getConstructor(String.class,String.class,double.class,boolean.class);fluidMass=fluid.getMethod("getMass",int.class);inventoryMultiplier=block.getMethod("getInventoryMultiplier");globalInstance=global.getMethod("getInstance");fluidModifier=global.getField("fluidMassModifier");initialized=true;}catch(ReflectiveOperationException e){throw new IllegalStateException("Unsupported Pondus fuel mass API",e);}}

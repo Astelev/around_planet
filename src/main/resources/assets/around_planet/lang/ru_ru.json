@@ -384,5 +384,6 @@
   "around_planet.fuel_computer.status.mass_error": "Масса топлива не согласуется с массой конструкции. Проверьте учёт массы жидкостей.",
   "around_planet.fuel_computer.status.unsupported": "Неподдерживаемый блок или некорректная топливная колонна.",
   "around_planet.fuel_computer.place_hint": "Установите на той же конструкции. ПКМ: расчёт.",
-  "around_planet.fuel_computer.clear_hint": "Shift+ПКМ в воздух: очистить выбор."
+  "around_planet.fuel_computer.clear_hint": "Shift+ПКМ в воздух: очистить выбор.",
+  "around_planet.carbon.air_consumption": "Воздух → CO₂: %s мБ/с"
 }

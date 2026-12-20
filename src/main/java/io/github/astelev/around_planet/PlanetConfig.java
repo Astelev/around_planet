@@ -130,7 +130,7 @@ public final class PlanetConfig {
         b.defineInRange("backtankOxygenRevision",1,1,1);
         b.push("atmosphericIntake");
         INTAKE_RATE=b.comment("Gas output in mB/s at 64 rpm and unit Sable/Aeronautics pressure; scales with pressure and speed, capped at 256 rpm. Pressurized rooms are excluded.").defineInRange("mbPerSecond",100.0,0.0,10000.0);
-        ATMOSPHERIC_GASES=b.comment("Dimension ID = fluid ID. Missing or unknown entries produce nothing. Does not determine breathability.").defineListAllowEmpty("gases",java.util.List.of("minecraft:overworld=create_submarine:oxygen","around_planet:mars=around_planet:carbon_dioxide"),()->"minecraft:overworld=create_submarine:oxygen",io.github.astelev.around_planet.intake.AtmosphericGases::valid);
+        ATMOSPHERIC_GASES=b.comment("Dimension ID = fluid ID. Missing or unknown entries produce nothing. Does not determine breathability.").defineListAllowEmpty("gases",java.util.List.of("minecraft:overworld="+(io.github.astelev.around_planet.compat.petrochem.BreathingGases.installed()?"petrochem:air":"create_submarine:oxygen"),"around_planet:mars=around_planet:carbon_dioxide"),()->"minecraft:overworld=create_submarine:oxygen",io.github.astelev.around_planet.intake.AtmosphericGases::valid);
         b.pop();
         b.push("machineOxygen");
         MACHINE_OXYGEN=b.comment("Extra diffuser oxygen consumption for active oxygenDependentBlocks in sealed rooms in otherwise airless environments. Shared machines are charged once across diffusers. Does not change the native 50 mB/s base cost.").define("enabled",true);

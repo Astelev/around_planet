@@ -3,7 +3,15 @@ import com.electronwill.nightconfig.core.*;
 import net.neoforged.fml.config.*;
 /** Run migration before the normal spec corrector removes obsolete keys. Delegate all actual config storage. */
 public final class PlanetConfigMigration implements IConfigSpec {
+    public static boolean needsAtmosphericMigration(UnmodifiableCommentedConfig config,boolean petrochem){
+        return io.github.astelev.around_planet.compat.petrochem.AtmosphericGasMigration.needed(config.get("lifeSupport.atmosphericIntake.gases"),petrochem);
+    }
+    public static void migrateAtmosphericGases(CommentedConfig config,boolean petrochem){
+        Object entries=config.get("lifeSupport.atmosphericIntake.gases");
+        if(entries instanceof java.util.List<?> list){var updated=io.github.astelev.around_planet.compat.petrochem.AtmosphericGasMigration.migrate(list,petrochem);if(updated!=list)config.set("lifeSupport.atmosphericIntake.gases",updated);}
+    }
     public static void migrate(CommentedConfig config){
+        migrateAtmosphericGases(config,io.github.astelev.around_planet.compat.petrochem.BreathingGases.installed());
         if(!config.contains("lifeSupport.marsWaterRevision")){
             Object list=config.get("lifeSupport.finiteWaterDimensions");if(java.util.List.of("around_planet:moon").equals(list))config.set("lifeSupport.finiteWaterDimensions",java.util.List.of("around_planet:moon","around_planet:mars"));
             config.set("lifeSupport.marsWaterRevision",1);
@@ -45,7 +53,7 @@ public final class PlanetConfigMigration implements IConfigSpec {
     }
     @Override public boolean isEmpty(){return PlanetConfig.SPEC.isEmpty();}
     @Override public void validateSpec(ModConfig config){PlanetConfig.SPEC.validateSpec(config);}
-    @Override public boolean isCorrect(UnmodifiableCommentedConfig config){return PlanetConfig.SPEC.isCorrect(config);}
+    @Override public boolean isCorrect(UnmodifiableCommentedConfig config){return !needsAtmosphericMigration(config,io.github.astelev.around_planet.compat.petrochem.BreathingGases.installed())&&PlanetConfig.SPEC.isCorrect(config);}
     @Override public void correct(CommentedConfig config){migrate(config);PlanetConfig.SPEC.correct(config);}
     @Override public void acceptConfig(ILoadedConfig config){if(config!=null){migrate(config.config());}PlanetConfig.SPEC.acceptConfig(config);}
 }
