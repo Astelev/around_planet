@@ -385,5 +385,7 @@
   "around_planet.fuel_computer.status.unsupported": "Неподдерживаемый блок или некорректная топливная колонна.",
   "around_planet.fuel_computer.place_hint": "Установите на той же конструкции. ПКМ: расчёт.",
   "around_planet.fuel_computer.clear_hint": "Shift+ПКМ в воздух: очистить выбор.",
-  "around_planet.carbon.air_consumption": "Воздух → CO₂: %s мБ/с"
+  "around_planet.carbon.air_consumption": "Воздух → CO₂: %s мБ/с",
+  "effect.around_planet.radiation_sickness": "Лучевая болезнь",
+  "around_planet.radiation.personal": "Накопленная доза: %s; облучение: %s ед./с"
 }

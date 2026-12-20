@@ -1,3 +1,5 @@
+Обновление alpha.138: [накопленная радиация, лучевая болезнь, лечение и исправление местного сна](docs/radiation.md).
+
 Обновление alpha.137: [интеграция газов Petrochem, разделение воздуха и воздушные теплицы](docs/petrochem.md).
 
 Обновление alpha.134: [управление датчиками через CC: Tweaked и Gadgets & Gizmos](docs/computer-instruments.md).

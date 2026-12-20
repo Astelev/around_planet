@@ -62,6 +62,8 @@ public final class AroundPlanet {
         if(net.neoforged.fml.ModList.get().isLoaded("distanthorizons"))bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event)->event.enqueueWork(()->{io.github.astelev.around_planet.compat.MoonDhWorldgen.init();io.github.astelev.around_planet.compat.MarsDhWorldgen.init();}));
         if(net.neoforged.fml.ModList.get().isLoaded("create")&&net.neoforged.fml.ModList.get().isLoaded("computercraft"))bus.addListener(io.github.astelev.around_planet.compat.computer.CcInstruments::register);
         if(net.neoforged.fml.ModList.get().isLoaded("create")&&net.neoforged.fml.ModList.get().isLoaded("gadgetsngizmos"))bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event)->event.enqueueWork(io.github.astelev.around_planet.compat.computer.GadgetsInstruments::register));
+        io.github.astelev.around_planet.radiation.RadiationEffects.register(bus);
+        container.registerConfig(ModConfig.Type.SERVER,io.github.astelev.around_planet.radiation.RadiationConfig.SPEC,"around_planet-radiation.toml");
         container.registerConfig(ModConfig.Type.SERVER, new PlanetConfigMigration());
     }
 }

@@ -6,9 +6,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Measurement providers, independent of future radiation damage. Bq is activity, not absorbed dose.
- */
+/** Measurement providers plus ambient equivalent activity. Bq is activity, not absorbed dose. */
 public final class RadiationSources {
   public static final double MAX_BQ = 1e30;
 
@@ -25,6 +23,15 @@ public final class RadiationSources {
       new ConcurrentHashMap<>();
 
   static {
+    register(
+        ResourceLocation.parse("around_planet:fuel_rods"),
+        (level, center, radius) -> {
+          double sum = 0;
+          for (var rod : RadiationRuntime.loaded(level))
+            if (rod.decay() < 1 && within(center(level, rod.getBlockPos()), center, radius))
+              sum += RadiationConfig.ROD.get();
+          return sum;
+        });
     register(
         ResourceLocation.parse("around_planet:crowns"),
         (level, center, radius) ->
@@ -59,7 +66,8 @@ public final class RadiationSources {
   public static double measure(Level level, BlockPos pos, double radius) {
     if (level == null || level.isClientSide || !Double.isFinite(radius) || radius < 0) return 0;
     Vec3 center = center(level, pos);
-    double sum = 0;
+    double sum =
+        RadiationEnvironment.background(level, center) * RadiationConfig.ACTIVITY_SCALE.get();
     for (var provider : PROVIDERS.values()) {
       sum += sanitize(provider.activityBq(level, center, radius));
       if (sum >= MAX_BQ) return MAX_BQ;
