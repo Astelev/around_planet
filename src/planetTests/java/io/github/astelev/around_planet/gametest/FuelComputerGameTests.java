@@ -65,6 +65,73 @@ public final class FuelComputerGameTests {
   @GameTest(
       template = "empty",
       templateNamespace = "around_planet",
+      batch = "fuelComputerSelection",
+      timeoutTicks = 120)
+  public static void largeCreateAndPressureTanksHaveOneSelectionAndFullBounds(GameTestHelper h) {
+    if (!net.neoforged.fml.ModList.get().isLoaded("create")) {
+      h.succeed();
+      return;
+    }
+    var l = h.getLevel();
+    var p = h.absolutePos(new BlockPos(1, 2, 1));
+    for (boolean pressure : new boolean[] {false, true}) {
+      var block =
+          pressure
+              ? io.github.astelev.around_planet.gas.PressureTankRegistry.BLOCK.get()
+              : net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
+                  net.minecraft.resources.ResourceLocation.parse("create:fluid_tank"));
+      for (int x = 0; x < 3; x++)
+        for (int y = 0; y < 2; y++)
+          for (int z = 0; z < 3; z++)
+            l.setBlockAndUpdate(p.offset(x, y, z), block.defaultBlockState());
+      if (pressure)
+        ((io.github.astelev.around_planet.gas.PressureTankBlockEntity) l.getBlockEntity(p))
+            .rebuildConnectivity();
+      else
+        com.simibubi.create.api.connectivity.ConnectivityHandler.formMulti(
+            (com.simibubi.create.content.fluids.tank.FluidTankBlockEntity) l.getBlockEntity(p));
+      var top = l.getBlockEntity(p.offset(2, 1, 2));
+      var root = FuelSelection.root(top);
+      var box = FuelSelection.bounds(top);
+      h.assertTrue(
+          root != null
+              && box != null
+              && box.getXsize() == 3
+              && box.getYsize() == 2
+              && box.getZsize() == 3,
+          "Incorrect full tank bounds pressure=" + pressure + " box=" + box);
+      var item = new ItemStack(FuelComputerRegistry.ITEM.get());
+      h.assertTrue(
+          FuelComputerItem.bind(item, top)
+              && FuelComputerItem.targets(item).equals(List.of(root.getBlockPos())),
+          "Selection did not normalize member to controller");
+      h.assertTrue(
+          FuelComputerItem.bind(item, l.getBlockEntity(p))
+              && FuelComputerItem.targets(item).isEmpty(),
+          "Another tank member did not deselect");
+      // Items from alpha.135 can contain several member positions; one click removes all of them.
+      net.minecraft.world.item.component.CustomData.update(
+          net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+          item,
+          n -> {
+            var data = n.getCompound("FuelComputer");
+            data.putLongArray("Targets", new long[] {p.asLong(), p.offset(2, 1, 2).asLong()});
+            n.put("FuelComputer", data);
+          });
+      h.assertTrue(
+          FuelComputerItem.bind(item, l.getBlockEntity(p.offset(1, 0, 1)))
+              && FuelComputerItem.targets(item).isEmpty(),
+          "Legacy member links were not removed together");
+      for (int x = 0; x < 3; x++)
+        for (int y = 0; y < 2; y++)
+          for (int z = 0; z < 3; z++) l.removeBlock(p.offset(x, y, z), false);
+    }
+    h.succeed();
+  }
+
+  @GameTest(
+      template = "empty",
+      templateNamespace = "around_planet",
       batch = "fuelComputerSplit",
       timeoutTicks = 120)
   public static void linksOutsideTheComputerBodyAreRejected(GameTestHelper h) {
@@ -292,6 +359,17 @@ public final class FuelComputerGameTests {
           FuelComputerItem.bind(item, e);
           FuelComputerItem.bind(item, t);
           FuelComputerItem.bind(item, l.getBlockEntity(b));
+          h.assertTrue(
+              FuelComputerItem.targets(item).equals(List.of(e.getBlockPos())),
+              "Clicking another tank member did not deselect whole tank");
+          FuelComputerItem.bind(item, l.getBlockEntity(b));
+          h.assertTrue(
+              FuelComputerItem.targets(item).contains(t.getControllerBE().getBlockPos()),
+              "Tank member did not bind controller");
+          var box = FuelSelection.bounds(t);
+          h.assertTrue(
+              box.getYsize() == 2 && box.getXsize() == 1 && box.getZsize() == 1,
+              "Outline bounds did not include whole tank");
           h.assertTrue(c.importLinks(item), "Tank links failed");
           var ship = assemble(h, p, List.of(p, p.east(), a, b));
           try {

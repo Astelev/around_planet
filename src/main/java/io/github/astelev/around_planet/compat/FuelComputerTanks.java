@@ -5,7 +5,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 /** Optional Create classes stay outside the standalone block and item classes. */
 public final class FuelComputerTanks {
-  public static BlockEntity controller(BlockEntity be) {
+  public static BlockEntity root(BlockEntity be) {
     BlockEntity root = be;
     int width = 1, height = 1;
     if (be instanceof com.simibubi.create.content.fluids.tank.FluidTankBlockEntity tank) {
@@ -22,6 +22,30 @@ public final class FuelComputerTanks {
       height = controller.getHeight();
     }
     if (width <= 0 || height <= 0 || (long) width * width * height > 4096) return null;
+    return root;
+  }
+
+  public static net.minecraft.world.phys.AABB bounds(BlockEntity be) {
+    var root = root(be);
+    if (root == null) return null;
+    int width = 1, height = 1;
+    if (root instanceof com.simibubi.create.content.fluids.tank.FluidTankBlockEntity tank) {
+      width = tank.getWidth();
+      height = tank.getHeight();
+    } else if (root instanceof io.github.astelev.around_planet.gas.PressureTankBlockEntity tank) {
+      width = tank.getWidth();
+      height = tank.getHeight();
+    }
+    var p = root.getBlockPos();
+    return new net.minecraft.world.phys.AABB(
+        p.getX(), p.getY(), p.getZ(), p.getX() + width, p.getY() + height, p.getZ() + width);
+  }
+
+  public static BlockEntity controller(BlockEntity be) {
+    var root = root(be);
+    if (root == null) return null;
+    var box = bounds(root);
+    int width = (int) box.getXsize(), height = (int) box.getYsize();
     var level = root.getLevel();
     var ship = Sable.HELPER.getContaining(level, be.getBlockPos());
     for (int x = 0; x < width; x++)

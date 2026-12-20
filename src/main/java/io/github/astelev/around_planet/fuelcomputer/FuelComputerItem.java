@@ -63,17 +63,28 @@ public final class FuelComputerItem extends BlockItem {
 
   public static boolean bind(ItemStack s, BlockEntity be) {
     if (!(s.getItem() instanceof FuelComputerItem) || !supported(be)) return false;
+    var root = FuelSelection.root(be);
+    if (root == null) return false;
     var n = data(s);
-    var ship = structure(be);
+    var ship = structure(root);
     var dimension = be.getLevel().dimension().location().toString();
     UUID old = n.hasUUID("Ship") ? n.getUUID("Ship") : null;
     if (!targets(s).isEmpty()
         && (!dimension.equals(n.getString("Dimension")) || !Objects.equals(ship, old)))
       return false;
     var targets = new ArrayList<>(targets(s));
-    if (!targets.remove(be.getBlockPos())) {
+    // Resolve old member-position links too, so earlier items can deselect a whole tank.
+    boolean removed =
+        targets.removeIf(
+            p -> {
+              if (p.equals(root.getBlockPos())) return true;
+              if (!be.getLevel().hasChunkAt(p)) return false;
+              var oldRoot = FuelSelection.root(be.getLevel().getBlockEntity(p));
+              return oldRoot != null && oldRoot.getBlockPos().equals(root.getBlockPos());
+            });
+    if (!removed) {
       if (targets.size() >= LIMIT) return false;
-      targets.add(be.getBlockPos());
+      targets.add(root.getBlockPos());
     }
     save(s, n, ship, dimension, targets);
     return true;

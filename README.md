@@ -691,3 +691,5 @@ GPU-рендер обоих берегов, вода, обновления бл�
 Без новой версии Cruising прежний эксперимент остаётся доступен.
 
 Alpha.135 adds a fuel computer: Shift+right-click tanks and engines with its item, then place it on their physical structure to estimate ideal delta-v. Thermal engine calculations accept an assumed operating temperature. [Usage and assumptions](docs/fuel-computer.md).
+
+Alpha.136 highlights linked blocks while holding the fuel computer, outlines whole modular tanks and toggles their selection from any member block.

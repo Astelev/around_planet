@@ -176,6 +176,7 @@ if (providers.gradleProperty('planetClientSmoke').isPresent()) {
     sourceSets {
         planetClientSmoke {
             if (project.providers.gradleProperty('planetDh341Smoke').isPresent()) java.include('**/SeamVisualSmoke.java','**/DhSeamFixture.java','**/DhSeamGpuRegression.java','**/DhProgressiveSmoke.java')
+            else if (project.providers.gradleProperty('planetFuelSelectionSmoke').isPresent()) java.include('**/FuelSelectionClientSmoke.java')
             else if (project.providers.gradleProperty('planetThermalThrustSmoke').isPresent()) java.include('**/ThermalThrustClientSmoke.java')
             else if (project.providers.gradleProperty('planetNuclearSmoke').isPresent()) java.include('**/NuclearClientSmoke.java')
             else if (project.providers.gradleProperty('planetThermalSmoke').isPresent()) java.include('**/ThermalClientSmoke.java')
@@ -226,6 +227,7 @@ if (providers.gradleProperty('planetClientSmoke').isPresent()) {
     neoForge.runs.named('client') {
         programArguments.addAll('--quickPlaySingleplayer', providers.gradleProperty('quickPlayWorld').getOrElse('around-ew-smoke'))
         jvmArguments.add('-Xmx3G')
+        if (providers.gradleProperty('planetFuelSelectionSmoke').isPresent()) jvmArguments.add('-Daround_planet.fuelSelectionSmoke=true')
         if (providers.gradleProperty('planetShipLoaderReload').isPresent()) jvmArguments.add('-Daround_planet.shipLoaderReload=true')
         if (providers.gradleProperty('planetMoonCompatSmoke').isPresent()) jvmArguments.add('-Daround_planet.moonCompatSmoke=true')
         if (providers.gradleProperty('planetRegolithSmoke').isPresent()) jvmArguments.add('-Daround_planet.regolithSmoke=true')
