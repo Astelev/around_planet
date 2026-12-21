@@ -387,5 +387,10 @@
   "around_planet.fuel_computer.clear_hint": "Shift+ПКМ в воздух: очистить выбор.",
   "around_planet.carbon.air_consumption": "Воздух → CO₂: %s мБ/с",
   "effect.around_planet.radiation_sickness": "Лучевая болезнь",
-  "around_planet.radiation.personal": "Накопленная доза: %s; облучение: %s ед./с"
+  "around_planet.radiation.personal": "Накопленная доза: %s; облучение: %s ед./с",
+  "around_planet.sleep.cooldown": "Повторный сон доступен через %s с",
+  "around_planet.sleep.advanced": "Орбитальное время перемотано на %s с",
+  "death.attack.around_planet.radiation": "%1$s погиб от радиации",
+  "death.attack.around_planet.radiation.player": "%1$s погиб от радиации, сражаясь с %2$s",
+  "around_planet.sleep.limited": "Сон прерван: %s"
 }

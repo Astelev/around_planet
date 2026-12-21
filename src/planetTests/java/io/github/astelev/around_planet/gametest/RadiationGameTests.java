@@ -89,13 +89,13 @@ public final class RadiationGameTests {
       p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
       p.setPos(h.absolutePos(new BlockPos(2, 2, 2)).getCenter());
       p.tickCount = 20;
-      RadiationSources.register(key, (l, c, r) -> RadiationConfig.ACTIVITY_SCALE.get());
-      PlayerRadiation.state(p, new RadiationDose(150, 1, 119));
+      RadiationSources.register(key, (l, c, r) -> 4 * RadiationConfig.ACTIVITY_SCALE.get());
+      PlayerRadiation.state(p, new RadiationDose(500, 1, 119));
       net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
           new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(p));
       h.assertTrue(
-          PlayerRadiation.state(p).dose() > 150 && PlayerRadiation.state(p).stage() == 2,
-          "Player exposure did not accumulate/escalate");
+          PlayerRadiation.state(p).dose() > 500 && PlayerRadiation.state(p).stage() == 2,
+          "Dose did not select level II");
       h.assertTrue(
           p.hasEffect(RadiationEffects.SICKNESS)
               && p.getEffect(RadiationEffects.SICKNESS).getAmplifier() == 1,
@@ -106,12 +106,13 @@ public final class RadiationGameTests {
       h.assertTrue(
           PlayerRadiation.state(copy).equals(PlayerRadiation.state(p)),
           "Clone lost accumulated dose");
+      PlayerRadiation.dose(p, 240);
       for (var item : java.util.List.of(Items.MILK_BUCKET, Items.GOLDEN_APPLE))
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
             new net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Finish(
                 p, new ItemStack(item), 32, ItemStack.EMPTY));
       h.assertTrue(
-          PlayerRadiation.state(p).dose() < 100 && !p.hasEffect(RadiationEffects.SICKNESS),
+          PlayerRadiation.state(p).dose() < 200 && !p.hasEffect(RadiationEffects.SICKNESS),
           "Food did not remove dose/sickness");
       h.succeed();
     } finally {
@@ -391,8 +392,8 @@ public final class RadiationGameTests {
           "Flow duplicated radioactive mass");
     }
     h.assertTrue(
-        Math.abs(RadiationConfig.DECAY.get() - .001) < 1e-9
-            && Math.abs(RadiationConfig.SAFE_SLEEP.get() - .1) < 1e-9,
+        Math.abs(RadiationConfig.DECAY.get() - .005) < 1e-9
+            && Math.abs(RadiationConfig.SAFE_SLEEP.get() - .5) < 1e-9,
         "Recovery/safe-sleep migration changed stock balance");
     h.succeed();
   }

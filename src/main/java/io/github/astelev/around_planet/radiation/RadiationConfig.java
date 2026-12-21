@@ -21,6 +21,11 @@ public final class RadiationConfig {
       CORIUM_RADIUS,
       CORIUM_MAX_RADIUS,
       THRESHOLD,
+      SECOND_THRESHOLD,
+      THIRD_THRESHOLD,
+      DAMAGE_THRESHOLD,
+      DAMAGE,
+      SLEEP_FRACTION,
       ACTIVITY_SCALE,
       MAX_RATE,
       SLEEP,
@@ -28,7 +33,8 @@ public final class RadiationConfig {
       APPLE,
       ENCHANTED_APPLE,
       ROD;
-  public static final ModConfigSpec.IntValue ESCALATION,
+  public static final ModConfigSpec.IntValue BALANCE_REVISION,
+      SLEEP_COOLDOWN,
       SHIELD_LAYERS,
       SHIELD_BUDGET,
       SHIELD_REFRESH,
@@ -41,27 +47,46 @@ public final class RadiationConfig {
     ENABLED = b.define("enabled", true);
     b.comment("Gameplay radiation units per real simulation second. Not SI absorbed-dose units.");
     EARTH = b.defineInRange("earthBackground", .01, 0, 1000000);
-    MOON = b.defineInRange("moonBackground", .15, 0, 1000000);
-    MARS = b.defineInRange("marsBackground", .5, 0, 1000000);
+    MOON = b.defineInRange("moonBackground", .5, 0, 1000000);
+    MARS = b.defineInRange("marsBackground", 1.1, 0, 1000000);
     SPACE =
         b.comment(
                 "Unshielded solar radiation at Earth's orbital distance; inverse-square with"
                     + " heliocentric distance.")
-            .defineInRange("spaceBackgroundAtEarth", 1d, 0, 1000000);
+            .defineInRange("spaceBackgroundAtEarth", 2d, 0, 1000000);
     EARTH_SHIELD =
         b.comment(
                 "Multiplier throughout Earth's sphere of influence, including the Moon. Surface"
                     + " backgrounds are separate.")
-            .defineInRange("earthMagneticMultiplier", .05, 0, 1);
+            .defineInRange("earthMagneticMultiplier", .2, 0, 1);
     DECAY =
         b.comment(
-                "Fraction of current dose recovered per second. 0.001 = 0.1 percent/s; recovery is"
+                "Fraction of current dose recovered per second. 0.005 = 0.5 percent/s; recovery is"
                     + " linear in dose, dose over time decays exponentially.")
-            .defineInRange("naturalRecoveryCoefficient", .001, 0, 1);
+            .defineInRange("naturalRecoveryCoefficient", .005, 0, 1);
     SAFE_SLEEP =
-        b.comment("Maximum external exposure for safe sleep, independent of accumulated dose.")
-            .defineInRange("safeSleepExposure", .1, 0, 1000000);
-    THRESHOLD = b.defineInRange("sicknessThreshold", 100d, .001, 1000000000);
+        b.comment("Exposure must be strictly below this value for safe sleep, independent of dose.")
+            .defineInRange("safeSleepExposure", .5, 0, 1000000);
+    THRESHOLD = b.defineInRange("sicknessThreshold", 200d, .001, 1000000000);
+    SECOND_THRESHOLD = b.defineInRange("sicknessLevelTwoDose", 500d, .001, 1e9);
+    THIRD_THRESHOLD = b.defineInRange("sicknessLevelThreeDose", 1000d, .001, 1e9);
+    DAMAGE_THRESHOLD = b.defineInRange("damageThreshold", 1500d, .001, 1e9);
+    DAMAGE =
+        b.comment("Health damage per simulation second at or above damageThreshold.")
+            .defineInRange("damagePerSecond", 1d, 0, 1000);
+    SLEEP_FRACTION =
+        b.comment(
+                "Fraction of the configured Earth solar day advanced by sleep on Moon, Mars or in"
+                    + " orbital space.")
+            .defineInRange("orbitalSleepDayFraction", 1d / 3, .0001, 10);
+    SLEEP_COOLDOWN =
+        b.comment(
+                "Simulation seconds between completed orbital sleeps; warps do not advance this"
+                    + " cooldown.")
+            .defineInRange("orbitalSleepCooldownSeconds", 120, 0, 86400);
+    BALANCE_REVISION =
+        b.comment("One-time migration of unchanged old radiation defaults.")
+            .defineInRange("balanceRevision", 1, 0, 1);
     ACTIVITY_SCALE =
         b.comment(
                 "Bq of nearby source activity per gameplay exposure unit/second. Background is"
@@ -69,15 +94,10 @@ public final class RadiationConfig {
                     + " absorbed dose.")
             .defineInRange("activityPerExposureUnit", 1e12, 1, 1e30);
     MAX_RATE = b.defineInRange("maximumExposurePerSecond", 20d, 0, 1000000);
-    ESCALATION =
-        b.comment(
-                "Seconds above threshold without falling dose before sickness gains a level;"
-                    + " maximum level 5.")
-            .defineInRange("escalationSeconds", 120, 1, 86400);
     SLEEP =
         b.comment(
-                "Dose removed after actual night-skipping sleep, only if exposure was at or below"
-                    + " safeSleepExposure on entering bed and at wake-up.")
+                "Dose removed after actual night-skipping sleep, only if exposure was strictly"
+                    + " below safeSleepExposure on entering bed and at wake-up.")
             .defineInRange("sleepRecovery", 80d, 0, 1000000000);
     MILK = b.defineInRange("milkRecovery", 20d, 0, 1000000000);
     APPLE = b.defineInRange("goldenAppleRecovery", 40d, 0, 1000000000);

@@ -16,6 +16,8 @@
     "PlanetDetectorDayMixin",
     "PlanetBedDayMixin",
     "PlanetSleepTimeMixin",
+    "OrbitalSleepPlayerMixin",
+    "OrbitalBedAccess",
     "PlayerMovementMixin",
     "SeamPlayerTicketsMixin",
     "SeamChunkSendingMixin",

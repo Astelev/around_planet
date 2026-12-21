@@ -6,37 +6,51 @@ import org.junit.jupiter.api.Test;
 
 class RadiationDoseTest {
   @Test
+  void doseLevelsAreImmediateAndFallWithRecovery() {
+    assertEquals(0, RadiationDose.level(199.99, 200, 500, 1000));
+    assertEquals(1, RadiationDose.level(200, 200, 500, 1000));
+    assertEquals(1, RadiationDose.level(499.99, 200, 500, 1000));
+    assertEquals(2, RadiationDose.level(500, 200, 500, 1000));
+    assertEquals(3, RadiationDose.level(1000, 200, 500, 1000));
+    var old = new RadiationDose(1200, 5, 120);
+    assertEquals(1, old.atDose(220, 200, 500, 1000).stage());
+    assertEquals(0, old.atDose(180, 200, 500, 1000).stage());
+  }
+
+  @Test
+  void sleepChargesOnlyActualTimeAndSnapshotNetRate() {
+    assertEquals(20, RadiationDose.sleepDelta(100, 1, .005, 8000), 1e-10);
+    assertEquals(5, RadiationDose.sleepDelta(100, 1, .005, 2000), 1e-10);
+    assertEquals(0, RadiationDose.sleepDelta(100, 1, .005, 0));
+    assertEquals(-20, RadiationDose.sleepDelta(300, 1, .005, 8000), 1e-10);
+  }
+
+  @Test
+  void marsEquilibriumDoesNotEscalateByTime() {
+    var state = new RadiationDose(0, 0, 0);
+    for (int i = 0; i < 10000; i++)
+      state =
+          state.atDose(
+              state.dose() + 1.1 - RadiationDose.recovery(state.dose(), .005), 200, 500, 1000);
+    assertEquals(220, state.dose(), 1e-8);
+    assertEquals(1, state.stage());
+  }
+
+  @Test
   void earthRecoversWhileMarsAccumulates() {
-    assertEquals(9.91, new RadiationDose(10, 0, 0).step(.01, .1, 100, 120).dose(), 1e-8);
-    assertEquals(10.4, new RadiationDose(10, 0, 0).step(.5, .1, 100, 120).dose(), 1e-8);
+    assertEquals(9.91, new RadiationDose(10, 0, 0).step(.01, .1, 100, 500, 1000).dose(), 1e-8);
+    assertEquals(10.4, new RadiationDose(10, 0, 0).step(.5, .1, 100, 500, 1000).dose(), 1e-8);
   }
 
   @Test
   void crossingThresholdStartsSickness() {
-    assertEquals(1, new RadiationDose(99.9, 0, 0).step(1, .1, 100, 120).stage());
-  }
-
-  @Test
-  void constantDoseEscalatesAfterConfiguredInterval() {
-    assertEquals(3, new RadiationDose(150, 2, 119).step(.1, .1, 100, 120).stage());
-  }
-
-  @Test
-  void fallingDoseStopsEscalation() {
-    var next = new RadiationDose(150, 2, 119).step(0, .1, 100, 120);
-    assertEquals(2, next.stage());
-    assertEquals(0, next.stagnantSeconds());
-  }
-
-  @Test
-  void foodBelowThresholdClearsSickness() {
-    assertEquals(new RadiationDose(90, 0, 0), new RadiationDose(130, 3, 100).recover(40, 100));
+    assertEquals(1, new RadiationDose(99.9, 0, 0).step(1, .1, 100, 500, 1000).stage());
   }
 
   @Test
   void doseCannotBeNegativeAndLevelIsBounded() {
-    assertEquals(0, new RadiationDose(5, 1, 0).recover(100, 100).dose());
-    assertEquals(5, new RadiationDose(150, 5, 119).step(1, 0, 100, 120).stage());
+    assertEquals(0, new RadiationDose(5, 1, 0).atDose(-100, 100, 500, 1000).dose());
+    assertEquals(3, new RadiationDose(150, 5, 119).atDose(1e8, 100, 500, 1000).stage());
     assertEquals(0, new RadiationDose(Double.NaN, 0, 0).dose());
   }
 
@@ -68,7 +82,8 @@ class RadiationDoseTest {
     assertEquals(.1, RadiationDose.recovery(100, .001), 1e-12);
     assertEquals(.5, RadiationDose.recovery(500, .001), 1e-12);
     var d = new RadiationDose(100, 0, 0);
-    for (int i = 0; i < 693; i++) d = d.step(0, RadiationDose.recovery(d.dose(), .001), 100, 120);
+    for (int i = 0; i < 693; i++)
+      d = d.step(0, RadiationDose.recovery(d.dose(), .001), 100, 500, 1000);
     assertEquals(50, d.dose(), .05);
     assertEquals(0, RadiationDose.recovery(0, .001));
   }
@@ -77,7 +92,7 @@ class RadiationDoseTest {
   void backgroundProducesEquilibriumInsteadOfNegativeDose() {
     var d = new RadiationDose(10, 0, 0);
     for (int i = 0; i < 1000; i++)
-      d = d.step(.01, RadiationDose.recovery(d.dose(), .001), 100, 120);
+      d = d.step(.01, RadiationDose.recovery(d.dose(), .001), 100, 500, 1000);
     assertEquals(10, d.dose(), 1e-8);
   }
 

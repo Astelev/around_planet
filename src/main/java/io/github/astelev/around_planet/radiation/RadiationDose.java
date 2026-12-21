@@ -1,12 +1,12 @@
 package io.github.astelev.around_planet.radiation;
 
-/** A bounded, deterministic one-second step, independent of world time warps. */
+/** Bounded dose math. The obsolete stagnant counter remains readable for old player saves. */
 public record RadiationDose(double dose, int stage, int stagnantSeconds) {
   public static final double MAX = 1e9;
 
   public RadiationDose {
     dose = Double.isFinite(dose) ? Math.clamp(dose, 0, MAX) : 0;
-    stage = Math.clamp(stage, 0, 5);
+    stage = Math.clamp(stage, 0, 3);
     stagnantSeconds = Math.clamp(stagnantSeconds, 0, 86400);
   }
 
@@ -14,20 +14,24 @@ public record RadiationDose(double dose, int stage, int stagnantSeconds) {
     return Math.min(dose, Math.max(0, dose * coefficient));
   }
 
-  public RadiationDose step(double exposure, double recovery, double threshold, int escalation) {
-    double next = Math.clamp(dose + Math.max(0, exposure) - Math.max(0, recovery), 0, MAX);
-    if (next < threshold) return new RadiationDose(next, 0, 0);
-    int level = Math.max(1, stage);
-    int seconds = next + 1e-9 >= dose ? stagnantSeconds + 1 : 0;
-    if (seconds >= escalation) {
-      level = Math.min(5, level + 1);
-      seconds = 0;
-    }
-    return new RadiationDose(next, level, seconds);
+  public static int level(double dose, double first, double second, double third) {
+    if (dose < first) return 0;
+    if (dose < Math.max(first, second)) return 1;
+    return dose < Math.max(Math.max(first, second), third) ? 2 : 3;
   }
 
-  public RadiationDose recover(double amount, double threshold) {
-    double next = Math.max(0, dose - Math.max(0, amount));
-    return new RadiationDose(next, next < threshold ? 0 : stage, 0);
+  public RadiationDose atDose(double value, double first, double second, double third) {
+    var bounded = new RadiationDose(value, 0, 0);
+    return new RadiationDose(bounded.dose, level(bounded.dose, first, second, third), 0);
+  }
+
+  /** Snapshot net exposure at falling asleep, charged for the actual orbital jump only. */
+  public static double sleepDelta(double dose, double exposure, double coefficient, long ticks) {
+    return .1 * (exposure - recovery(dose, coefficient)) * Math.max(0, ticks) / 20d;
+  }
+
+  public RadiationDose step(
+      double exposure, double recovery, double first, double second, double third) {
+    return atDose(dose + Math.max(0, exposure) - Math.max(0, recovery), first, second, third);
   }
 }

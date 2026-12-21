@@ -387,5 +387,10 @@
   "around_planet.fuel_computer.clear_hint": "Shift+RMB air to clear links.",
   "around_planet.carbon.air_consumption": "Air → CO₂: %s mB/s",
   "effect.around_planet.radiation_sickness": "Radiation sickness",
-  "around_planet.radiation.personal": "Accumulated dose: %s; exposure: %s units/s"
+  "around_planet.radiation.personal": "Accumulated dose: %s; exposure: %s units/s",
+  "around_planet.sleep.cooldown": "You can sleep again in %s seconds",
+  "around_planet.sleep.advanced": "Advanced orbital time by %s seconds",
+  "death.attack.around_planet.radiation": "%1$s died from radiation",
+  "death.attack.around_planet.radiation.player": "%1$s died from radiation while fighting %2$s",
+  "around_planet.sleep.limited": "Sleep interrupted: %s"
 }

@@ -31,7 +31,18 @@ public final class PlayerRadiation {
   }
 
   public static void recover(Player player, double amount) {
-    state(player, state(player).recover(amount, RadiationConfig.THRESHOLD.get()));
+    dose(player, state(player).dose() - Math.max(0, amount));
+  }
+
+  public static void dose(Player player, double dose) {
+    state(
+        player,
+        state(player)
+            .atDose(
+                dose,
+                RadiationConfig.THRESHOLD.get(),
+                RadiationConfig.SECOND_THRESHOLD.get(),
+                RadiationConfig.THIRD_THRESHOLD.get()));
     refresh(player);
   }
 
@@ -39,9 +50,13 @@ public final class PlayerRadiation {
     int stage = state(player).stage();
     if (stage == 0 || !RadiationConfig.ENABLED.get())
       player.removeEffect(RadiationEffects.SICKNESS);
-    else
+    else {
+      var old = player.getEffect(RadiationEffects.SICKNESS);
+      if (old != null && old.getAmplifier() != stage - 1)
+        player.removeEffect(RadiationEffects.SICKNESS);
       player.addEffect(
           new MobEffectInstance(RadiationEffects.SICKNESS, 60, stage - 1, false, true, true));
+    }
   }
 
   @SubscribeEvent
@@ -51,23 +66,28 @@ public final class PlayerRadiation {
     if (!player.isSleeping()) {
       n.remove("AroundPlanetRadiationBed");
     } else if (!n.contains("AroundPlanetRadiationBed"))
-      n.putBoolean(
-          "AroundPlanetRadiationBed", exposure(player) <= RadiationConfig.SAFE_SLEEP.get());
+      n.putBoolean("AroundPlanetRadiationBed", exposure(player) < RadiationConfig.SAFE_SLEEP.get());
     if (player.tickCount % 20 != 0) return;
     if (!RadiationConfig.ENABLED.get()) {
       player.removeEffect(RadiationEffects.SICKNESS);
       return;
     }
     if (player.isCreative() || player.isSpectator()) return;
-    var next =
-        state(player)
-            .step(
-                exposure(player),
-                RadiationDose.recovery(state(player).dose(), RadiationConfig.DECAY.get()),
-                RadiationConfig.THRESHOLD.get(),
-                RadiationConfig.ESCALATION.get());
-    state(player, next);
-    refresh(player);
+    double oldDose = state(player).dose();
+    dose(
+        player,
+        oldDose + exposure(player) - RadiationDose.recovery(oldDose, RadiationConfig.DECAY.get()));
+    var next = state(player);
+    if (next.dose() >= RadiationConfig.DAMAGE_THRESHOLD.get() && RadiationConfig.DAMAGE.get() > 0)
+      player.hurt(
+          player
+              .damageSources()
+              .source(
+                  net.minecraft.resources.ResourceKey.create(
+                      net.minecraft.core.registries.Registries.DAMAGE_TYPE,
+                      net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                          "around_planet", "radiation"))),
+          RadiationConfig.DAMAGE.get().floatValue());
     if (next.stage() > 0
         && player.tickCount % 600 == 0
         && player.getRandom().nextDouble() < Math.min(1, .2 * next.stage())) {
@@ -107,8 +127,9 @@ public final class PlayerRadiation {
         || !RadiationConfig.ENABLED.get()) return;
     for (var player : level.players())
       if (player.isSleeping()
+          && !io.github.astelev.around_planet.space.OrbitalSleep.active(player)
           && player.getPersistentData().getBoolean("AroundPlanetRadiationBed")
-          && exposure(player) <= RadiationConfig.SAFE_SLEEP.get()) {
+          && exposure(player) < RadiationConfig.SAFE_SLEEP.get()) {
         recover(player, RadiationConfig.SLEEP.get());
         player.getPersistentData().putBoolean("AroundPlanetRadiationBed", false);
       }
