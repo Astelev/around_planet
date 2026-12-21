@@ -14,7 +14,10 @@ final class CrownsRadiationBridge {
       if (be instanceof AssemblyBlockEntity source
           && RadiationSources.within(
               RadiationSources.center(level, be.getBlockPos()), center, radius)) {
-        sum += RadiationSources.sanitize((double) source.getRadioactiveActivity() * 20 * 1000000);
+        sum +=
+            RadiationSources.sanitize((double) source.getRadioactiveActivity() * 20 * 1000000)
+                * io.github.astelev.around_planet.radiation.RadiationShielding.sourceFactor(
+                    RadiationSources.center(level, be.getBlockPos()));
         if (sum >= RadiationSources.MAX_BQ) return RadiationSources.MAX_BQ;
       }
     return sum;

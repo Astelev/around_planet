@@ -11,6 +11,10 @@ public final class RadiationConfig {
       SPACE,
       EARTH_SHIELD,
       DECAY,
+      ROOM_FACTOR,
+      SHIELD_DEFAULT,
+      SHIELD_LIQUID,
+      DEPTH_HALF,
       SAFE_SLEEP,
       CORIUM_ACTIVITY,
       CORIUM_MAX_ACTIVITY,
@@ -24,7 +28,13 @@ public final class RadiationConfig {
       APPLE,
       ENCHANTED_APPLE,
       ROD;
-  public static final ModConfigSpec.IntValue ESCALATION;
+  public static final ModConfigSpec.IntValue ESCALATION,
+      SHIELD_LAYERS,
+      SHIELD_BUDGET,
+      SHIELD_REFRESH,
+      COVER_STEPS,
+      COVER_BUDGET;
+  public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> SHIELD_MATERIALS;
 
   static {
     var b = new ModConfigSpec.Builder();
@@ -83,6 +93,34 @@ public final class RadiationConfig {
             .defineInRange("coriumMaxActivity", 2.6e13, 0, 1e30);
     CORIUM_RADIUS = b.defineInRange("coriumRadiusPerBlock", 4d, 0, 50);
     CORIUM_MAX_RADIUS = b.defineInRange("coriumMaxRadius", 50d, 0, 50);
+    ROOM_FACTOR =
+        b.comment(
+                "External exposure multiplier inside a live pressurized room before hull"
+                    + " materials.")
+            .defineInRange("pressurizedRoomMultiplier", .5, 0, 1);
+    SHIELD_DEFAULT = b.defineInRange("defaultBlockOpticalThickness", .15, 0, 100);
+    SHIELD_LIQUID =
+        b.comment(
+                "Optical thickness per full water block; other fluids scale with density and fill"
+                    + " level.")
+            .defineInRange("liquidOpticalThickness", .12, 0, 100);
+    SHIELD_MATERIALS =
+        b.comment("Block or #tag = optical thickness per block; first match wins.")
+            .defineListAllowEmpty(
+                "shieldingMaterials",
+                ShieldingMaterials.DEFAULTS,
+                () -> "minecraft:iron_block=0.6",
+                ShieldingMaterials::valid);
+    SHIELD_LAYERS = b.defineInRange("shieldingSampleLayers", 8, 1, 32);
+    SHIELD_BUDGET = b.defineInRange("shieldingWorkPerTick", 512, 16, 16384);
+    SHIELD_REFRESH = b.defineInRange("shieldingRefreshTicks", 100, 20, 1200);
+    DEPTH_HALF =
+        b.comment(
+                "Blocks of burial depth for half ambient planetary background. Local nuclear"
+                    + " sources are unaffected.")
+            .defineInRange("backgroundHalfDepth", 32d, 1, 1024);
+    COVER_STEPS = b.defineInRange("overburdenScanHeight", 128, 1, 512);
+    COVER_BUDGET = b.defineInRange("overburdenWorkPerTick", 128, 16, 4096);
     SPEC = b.build();
   }
 

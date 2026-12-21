@@ -205,6 +205,7 @@ public final class CoriumRadiation {
     double total = 0;
     for (var group : data.groups) {
       int count = 0;
+      double effective = 0;
       double distance = Double.POSITIVE_INFINITY;
       for (long key : group)
         if (data.sources.contains(key)) {
@@ -215,18 +216,21 @@ public final class CoriumRadiation {
             continue;
           }
           count++;
-          distance = Math.min(distance, RadiationSources.center(level, p).distanceTo(center));
+          var worldPoint = RadiationSources.center(level, p);
+          effective += RadiationShielding.sourceFactor(worldPoint);
+          distance = Math.min(distance, worldPoint.distanceTo(center));
         }
       double radius =
           CoriumFalloff.radius(
               count, RadiationConfig.CORIUM_RADIUS.get(), RadiationConfig.CORIUM_MAX_RADIUS.get());
       total +=
           CoriumFalloff.activity(
-              count,
-              RadiationConfig.CORIUM_ACTIVITY.get(),
-              RadiationConfig.CORIUM_MAX_ACTIVITY.get(),
-              distance,
-              radius);
+                  count,
+                  RadiationConfig.CORIUM_ACTIVITY.get(),
+                  RadiationConfig.CORIUM_MAX_ACTIVITY.get(),
+                  distance,
+                  radius)
+              * (count > 0 ? effective / count : 1);
     }
     return total;
   }

@@ -30,7 +30,9 @@ public final class RadiationSources {
           double sum = 0;
           for (var rod : RadiationRuntime.loaded(level))
             if (rod.decay() < 1 && within(center(level, rod.getBlockPos()), center, radius))
-              sum += RadiationConfig.ROD.get();
+              sum +=
+                  RadiationConfig.ROD.get()
+                      * RadiationShielding.sourceFactor(center(level, rod.getBlockPos()));
           return sum;
         });
     register(
@@ -64,16 +66,44 @@ public final class RadiationSources {
     return radius >= 0 && source.distanceToSqr(center) <= radius * radius + 1e-9;
   }
 
+  private static Vec3 shieldingPoint(Level level, BlockPos pos, Vec3 fallback) {
+    if (!level.hasChunkAt(pos)) return fallback;
+    var state = level.getBlockState(pos);
+    if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK
+        .getKey(state.getBlock())
+        .toString()
+        .equals("around_planet:dosimeter")) return fallback;
+    for (var property : state.getProperties())
+      if (property
+              instanceof
+              net.minecraft.world.level.block.state.properties.DirectionProperty direction
+          && property.getName().equals("facing")) {
+        var face = state.getValue(direction);
+        if (net.neoforged.fml.ModList.get().isLoaded("sable"))
+          return io.github.astelev.around_planet.compat.SpaceSensorNavigation.gaugeAirPoint(
+              level, pos, face);
+        return Vec3.atCenterOf(pos)
+            .add(face.getStepX() * .6, face.getStepY() * .6, face.getStepZ() * .6);
+      }
+    return fallback;
+  }
+
   public static double measure(Level level, BlockPos pos, double radius) {
     if (level == null || level.isClientSide || !Double.isFinite(radius) || radius < 0) return 0;
     Vec3 center = center(level, pos);
-    double sum =
-        RadiationEnvironment.background(level, center) * RadiationConfig.ACTIVITY_SCALE.get();
-    for (var provider : PROVIDERS.values()) {
-      sum += sanitize(provider.activityBq(level, center, radius));
-      if (sum >= MAX_BQ) return MAX_BQ;
+    if (!(level instanceof net.minecraft.server.level.ServerLevel server)) return 0;
+    try (var shield = RadiationShielding.sample(server, shieldingPoint(level, pos, center))) {
+      double sum =
+          RadiationEnvironment.background(level, center)
+              * RadiationDepth.factor(server, center)
+              * RadiationConfig.ACTIVITY_SCALE.get()
+              * shield.transmission;
+      for (var provider : PROVIDERS.values()) {
+        sum += sanitize(provider.activityBq(level, center, radius));
+        if (sum >= MAX_BQ) return MAX_BQ;
+      }
+      return sum;
     }
-    return sum;
   }
 
   private RadiationSources() {}

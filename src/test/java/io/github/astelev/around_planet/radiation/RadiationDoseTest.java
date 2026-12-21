@@ -95,4 +95,14 @@ class RadiationDoseTest {
     assertEquals(6.5e12, CoriumFalloff.activity(13, 2e12, 2.6e13, 25, 50), 1);
     assertEquals(2.6e13, CoriumFalloff.activity(10000, 2e12, 2.6e13, 0, 50), 1);
   }
+
+  @Test
+  void materialOpticalDepthAndBurialAreMonotonic() {
+    assertEquals(1, ShieldingMath.transmission(0));
+    assertTrue(ShieldingMath.transmission(.6) < ShieldingMath.transmission(.03));
+    assertEquals(Math.exp(-1.2), ShieldingMath.transmission(1.2), 1e-12);
+    assertEquals(.5, ShieldingMath.backgroundDepth(32, 32), 1e-12);
+    assertEquals(.25, ShieldingMath.backgroundDepth(64, 32), 1e-12);
+    assertEquals(1, ShieldingMath.backgroundDepth(-10, 32));
+  }
 }

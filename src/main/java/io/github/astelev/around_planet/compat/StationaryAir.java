@@ -34,7 +34,7 @@ public final class StationaryAir {
     boolean carbonRoom=be instanceof OxygeneDiffuserBlockEntity diffuser
         && PlanetConfig.CARBON_CYCLE.get() && level.hasNeighborSignal(be.getBlockPos())
         && (diffuser.oxygenTank.getFluidAmount()>0 || ((io.github.astelev.around_planet.carbon.CarbonCycle)be).around_planet$carbon().carbon.getFluidAmount()>0);
-    if(!carbonRoom&&!VacuumEnvironment.outside(level,be.getBlockPos()))return;
+    if(!carbonRoom&&!io.github.astelev.around_planet.radiation.RadiationConfig.ENABLED.get()&&!VacuumEnvironment.outside(level,be.getBlockPos()))return;
     if (Sable.HELPER.getContaining(level, be.getBlockPos()) != null) return;
     boolean creative =
         be instanceof HullControllerBlockEntity
@@ -66,6 +66,16 @@ public final class StationaryAir {
     int size=0;for(var room:source.rooms)size+=room.size();
     var rooms=java.util.List.copyOf(source.rooms);
     return new DiffuserPlantRooms.Geometry(source,source.revision,size,()->rooms.stream().flatMap(room->java.util.stream.StreamSupport.stream(room.spliterator(),false).map(BlockPos::of)).iterator());
+  }
+
+  public static io.github.astelev.around_planet.radiation.RadiationRoom radiationRoom(ServerLevel level,BlockPos pos){
+    var manager=LEVELS.get(level);if(manager==null||!PlanetConfig.STATIONARY_AIR.get())return null;
+    var candidates=manager.chunks.get(ChunkPos.asLong(pos));if(candidates==null)return null;
+    for(var source:candidates){if(source.dirty||!source.live(level))continue;for(var room:source.rooms)if(room.contains(pos.asLong())){
+      var walls=source.roomWalls.get(room);if(walls==null)return null;
+      Iterable<BlockPos> hull=()->walls.longStream().mapToObj(BlockPos::of).iterator();
+      return new io.github.astelev.around_planet.radiation.RadiationRoom(room,source.revision,hull,p->room.contains(p.asLong()),p->p,p->p);
+    }}return null;
   }
 
   public static boolean breathable(ServerLevel level, BlockPos pos, boolean adjacent) {
@@ -190,6 +200,7 @@ public final class StationaryAir {
     final boolean creative;
     final List<LongOpenHashSet> rooms = new ArrayList<>();
     final LongOpenHashSet pressureWalls=new LongOpenHashSet();
+    final Map<LongOpenHashSet,LongOpenHashSet> roomWalls=new IdentityHashMap<>();
     final LongOpenHashSet covered = new LongOpenHashSet();
     final ArrayDeque<BlockPos> seeds = new ArrayDeque<>();
     long lastTick,revision;
@@ -228,7 +239,7 @@ public final class StationaryAir {
     void invalidate() {
       revision++;
       dirty = true;
-      rooms.clear();pressureWalls.clear();
+      rooms.clear();pressureWalls.clear();roomWalls.clear();
       covered.clear();
       seeds.clear();
       jobs.clear();
@@ -293,7 +304,7 @@ public final class StationaryAir {
           covered.addAll(job.cells);
           if (job.failed) rejectedRegions++;
           else {
-            rooms.add(job.cells);pressureWalls.addAll(job.walls);
+            rooms.add(job.cells);pressureWalls.addAll(job.walls);roomWalls.put(job.cells,job.walls);
             completedRooms++;
           }
         } else jobs.addLast(job);

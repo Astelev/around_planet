@@ -61,6 +61,18 @@ public final class DeepSeasAir {
     return false;
   }
 
+  public static io.github.astelev.around_planet.radiation.RadiationRoom radiationRoom(ServerLevel level,net.minecraft.world.phys.Vec3 point){
+    var stationary=StationaryAir.radiationRoom(level,BlockPos.containing(point));if(stationary!=null)return stationary;
+    var container=SubLevelContainer.getContainer(level);if(container==null)return null;
+    for(var ship:container.getAllSubLevels()){
+      if(ship.isRemoved())continue;var bounds=ship.boundingBox();if(point.x<bounds.minX()||point.x>bounds.maxX()||point.y<bounds.minY()||point.y>bounds.maxY()||point.z<bounds.minZ()||point.z>bounds.maxZ())continue;
+      var local=ship.logicalPose().transformPositionInverse(new org.joml.Vector3d(point.x,point.y,point.z));var pos=BlockPos.containing(local.x,local.y,local.z);
+      for(var room:CompartmentTracker.getCompartments(ship.getUniqueId()))if(room.sealed()&&room.internal().contains(pos)&&supplied(level,ship,room)){
+        return new io.github.astelev.around_planet.radiation.RadiationRoom(room.internal(),0,room.hull(),room.internal()::contains,p->{var v=ship.logicalPose().transformPositionInverse(new org.joml.Vector3d(p.x,p.y,p.z));return new net.minecraft.world.phys.Vec3(v.x,v.y,v.z);},p->{var v=ship.logicalPose().transformPosition(new org.joml.Vector3d(p.x,p.y,p.z));return new net.minecraft.world.phys.Vec3(v.x,v.y,v.z);});
+      }
+    }return null;
+  }
+
   /** Native room topology with a live source check, shared by breathing and hull loading. */
   public static boolean supplied(ServerLevel level,ServerSubLevel ship,com.maxenonyme.createsubmarine.submarine.compartment.CompartmentDetector.Component room){
     if(!room.sealed()||CompartmentTracker.isBreached(ship.getUniqueId(),room))return false;

@@ -36,5 +36,8 @@ public final class SpaceSensorNavigation {
         return new SurfaceMotion(velocity.length(),point.y);
     }
     public static Vector3d worldPoint(net.minecraft.world.level.Level level,BlockPos pos){var ship=Sable.HELPER.getContaining(level,pos);return ship==null?new Vector3d(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5):ship.logicalPose().transformPosition(new Vector3d(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5));}
+    public static net.minecraft.world.phys.Vec3 gaugeAirPoint(net.minecraft.world.level.Level level,BlockPos pos,net.minecraft.core.Direction face){
+      var p=new Vector3d(pos.getX()+.5+face.getStepX()*.6,pos.getY()+.5+face.getStepY()*.6,pos.getZ()+.5+face.getStepZ()*.6);var ship=Sable.HELPER.getContaining(level,pos);if(ship!=null)ship.logicalPose().transformPosition(p);return new net.minecraft.world.phys.Vec3(p.x,p.y,p.z);
+    }
     private SpaceSensorNavigation(){}
 }
