@@ -62,4 +62,37 @@ class RadiationDoseTest {
       assertTrue(io.github.astelev.around_planet.space.PlanetSpin.skyDarken(phase, 0, 0) < 4);
     }
   }
+
+  @Test
+  void recoveryRateIsLinearInDoseAndDecayHasExpectedHalfLife() {
+    assertEquals(.1, RadiationDose.recovery(100, .001), 1e-12);
+    assertEquals(.5, RadiationDose.recovery(500, .001), 1e-12);
+    var d = new RadiationDose(100, 0, 0);
+    for (int i = 0; i < 693; i++) d = d.step(0, RadiationDose.recovery(d.dose(), .001), 100, 120);
+    assertEquals(50, d.dose(), .05);
+    assertEquals(0, RadiationDose.recovery(0, .001));
+  }
+
+  @Test
+  void backgroundProducesEquilibriumInsteadOfNegativeDose() {
+    var d = new RadiationDose(10, 0, 0);
+    for (int i = 0; i < 1000; i++)
+      d = d.step(.01, RadiationDose.recovery(d.dose(), .001), 100, 120);
+    assertEquals(10, d.dose(), 1e-8);
+  }
+
+  @Test
+  void coriumRadiusAddsAndStopsAtFifty() {
+    assertEquals(4, CoriumFalloff.radius(1, 4, 50));
+    assertEquals(20, CoriumFalloff.radius(5, 4, 50));
+    assertEquals(50, CoriumFalloff.radius(13, 4, 50));
+    assertEquals(50, CoriumFalloff.radius(100000, 4, 50));
+  }
+
+  @Test
+  void coriumFadesSmoothlyAndActivityIsCapped() {
+    assertEquals(0, CoriumFalloff.activity(13, 2e12, 2.6e13, 50, 50));
+    assertEquals(6.5e12, CoriumFalloff.activity(13, 2e12, 2.6e13, 25, 50), 1);
+    assertEquals(2.6e13, CoriumFalloff.activity(10000, 2e12, 2.6e13, 0, 50), 1);
+  }
 }

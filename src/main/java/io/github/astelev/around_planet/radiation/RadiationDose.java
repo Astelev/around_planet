@@ -10,6 +10,10 @@ public record RadiationDose(double dose, int stage, int stagnantSeconds) {
     stagnantSeconds = Math.clamp(stagnantSeconds, 0, 86400);
   }
 
+  public static double recovery(double dose, double coefficient) {
+    return Math.min(dose, Math.max(0, dose * coefficient));
+  }
+
   public RadiationDose step(double exposure, double recovery, double threshold, int escalation) {
     double next = Math.clamp(dose + Math.max(0, exposure) - Math.max(0, recovery), 0, MAX);
     if (next < threshold) return new RadiationDose(next, 0, 0);

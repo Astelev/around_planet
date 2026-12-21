@@ -51,7 +51,8 @@ public final class PlayerRadiation {
     if (!player.isSleeping()) {
       n.remove("AroundPlanetRadiationBed");
     } else if (!n.contains("AroundPlanetRadiationBed"))
-      n.putBoolean("AroundPlanetRadiationBed", exposure(player) <= RadiationConfig.DECAY.get());
+      n.putBoolean(
+          "AroundPlanetRadiationBed", exposure(player) <= RadiationConfig.SAFE_SLEEP.get());
     if (player.tickCount % 20 != 0) return;
     if (!RadiationConfig.ENABLED.get()) {
       player.removeEffect(RadiationEffects.SICKNESS);
@@ -62,7 +63,7 @@ public final class PlayerRadiation {
         state(player)
             .step(
                 exposure(player),
-                RadiationConfig.DECAY.get(),
+                RadiationDose.recovery(state(player).dose(), RadiationConfig.DECAY.get()),
                 RadiationConfig.THRESHOLD.get(),
                 RadiationConfig.ESCALATION.get());
     state(player, next);
@@ -107,7 +108,7 @@ public final class PlayerRadiation {
     for (var player : level.players())
       if (player.isSleeping()
           && player.getPersistentData().getBoolean("AroundPlanetRadiationBed")
-          && exposure(player) <= RadiationConfig.DECAY.get()) {
+          && exposure(player) <= RadiationConfig.SAFE_SLEEP.get()) {
         recover(player, RadiationConfig.SLEEP.get());
         player.getPersistentData().putBoolean("AroundPlanetRadiationBed", false);
       }

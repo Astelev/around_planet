@@ -309,4 +309,142 @@ public final class RadiationGameTests {
       l.removeBlock(p, false);
     }
   }
+
+  @GameTest(
+      template = "empty",
+      templateNamespace = "around_planet",
+      batch = "coriumDeposit",
+      timeoutTicks = 300)
+  public static void coriumConnectedRadiusRemovalAndRangeLimit(GameTestHelper h) {
+    var l = h.getLevel();
+    var solid =
+        net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
+            net.minecraft.resources.ResourceLocation.parse("crowns:solid_corium"));
+    h.assertTrue(
+        !net.neoforged.fml.ModList.get().isLoaded("crowns") || solid != Blocks.AIR,
+        "Crowns solid corium ID not found");
+    if (solid == Blocks.AIR) {
+      h.succeed();
+      return;
+    }
+    var p = h.absolutePos(new BlockPos(2, 2, 2));
+    var point = Vec3.atCenterOf(p.south(30));
+    double before = RadiationSources.measure(l, p.south(30), 4);
+    l.setBlockAndUpdate(p, solid.defaultBlockState());
+    h.runAfterDelay(
+        5,
+        () -> {
+          h.assertTrue(
+              Math.abs(RadiationSources.measure(l, p.south(30), 4) - before) < 1,
+              "Single block reached thirty blocks");
+          for (int j = 1; j < 13; j++) l.setBlockAndUpdate(p.east(j), solid.defaultBlockState());
+          h.runAfterDelay(
+              5,
+              () -> {
+                try {
+                  double near = CoriumRadiation.activity(l, point, 4);
+                  h.assertTrue(
+                      near > 0 && RadiationSources.measure(l, p.south(30), 4) > before,
+                      "Combined corium deposit did not reach the dosimeter");
+                  h.assertTrue(
+                      CoriumRadiation.activity(l, Vec3.atCenterOf(p.south(51)), 4) == 0,
+                      "Corium exceeded fifty-block range");
+                  for (int j = 1; j < 13; j++) l.removeBlock(p.east(j), false);
+                  h.runAfterDelay(
+                      5,
+                      () -> {
+                        try {
+                          h.assertTrue(
+                              CoriumRadiation.activity(l, point, 4) == 0,
+                              "Removed blocks retained combined range");
+                          h.succeed();
+                        } finally {
+                          for (int j = 0; j < 13; j++) l.removeBlock(p.east(j), false);
+                        }
+                      });
+                } catch (Throwable failure) {
+                  for (int j = 0; j < 13; j++) l.removeBlock(p.east(j), false);
+                  throw failure;
+                }
+              });
+        });
+  }
+
+  @GameTest(
+      template = "empty",
+      templateNamespace = "around_planet",
+      batch = "coriumSources",
+      timeoutTicks = 120)
+  public static void coriumFullSourcesAndRecoverySettings(GameTestHelper h) {
+    var block =
+        net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
+            net.minecraft.resources.ResourceLocation.parse("crowns:corium"));
+    h.assertTrue(
+        !net.neoforged.fml.ModList.get().isLoaded("crowns") || block != Blocks.AIR,
+        "Crowns molten corium ID not found");
+    if (block != Blocks.AIR) {
+      var full = block.defaultBlockState();
+      h.assertTrue(CoriumRadiation.source(full), "Full molten corium not radioactive");
+      h.assertTrue(
+          !CoriumRadiation.source(
+              full.setValue(net.minecraft.world.level.block.LiquidBlock.LEVEL, 3)),
+          "Flow duplicated radioactive mass");
+    }
+    h.assertTrue(
+        Math.abs(RadiationConfig.DECAY.get() - .001) < 1e-9
+            && Math.abs(RadiationConfig.SAFE_SLEEP.get() - .1) < 1e-9,
+        "Recovery/safe-sleep migration changed stock balance");
+    h.succeed();
+  }
+
+  @GameTest(
+      template = "empty",
+      templateNamespace = "around_planet",
+      batch = "coriumReload",
+      timeoutTicks = 300)
+  public static void coriumIndexSurvivesChunkReload(GameTestHelper h) {
+    var l = h.getLevel();
+    var solid =
+        net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
+            net.minecraft.resources.ResourceLocation.parse("crowns:solid_corium"));
+    h.assertTrue(
+        !net.neoforged.fml.ModList.get().isLoaded("crowns") || solid != Blocks.AIR,
+        "Crowns solid corium ID not found");
+    if (solid == Blocks.AIR) {
+      h.succeed();
+      return;
+    }
+    var p = h.absolutePos(new BlockPos(2, 2, 2));
+    l.setBlockAndUpdate(p, solid.defaultBlockState());
+    h.runAfterDelay(
+        5,
+        () -> {
+          var chunk = l.getChunkAt(p);
+          var center = Vec3.atCenterOf(p);
+          try {
+            h.assertTrue(
+                CoriumRadiation.activity(l, center, 4) > 0, "Initial corium index missing");
+            CoriumRadiation.unload(new net.neoforged.neoforge.event.level.ChunkEvent.Unload(chunk));
+            h.assertTrue(
+                CoriumRadiation.activity(l, center, 4) == 0, "Unloaded chunk kept its field");
+            CoriumRadiation.load(
+                new net.neoforged.neoforge.event.level.ChunkEvent.Load(chunk, false));
+            h.runAfterDelay(
+                20,
+                () -> {
+                  try {
+                    h.assertTrue(
+                        CoriumRadiation.activity(l, center, 4) > 0,
+                        "Reloaded corium was not rediscovered");
+                    h.succeed();
+                  } finally {
+                    l.removeBlock(p, false);
+                  }
+                });
+          } catch (Throwable failure) {
+            l.removeBlock(p, false);
+            throw failure;
+          }
+        });
+  }
 }

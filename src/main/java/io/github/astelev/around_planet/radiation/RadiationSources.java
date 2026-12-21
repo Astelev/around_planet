@@ -12,7 +12,7 @@ public final class RadiationSources {
 
   /**
    * Called on the server thread. Center is in world coordinates, radius in blocks; return Bq. Do
-   * not load chunks.
+   * not load chunks. Extended emitters may define their own reach beyond this nominal local radius.
    */
   @FunctionalInterface
   public interface Provider {
@@ -23,6 +23,7 @@ public final class RadiationSources {
       new ConcurrentHashMap<>();
 
   static {
+    register(ResourceLocation.parse("around_planet:corium"), CoriumRadiation::activity);
     register(
         ResourceLocation.parse("around_planet:fuel_rods"),
         (level, center, radius) -> {

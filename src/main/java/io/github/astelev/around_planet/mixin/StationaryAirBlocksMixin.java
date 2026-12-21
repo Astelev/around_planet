@@ -13,6 +13,8 @@ public abstract class StationaryAirBlocksMixin {
   @Inject(method = "setBlockState", at = @At("RETURN"))
   private void around_planet$changed(
       BlockPos pos, BlockState state, boolean moving, CallbackInfoReturnable<BlockState> cir) {
+    if (((LevelChunk) (Object) this).getLevel() instanceof ServerLevel radiationLevel)
+      io.github.astelev.around_planet.radiation.CoriumRadiation.changed(radiationLevel,pos,cir.getReturnValue(),state);
     if (((LevelChunk) (Object) this).getLevel() instanceof ServerLevel server)
       io.github.astelev.around_planet.lifesupport.VacuumWaterTicker.placed(server, pos, state);
     if (net.neoforged.fml.ModList.get().isLoaded("create_submarine")
