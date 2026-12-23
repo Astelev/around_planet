@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Pseudo @Mixin(targets="org.fractalinteractive.ci.pondus_inventory_fi.mass.CreateMultiblockHelper",remap=false)
 public abstract class PondusPressureTankMixin {
  @Inject(method="isCreateMultiblock",at=@At("HEAD"),cancellable=true)
- private static void around_planet$recognize(BlockEntity be,CallbackInfoReturnable<Boolean> ci){if(be instanceof PressureTankBlockEntity)ci.setReturnValue(true);}
+ private static void around_planet$recognize(BlockEntity be,CallbackInfoReturnable<Boolean> ci){if(be instanceof PressureTankBlockEntity||io.github.astelev.around_planet.compat.PondusMassCompatibility.fluidVessel(be))ci.setReturnValue(true);}
  @Inject(method="getController",at=@At("HEAD"),cancellable=true)
  private static void around_planet$controller(BlockEntity be,CallbackInfoReturnable<BlockEntity> ci){if(be instanceof PressureTankBlockEntity tank)ci.setReturnValue(tank.getControllerBE());}
  @Inject(method="getBlockCount",at=@At("HEAD"),cancellable=true)

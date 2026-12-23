@@ -145,6 +145,8 @@ if (providers.gradleProperty('planetTests').isPresent()) {
             if (providers.gradleProperty('planetMarsTests').isPresent()) systemProperty 'around_planet.marsTests', 'true'
             if (providers.gradleProperty('planetCreateNuclearTests').isPresent()) systemProperty 'around_planet.createNuclearTests', 'true'
             if (providers.gradleProperty('planetShieldTests').isPresent()) systemProperty 'around_planet.shieldTests', 'true'
+            if (providers.gradleProperty('planetDistributorMassTests').isPresent()) systemProperty 'around_planet.distributorMassTests', 'true'
+
             if (providers.gradleProperty('planetSleepTests').isPresent()) systemProperty 'around_planet.sleepTests', 'true'
             if (providers.gradleProperty('planetRadiationTests').isPresent()) systemProperty 'around_planet.radiationTests', 'true'
             if (providers.gradleProperty('planetPetrochemTests').isPresent()) systemProperty 'around_planet.petrochemTests', 'true'

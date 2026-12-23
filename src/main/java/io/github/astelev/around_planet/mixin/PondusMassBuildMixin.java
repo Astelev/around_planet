@@ -39,4 +39,14 @@ public abstract class PondusMassBuildMixin {
             @Local(argsOnly=true) BlockGetter level, @Local BlockPos.MutableBlockPos pos) {
         return PondusMassCompatibility.multiblock(level, pos) ? new Vector3d(.5, .5, .5) : offset;
     }
+    // Horizontal vessels use a smoke-clipping collision shape whose midpoint is above .5.
+    // Contents must use the same cell centers during incremental updates as during a rebuild.
+    @ModifyArg(method="addBlockMass", at=@At(value="INVOKE",
+            target="Lorg/joml/Vector3d;add(Lorg/joml/Vector3dc;)Lorg/joml/Vector3d;", ordinal=0),
+            index=0, require=1, allow=1)
+    private Vector3dc around_planet$incrementalCellCenter(Vector3dc offset,
+            @Local(argsOnly=true) BlockGetter level, @Local(argsOnly=true) BlockPos pos) {
+        return PondusMassCompatibility.multiblock(level, pos) ? new Vector3d(.5, .5, .5) : offset;
+    }
+
 }
