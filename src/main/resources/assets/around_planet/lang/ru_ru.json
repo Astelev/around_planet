@@ -400,5 +400,6 @@
   "around_planet.gimbal.port.2": "Рыскание −",
   "around_planet.gimbal.port.3": "Рыскание +",
   "around_planet.turbopump.flow": "Перекачка: %s / %s мБ/с",
-  "around_planet.turbopump.contents": "Основной: %s мБ | второй: %s мБ"
+  "around_planet.turbopump.contents": "Основной: %s мБ | второй: %s мБ",
+  "around_planet.engine_links.title": "Управление двигателем"
 }

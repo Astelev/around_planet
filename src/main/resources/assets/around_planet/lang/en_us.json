@@ -400,5 +400,6 @@
   "around_planet.gimbal.port.2": "Yaw −",
   "around_planet.gimbal.port.3": "Yaw +",
   "around_planet.turbopump.flow": "Pumping: %s / %s mB/s",
-  "around_planet.turbopump.contents": "Main: %s mB | oxidizer/fuel: %s mB"
+  "around_planet.turbopump.contents": "Main: %s mB | oxidizer/fuel: %s mB",
+  "around_planet.engine_links.title": "Engine controls"
 }

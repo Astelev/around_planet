@@ -32,7 +32,7 @@ public final class FuelComputerBlock extends BaseEntityBlock {
   @Override
   public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext c) {
     return defaultBlockState()
-        .setValue(HorizontalDirectionalBlock.FACING, c.getHorizontalDirection().getOpposite());
+        .setValue(HorizontalDirectionalBlock.FACING, io.github.astelev.around_planet.placement.LookPlacement.horizontal(c));
   }
 
   @Override

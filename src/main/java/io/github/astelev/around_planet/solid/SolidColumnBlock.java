@@ -15,7 +15,7 @@ public final class SolidColumnBlock extends BaseEntityBlock {
     public SolidColumnBlock(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.AXIS,Direction.Axis.Y));}
     @Override protected MapCodec<? extends BaseEntityBlock> codec(){return simpleCodec(SolidColumnBlock::new);}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(BlockStateProperties.AXIS);}
-    @Override public BlockState getStateForPlacement(BlockPlaceContext c){return defaultBlockState().setValue(BlockStateProperties.AXIS,c.getClickedFace().getAxis());}
+    @Override public BlockState getStateForPlacement(BlockPlaceContext c){return defaultBlockState().setValue(BlockStateProperties.AXIS,io.github.astelev.around_planet.placement.LookPlacement.facing(c).getAxis());}
     @Override protected BlockState rotate(BlockState s,Rotation r){return s.setValue(BlockStateProperties.AXIS,r.rotate(Direction.get(Direction.AxisDirection.POSITIVE,s.getValue(BlockStateProperties.AXIS))).getAxis());}
     @Override protected RenderShape getRenderShape(BlockState s){return RenderShape.MODEL;}
     @Override public BlockEntity newBlockEntity(BlockPos p,BlockState s){return new SolidColumnBlockEntity(p,s);}

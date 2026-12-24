@@ -31,7 +31,7 @@ public final class ManufacturingBlock extends BaseEntityBlock {
   @Override
   public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext c) {
     return defaultBlockState()
-        .setValue(BlockStateProperties.HORIZONTAL_FACING, c.getHorizontalDirection().getOpposite());
+        .setValue(BlockStateProperties.HORIZONTAL_FACING, io.github.astelev.around_planet.placement.LookPlacement.horizontal(c));
   }
 
   @Override

@@ -1,3 +1,5 @@
+Обновление alpha.144: [установка по взгляду, 24 ориентации турбонасоса и частотные слоты Create](docs/placement-and-engine-links.md).
+
 Обновление alpha.143: [поворотное сопло, орбитальный незеритовый корпус и турбонасос](docs/gimballed-engine-and-turbopump.md).
 
 Обновление alpha.142: [исправление сухой массы распределителя RSU и учёта горизонтальных баков Create Connected](docs/rsu-and-horizontal-tank-mass.md).
