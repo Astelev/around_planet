@@ -39,6 +39,7 @@ public final class AroundPlanet {
         io.github.astelev.around_planet.sensor.OrbitalSensorRegistry.register(bus);
         io.github.astelev.around_planet.fuelcomputer.FuelComputerRegistry.register(bus);
         io.github.astelev.around_planet.propulsion.PropulsionRegistry.register(bus);
+        if(net.neoforged.fml.ModList.get().isLoaded("create"))io.github.astelev.around_planet.turbopump.TurbopumpRegistry.register(bus);
         io.github.astelev.around_planet.fuel.CryogenicFluids.register(bus);
         io.github.astelev.around_planet.fuel.LiquefactionRegistry.register(bus);
         io.github.astelev.around_planet.gas.GasRecipeRegistry.register(bus);

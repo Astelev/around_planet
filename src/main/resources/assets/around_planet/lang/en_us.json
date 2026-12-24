@@ -392,5 +392,13 @@
   "around_planet.sleep.advanced": "Advanced orbital time by %s seconds",
   "death.attack.around_planet.radiation": "%1$s died from radiation",
   "death.attack.around_planet.radiation.player": "%1$s died from radiation while fighting %2$s",
-  "around_planet.sleep.limited": "Sleep interrupted: %s"
+  "around_planet.sleep.limited": "Sleep interrupted: %s",
+  "block.around_planet.gimballed_rocket_engine": "Gimballed Liquid Rocket Engine",
+  "block.around_planet.turbopump": "Fuel Turbopump",
+  "around_planet.gimbal.port.0": "Pitch +",
+  "around_planet.gimbal.port.1": "Pitch −",
+  "around_planet.gimbal.port.2": "Yaw −",
+  "around_planet.gimbal.port.3": "Yaw +",
+  "around_planet.turbopump.flow": "Pumping: %s / %s mB/s",
+  "around_planet.turbopump.contents": "Main: %s mB | oxidizer/fuel: %s mB"
 }

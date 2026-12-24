@@ -36,7 +36,7 @@ public final class FuelComputerItem extends BlockItem {
     if (be == null || be.getLevel() == null) return false;
     if (be instanceof io.github.astelev.around_planet.propulsion.PropulsionBlockEntity engine)
       return switch (engine.kind()) {
-        case LIQUID, THERMAL, SOLID -> true;
+        case LIQUID, GIMBAL, THERMAL, SOLID -> true;
         default -> false;
       };
     return be instanceof io.github.astelev.around_planet.solid.SolidColumnBlockEntity

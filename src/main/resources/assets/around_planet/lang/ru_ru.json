@@ -392,5 +392,13 @@
   "around_planet.sleep.advanced": "Орбитальное время перемотано на %s с",
   "death.attack.around_planet.radiation": "%1$s погиб от радиации",
   "death.attack.around_planet.radiation.player": "%1$s погиб от радиации, сражаясь с %2$s",
-  "around_planet.sleep.limited": "Сон прерван: %s"
+  "around_planet.sleep.limited": "Сон прерван: %s",
+  "block.around_planet.gimballed_rocket_engine": "Жидкостный двигатель с поворотным соплом",
+  "block.around_planet.turbopump": "Топливный турбонасос",
+  "around_planet.gimbal.port.0": "Тангаж +",
+  "around_planet.gimbal.port.1": "Тангаж −",
+  "around_planet.gimbal.port.2": "Рыскание −",
+  "around_planet.gimbal.port.3": "Рыскание +",
+  "around_planet.turbopump.flow": "Перекачка: %s / %s мБ/с",
+  "around_planet.turbopump.contents": "Основной: %s мБ | второй: %s мБ"
 }

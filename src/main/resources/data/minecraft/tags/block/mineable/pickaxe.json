@@ -43,6 +43,8 @@
     "around_planet:martian_uranium_ore",
     "around_planet:nuclear_fuel_rod",
     "around_planet:dosimeter",
-    "around_planet:fuel_computer"
+    "around_planet:fuel_computer",
+    "around_planet:gimballed_rocket_engine",
+    "around_planet:turbopump"
   ]
 }

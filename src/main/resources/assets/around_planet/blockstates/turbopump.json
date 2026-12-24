@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "around_planet:block/turbopump"
+    },
+    "facing=south": {
+      "model": "around_planet:block/turbopump",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "around_planet:block/turbopump",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "around_planet:block/turbopump",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "around_planet:block/turbopump",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "around_planet:block/turbopump",
+      "x": 90
+    }
+  }
+}

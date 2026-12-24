@@ -21,12 +21,13 @@
             "corrosion_resistance": 0.95
           },
           "color": 6444637,
-          "environment": "ground"
+          "environment": "orbit"
         }
       }
     }
   ],
   "processingTime": 180,
   "energy_per_tick": 60,
-  "orbital_processing_ticks": 135
+  "orbital_processing_ticks": 135,
+  "environment": "orbit"
 }

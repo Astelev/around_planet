@@ -1,0 +1,6 @@
+{
+  "selector": "around_planet:gimballed_rocket_engine",
+  "properties": {
+    "sable:mass": 240
+  }
+}

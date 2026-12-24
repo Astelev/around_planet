@@ -22,7 +22,7 @@ public final class PropulsionPhysics {
             }else{
                 var impulse=new Vector3d();for(int i=0;i<(be.kind()==PropulsionRegistry.Kind.RSU?4:1);i++){double amount=(be.massFlowEngine()||be.kind()==PropulsionRegistry.Kind.SOLID)?be.burn(dt):PropulsionMath.impulse(be.thrust(),be.signal(i),dt)*(be.kind()==PropulsionRegistry.Kind.RSU?powers.getOrDefault(be,0.0):1);if(amount==0)continue;var d=be.direction(i);impulse.add(d.x()*amount,d.y()*amount,d.z()*amount);}
                 if(impulse.lengthSquared()==0)continue;
-                var p=be.getBlockPos();var point=new Vector3d(p.getX()+.5,p.getY()+.5,p.getZ()+.5);if(be.kind()==PropulsionRegistry.Kind.RSU){var normal=be.getBlockState().getValue(io.github.astelev.around_planet.sensor.OrbitalSensorBlock.FACING);point.add(-.375*normal.getStepX(),-.375*normal.getStepY(),-.375*normal.getStepZ());}var torque=point.sub(mass.getCenterOfMass()).cross(impulse);
+                var p=be.getBlockPos();var point=new Vector3d(p.getX()+.5,p.getY()+.5,p.getZ()+.5);if(be.kind()==PropulsionRegistry.Kind.GIMBAL){var axis=be.nominalDirection();point.add(axis.x()*GimbalMath.PIVOT,axis.y()*GimbalMath.PIVOT,axis.z()*GimbalMath.PIVOT);}if(be.kind()==PropulsionRegistry.Kind.RSU){var normal=be.getBlockState().getValue(io.github.astelev.around_planet.sensor.OrbitalSensorBlock.FACING);point.add(-.375*normal.getStepX(),-.375*normal.getStepY(),-.375*normal.getStepZ());}var torque=point.sub(mass.getCenterOfMass()).cross(impulse);
                 var dv=q.transform(new Vector3d(impulse).mul(mass.getInverseMass()));var dw=q.transform(mass.getInverseInertiaTensor().transform(torque,new Vector3d()));
                 pipe.addLinearAndAngularVelocity(ship,dv,dw);
             }

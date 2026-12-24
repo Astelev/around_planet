@@ -40,7 +40,7 @@ public final class FuelComputerShips {
       if (Sable.HELPER.getContaining(level, p) != ship)
         return FuelComputerBlockEntity.status("different_ship");
       if (be instanceof PropulsionBlockEntity motor) {
-        if (motor.kind() != PropulsionRegistry.Kind.LIQUID
+        if (!motor.liquidEngine()
             && motor.kind() != PropulsionRegistry.Kind.THERMAL
             && motor.kind() != PropulsionRegistry.Kind.SOLID)
           return FuelComputerBlockEntity.status("unsupported");
@@ -54,8 +54,8 @@ public final class FuelComputerShips {
       sources.put(be.getBlockPos(), be);
     }
     if (motors.isEmpty()) return FuelComputerBlockEntity.status("no_engines");
-    var heading = motors.getFirst().direction(0);
-    if (motors.stream().anyMatch(e -> e.direction(0).dot(heading) < .999))
+    var heading = motors.getFirst().nominalDirection();
+    if (motors.stream().anyMatch(e -> e.nominalDirection().dot(heading) < .999))
       return FuelComputerBlockEntity.status("directions");
     // Solid motor columns are physically constrained, unlike the explicitly selected fluid supply.
     var solidKeys = new IdentityHashMap<PropulsionBlockEntity, Map<String, Double>>();
@@ -99,7 +99,7 @@ public final class FuelComputerShips {
         continue;
       }
       if (be instanceof PropulsionBlockEntity motor
-          && motor.kind() == PropulsionRegistry.Kind.LIQUID) {
+          && motor.liquidEngine()) {
         add(
             supply,
             volumes,
@@ -151,7 +151,7 @@ public final class FuelComputerShips {
     var plans = new ArrayList<DeltaV.Engine>();
     for (var engine : motors)
       switch (engine.kind()) {
-        case LIQUID -> {
+        case LIQUID, GIMBAL -> {
           String h = key(CryogenicFluids.HYDROGEN.get()), o = key(CryogenicFluids.OXYGEN.get());
           double densityH =
               supply.getOrDefault(h, 0d) / Math.max(1e-12, volumes.getOrDefault(h, 0d));
