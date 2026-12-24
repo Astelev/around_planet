@@ -1,0 +1,40 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "pattern": [
+    " A ",
+    "LHL",
+    "CRC"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:lightning_rod"
+    },
+    "L": {
+      "item": "create:redstone_link"
+    },
+    "H": {
+      "type": "around_planet:qualified_part",
+      "part": "precision_housing",
+      "minimum": {
+        "load_capacity": 0.5
+      }
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "around_planet:radio_relay",
+    "count": 1
+  }
+}

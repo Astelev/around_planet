@@ -45,6 +45,7 @@
     "around_planet:dosimeter",
     "around_planet:fuel_computer",
     "around_planet:gimballed_rocket_engine",
-    "around_planet:turbopump"
+    "around_planet:turbopump",
+    "around_planet:radio_relay"
   ]
 }

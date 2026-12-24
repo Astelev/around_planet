@@ -401,5 +401,14 @@
   "around_planet.gimbal.port.3": "Yaw +",
   "around_planet.turbopump.flow": "Pumping: %s / %s mB/s",
   "around_planet.turbopump.contents": "Main: %s mB | oxidizer/fuel: %s mB",
-  "around_planet.engine_links.title": "Engine controls"
+  "around_planet.engine_links.title": "Engine controls",
+  "block.around_planet.radio_relay": "Radio Relay",
+  "around_planet.radio.name": "Marker name",
+  "around_planet.radio.range": "Range",
+  "around_planet.radio.hidden": "Hidden",
+  "around_planet.radio.map_list": "Radio relays",
+  "around_planet.radio.no_markers": "No visible relays recorded yet",
+  "around_planet.radio.last_known": "* — last known position; chunk unloaded",
+  "around_planet.radio.range_help": "Covers selected frequencies within %s blocks. Maximum radio range: %s blocks.",
+  "around_planet.radio.hidden_help": "Hides the map beacon. Radio communication remains active."
 }

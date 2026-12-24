@@ -39,7 +39,7 @@ public final class AroundPlanet {
         io.github.astelev.around_planet.sensor.OrbitalSensorRegistry.register(bus);
         io.github.astelev.around_planet.fuelcomputer.FuelComputerRegistry.register(bus);
         io.github.astelev.around_planet.propulsion.PropulsionRegistry.register(bus);
-        if(net.neoforged.fml.ModList.get().isLoaded("create")){io.github.astelev.around_planet.turbopump.TurbopumpRegistry.register(bus);io.github.astelev.around_planet.compat.links.EngineLinkRegistry.register(bus);}
+        if(net.neoforged.fml.ModList.get().isLoaded("create")){io.github.astelev.around_planet.turbopump.TurbopumpRegistry.register(bus);io.github.astelev.around_planet.compat.links.EngineLinkRegistry.register(bus);io.github.astelev.around_planet.radio.RadioRegistry.register(bus);}
         io.github.astelev.around_planet.fuel.CryogenicFluids.register(bus);
         io.github.astelev.around_planet.fuel.LiquefactionRegistry.register(bus);
         io.github.astelev.around_planet.gas.GasRecipeRegistry.register(bus);
@@ -49,6 +49,7 @@ public final class AroundPlanet {
         io.github.astelev.around_planet.mars.MarsRegistry.register(bus);
         io.github.astelev.around_planet.thermal.ThermalRegistry.register(bus);
         io.github.astelev.around_planet.nuclear.NuclearRegistry.register(bus);
+        container.registerConfig(ModConfig.Type.SERVER,io.github.astelev.around_planet.radio.RadioConfig.SPEC,"around_planet-radio.toml");
         container.registerConfig(ModConfig.Type.SERVER, io.github.astelev.around_planet.thermal.ThermalConfig.SPEC,"around_planet-thermal.toml");
         if(net.neoforged.fml.ModList.get().isLoaded("create"))io.github.astelev.around_planet.intake.AtmosphericIntakeRegistry.register(bus);
         io.github.astelev.around_planet.manufacturing.ManufacturingRegistry.register(bus);
@@ -56,6 +57,7 @@ public final class AroundPlanet {
         bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event)->event.enqueueWork(io.github.astelev.around_planet.mars.DeshMassDefaults::register));
         bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event)->event.enqueueWork(io.github.astelev.around_planet.fuel.FuelMassBridge::registerDefaults));
         bus.addListener(io.github.astelev.around_planet.network.PropulsionPayload::register);
+        bus.addListener(io.github.astelev.around_planet.radio.RadioPayload::register);
         bus.addListener(io.github.astelev.around_planet.network.OrbitalSensorPayload::register);
         if(net.neoforged.fml.ModList.get().isLoaded("sable")){io.github.astelev.around_planet.compat.SpaceRendezvous.init();io.github.astelev.around_planet.compat.ShipLoaderBridge.init();}
         if(net.neoforged.fml.ModList.get().isLoaded("sable")&&net.neoforged.fml.ModList.get().isLoaded("dimensional_sable"))io.github.astelev.around_planet.compat.DimensionalTransfers.init();

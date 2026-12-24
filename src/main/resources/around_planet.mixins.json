@@ -105,7 +105,8 @@
     "NuclearMixerSpeedMixin",
     "NuclearRodCraftAgeMixin",
     "CreateNuclearThermalMixin",
-    "PlanetPlayerDayMixin"
+    "PlanetPlayerDayMixin",
+    "RadioLinkNetworkMixin"
   ],
   "injectors": {
     "defaultRequire": 1

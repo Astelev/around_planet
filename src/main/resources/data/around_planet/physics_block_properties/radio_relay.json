@@ -1,0 +1,6 @@
+{
+  "selector": "around_planet:radio_relay",
+  "properties": {
+    "sable:mass": 8
+  }
+}

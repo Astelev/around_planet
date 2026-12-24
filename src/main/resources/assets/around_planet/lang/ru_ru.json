@@ -401,5 +401,14 @@
   "around_planet.gimbal.port.3": "Рыскание +",
   "around_planet.turbopump.flow": "Перекачка: %s / %s мБ/с",
   "around_planet.turbopump.contents": "Основной: %s мБ | второй: %s мБ",
-  "around_planet.engine_links.title": "Управление двигателем"
+  "around_planet.engine_links.title": "Управление двигателем",
+  "block.around_planet.radio_relay": "Радиоретранслятор",
+  "around_planet.radio.name": "Название метки",
+  "around_planet.radio.range": "Дальность",
+  "around_planet.radio.hidden": "Скрытый",
+  "around_planet.radio.map_list": "Ретрансляторы",
+  "around_planet.radio.no_markers": "Видимых ретрансляторов пока нет",
+  "around_planet.radio.last_known": "* — последняя известная позиция; чанк не загружен",
+  "around_planet.radio.range_help": "Подключает выбранные частоты в радиусе %s блоков. Максимальная дальность: %s блоков.",
+  "around_planet.radio.hidden_help": "Скрывает метку на карте. Радиосвязь продолжает работать."
 }
