@@ -14,7 +14,23 @@ public final class DeltaV {
 
   public static Result calculate(
       double wetMass, Map<String, Double> supplies, List<Engine> engines) {
+    return integrate(wetMass, supplies, engines, Double.POSITIVE_INFINITY);
+  }
+
+  public record BurnPlan(Result result, boolean reachable) {}
+
+  public static BurnPlan forDeltaV(
+      double wetMass, Map<String, Double> supplies, List<Engine> engines, double requested) {
+    if (!Double.isFinite(requested) || requested < 0 || !Double.isFinite(wetMass) || wetMass <= 0)
+      return new BurnPlan(new Result(0, 0, Math.max(0, wetMass), 0), false);
+    var result = integrate(wetMass, supplies, engines, requested);
+    return new BurnPlan(result, Double.isFinite(result.dv()) && result.dv() >= requested);
+  }
+
+  private static Result integrate(
+      double wetMass, Map<String, Double> supplies, List<Engine> engines, double requested) {
     if (!Double.isFinite(wetMass) || wetMass <= 0) return new Result(0, 0, 0, 0);
+    if (requested == 0) return new Result(0, 0, wetMass, 0);
     var fuel = new TreeMap<String, Double>();
     supplies.forEach(
         (key, mass) -> {
@@ -65,7 +81,17 @@ public final class DeltaV {
       double used = flow * duration;
       // Refuse inconsistent mass accounting instead of reporting an infinite/fictional reserve.
       if (used >= mass) return new Result(Double.NaN, wetMass - mass, mass, seconds);
-      dv += force / flow * Math.log1p(used / (mass - used));
+      double exhaust = force / flow;
+      double phaseDv = exhaust * Math.log1p(used / (mass - used));
+      if (requested - dv <= phaseDv + 1e-10) {
+        double partialFuel = Math.min(used, mass * -Math.expm1(-(requested - dv) / exhaust));
+        return new Result(
+            requested,
+            wetMass - mass + partialFuel,
+            mass - partialFuel,
+            seconds + partialFuel / flow);
+      }
+      dv += phaseDv;
       mass -= used;
       seconds += duration;
       final double elapsed = duration;

@@ -184,6 +184,7 @@ if (providers.gradleProperty('planetClientSmoke').isPresent()) {
     sourceSets {
         planetClientSmoke {
             if (project.providers.gradleProperty('planetDh341Smoke').isPresent()) java.include('**/SeamVisualSmoke.java','**/DhSeamFixture.java','**/DhSeamGpuRegression.java','**/DhProgressiveSmoke.java')
+            else if (project.providers.gradleProperty('planetRecoverySmoke').isPresent()) java.include('**/RecoveryClientSmoke.java')
             else if (project.providers.gradleProperty('planetFuelSelectionSmoke').isPresent()) java.include('**/FuelSelectionClientSmoke.java')
             else if (project.providers.gradleProperty('planetThermalThrustSmoke').isPresent()) java.include('**/ThermalThrustClientSmoke.java')
             else if (project.providers.gradleProperty('planetNuclearSmoke').isPresent()) java.include('**/NuclearClientSmoke.java')
@@ -233,8 +234,10 @@ if (providers.gradleProperty('planetClientSmoke').isPresent()) {
     }
     neoForge.mods.named(mod_id) { sourceSet(sourceSets.planetClientSmoke) }
     neoForge.runs.named('client') {
+        if (providers.gradleProperty('planetClientRunDir').isPresent()) gameDirectory = project.file(providers.gradleProperty('planetClientRunDir').get())
         programArguments.addAll('--quickPlaySingleplayer', providers.gradleProperty('quickPlayWorld').getOrElse('around-ew-smoke'))
         jvmArguments.add('-Xmx3G')
+        if (providers.gradleProperty('planetRecoverySmoke').isPresent()) jvmArguments.add('-Daround_planet.recoverySmoke=true')
         if (providers.gradleProperty('planetFuelSelectionSmoke').isPresent()) jvmArguments.add('-Daround_planet.fuelSelectionSmoke=true')
         if (providers.gradleProperty('planetShipLoaderReload').isPresent()) jvmArguments.add('-Daround_planet.shipLoaderReload=true')
         if (providers.gradleProperty('planetMoonCompatSmoke').isPresent()) jvmArguments.add('-Daround_planet.moonCompatSmoke=true')

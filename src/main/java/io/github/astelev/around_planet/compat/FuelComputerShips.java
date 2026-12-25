@@ -98,8 +98,7 @@ public final class FuelComputerShips {
             column.fuel() * SolidMassBridge.kgPerPortion(column));
         continue;
       }
-      if (be instanceof PropulsionBlockEntity motor
-          && motor.liquidEngine()) {
+      if (be instanceof PropulsionBlockEntity motor && motor.liquidEngine()) {
         add(
             supply,
             volumes,
@@ -209,6 +208,12 @@ public final class FuelComputerShips {
     report.putDouble("FinalMass", result.remainingMass());
     report.putDouble("DeltaV", result.dv());
     report.putDouble("BurnSeconds", result.seconds());
+    var requested = DeltaV.forDeltaV(wet, supply, plans, computer.requestedDeltaV());
+    report.putDouble("RequestedDeltaV", computer.requestedDeltaV());
+    report.putBoolean("RequestedReachable", requested.reachable());
+    report.putDouble("RequestedBurnSeconds", requested.result().seconds());
+    report.putDouble("RequestedBurnedMass", requested.result().burned());
+    report.putDouble("RequestedEndMass", requested.result().remainingMass());
     report.putDouble("Hydrogen", volumes.getOrDefault(key(CryogenicFluids.HYDROGEN.get()), 0d));
     report.putDouble("Oxygen", volumes.getOrDefault(key(CryogenicFluids.OXYGEN.get()), 0d));
     report.putInt("Tanks", tanks);

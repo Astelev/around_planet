@@ -12,6 +12,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class FuelComputerBlockEntity extends BlockEntity {
   private List<BlockPos> offsets = List.of();
   private double temperature = 2000;
+  private double requestedDeltaV;
+
   public CompoundTag report = new CompoundTag();
 
   public FuelComputerBlockEntity(BlockPos p, BlockState s) {
@@ -34,6 +36,10 @@ public final class FuelComputerBlockEntity extends BlockEntity {
 
   public int linkCount() {
     return offsets.size();
+  }
+
+  public double requestedDeltaV() {
+    return requestedDeltaV;
   }
 
   public double temperature() {
@@ -63,7 +69,17 @@ public final class FuelComputerBlockEntity extends BlockEntity {
   }
 
   public boolean configure(double value) {
-    if (!Double.isFinite(value) || value < 23 || value > 100000) return false;
+    return configure(value, requestedDeltaV);
+  }
+
+  public boolean configure(double value, double requested) {
+    if (!Double.isFinite(value)
+        || value < 23
+        || value > 100000
+        || !Double.isFinite(requested)
+        || requested < 0
+        || requested > 10000000) return false;
+    requestedDeltaV = requested;
     temperature = value;
     setChanged();
     calculate();
@@ -94,6 +110,7 @@ public final class FuelComputerBlockEntity extends BlockEntity {
     super.saveAdditional(n, r);
     n.putLongArray("FuelLinks", offsets.stream().mapToLong(BlockPos::asLong).toArray());
     n.putDouble("CalculationTemperature", temperature);
+    n.putDouble("RequestedDeltaV", requestedDeltaV);
     n.put("FuelReport", report.copy());
   }
 
@@ -108,6 +125,8 @@ public final class FuelComputerBlockEntity extends BlockEntity {
             .toList();
     double t = n.contains("CalculationTemperature") ? n.getDouble("CalculationTemperature") : 2000;
     temperature = Double.isFinite(t) ? Math.clamp(t, 23, 100000) : 2000;
+    double requested = n.getDouble("RequestedDeltaV");
+    requestedDeltaV = Double.isFinite(requested) ? Math.clamp(requested, 0, 10000000) : 0;
     report = n.getCompound("FuelReport").copy();
   }
 

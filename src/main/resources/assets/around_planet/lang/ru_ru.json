@@ -410,5 +410,10 @@
   "around_planet.radio.no_markers": "Видимых ретрансляторов пока нет",
   "around_planet.radio.last_known": "* — последняя известная позиция; чанк не загружен",
   "around_planet.radio.range_help": "Подключает выбранные частоты в радиусе %s блоков. Максимальная дальность: %s блоков.",
-  "around_planet.radio.hidden_help": "Скрывает метку на карте. Радиосвязь продолжает работать."
+  "around_planet.radio.hidden_help": "Скрывает метку на карте. Радиосвязь продолжает работать.",
+  "around_planet.fuel_computer.requested": "Нужная Δv, м/с",
+  "around_planet.fuel_computer.temperature_short": "Температура, °C",
+  "around_planet.fuel_computer.requested_time": "Импульс Δv %s м/с: %s с",
+  "around_planet.fuel_computer.requested_fuel": "Топливо: %s кг; масса: %s кг",
+  "around_planet.fuel_computer.unreachable": "Недостаточно топлива для Δv %s м/с."
 }

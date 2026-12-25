@@ -11,7 +11,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 public final class FuelComputerScreen extends Screen {
   private final FuelComputerBlockEntity be;
-  private EditBox temperature;
+  private EditBox temperature, requested;
   private int left, top, panelWidth, panelHeight;
 
   public FuelComputerScreen(FuelComputerBlockEntity be) {
@@ -41,13 +41,29 @@ public final class FuelComputerScreen extends Screen {
         temperature == null
             ? String.format(Locale.ROOT, "%.1f", be.temperature())
             : temperature.getValue();
-    temperature =
+    var oldRequested =
+        requested == null
+            ? String.format(Locale.ROOT, "%.1f", be.requestedDeltaV())
+            : requested.getValue();
+    int fieldWidth = (panelWidth - 36) / 2;
+    requested =
         addRenderableWidget(
             new EditBox(
                 font,
                 left + 12,
                 top + panelHeight - 70,
-                panelWidth - 116,
+                fieldWidth,
+                20,
+                Component.translatable("around_planet.fuel_computer.requested")));
+    requested.setMaxLength(12);
+    requested.setValue(oldRequested);
+    temperature =
+        addRenderableWidget(
+            new EditBox(
+                font,
+                left + 24 + fieldWidth,
+                top + panelHeight - 70,
+                fieldWidth,
                 20,
                 Component.translatable("around_planet.fuel_computer.temperature")));
     temperature.setMaxLength(12);
@@ -58,17 +74,35 @@ public final class FuelComputerScreen extends Screen {
                 b -> {
                   try {
                     double value = Double.parseDouble(temperature.getValue());
-                    if (Double.isFinite(value) && value >= 23 && value <= 100000)
-                      PacketDistributor.sendToServer(
-                          new FuelComputerPayload(be.getBlockPos(), value));
+                    double goal = Double.parseDouble(requested.getValue());
+                    if (Double.isFinite(value)
+                        && value >= 23
+                        && value <= 100000
+                        && Double.isFinite(goal)
+                        && goal >= 0
+                        && goal <= 10000000) {
+                      if (minecraft.getConnection() != null
+                          && minecraft.getConnection().hasChannel(FuelComputerPayload.Plan.TYPE))
+                        PacketDistributor.sendToServer(
+                            new FuelComputerPayload.Plan(be.getBlockPos(), value, goal));
+                      else
+                        PacketDistributor.sendToServer(
+                            new FuelComputerPayload(be.getBlockPos(), value));
+                    }
                   } catch (NumberFormatException ignored) {
                   }
                 })
-            .bounds(left + panelWidth - 98, top + panelHeight - 70, 86, 20)
+            .bounds(left + 12, top + panelHeight - 26, fieldWidth, 18)
+            .build());
+    addRenderableWidget(
+        Button.builder(Component.literal("?"), b -> {})
+            .bounds(left + panelWidth - 24, top + 5, 16, 16)
+            .tooltip(
+                Tooltip.create(Component.translatable("around_planet.fuel_computer.assumptions")))
             .build());
     addRenderableWidget(
         Button.builder(Component.translatable("gui.done"), b -> onClose())
-            .bounds(left + 12, top + panelHeight - 26, panelWidth - 24, 18)
+            .bounds(left + 24 + fieldWidth, top + panelHeight - 26, fieldWidth, 18)
             .build());
   }
 
@@ -140,17 +174,40 @@ public final class FuelComputerScreen extends Screen {
           top + 31,
           panelWidth - 24,
           0xFFD58C);
-    if (panelHeight >= 250) {
-      g.drawWordWrap(
-          font,
-          Component.translatable("around_planet.fuel_computer.assumptions"),
-          left + 12,
-          top + 111,
-          panelWidth - 24,
-          0x8FA6AB);
-      line(g, 153, "links", be.linkCount());
+    if (status.equals("ready") && report.contains("RequestedReachable")) {
+      if (report.getBoolean("RequestedReachable")) {
+        line(
+            g,
+            111,
+            "requested_time",
+            number(report.getDouble("RequestedDeltaV")),
+            number(report.getDouble("RequestedBurnSeconds")));
+        line(
+            g,
+            126,
+            "requested_fuel",
+            number(report.getDouble("RequestedBurnedMass")),
+            number(report.getDouble("RequestedEndMass")));
+      } else {
+        g.drawWordWrap(
+            font,
+            Component.translatable(
+                "around_planet.fuel_computer.unreachable",
+                number(report.getDouble("RequestedDeltaV"))),
+            left + 12,
+            top + 111,
+            panelWidth - 24,
+            0xFFD58C);
+      }
     }
-    line(g, panelHeight - 85, "temperature");
+    if (panelHeight >= 250) line(g, 151, "links", be.linkCount());
+    line(g, panelHeight - 85, "requested");
+    g.drawString(
+        font,
+        Component.translatable("around_planet.fuel_computer.temperature_short"),
+        left + 24 + (panelWidth - 36) / 2,
+        top + panelHeight - 85,
+        0xC4D8DD);
     line(g, panelHeight - 44, "temperature_used", number(be.temperature()));
     super.render(g, mx, my, dt);
   }

@@ -67,4 +67,13 @@ public final class PlacementControlGameTests {
    for(var r:Rotation.values()){var changed=block.rotate(state,r);h.assertTrue(changed.getValue(TurbopumpBlock.FACING)==r.rotate(f)&&TurbopumpBlock.auxiliary(changed)==r.rotate(aux),"Rotated blueprint changed relative pump ports");}
    for(var m:Mirror.values()){var changed=block.mirror(state,m);h.assertTrue(changed.getValue(TurbopumpBlock.FACING)==m.mirror(f)&&TurbopumpBlock.auxiliary(changed)==m.mirror(aux),"Mirrored blueprint changed relative pump ports");}
   }h.succeed();}
+ @GameTest(template="empty",templateNamespace="around_planet",batch="relayPlacement",timeoutTicks=120)
+ public static void relayFacesAgainstViewAndSneakReverses(GameTestHelper h) {
+  var player=h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+  var p=h.absolutePos(new BlockPos(3,3,3));var block=io.github.astelev.around_planet.radio.RadioRegistry.BLOCK.get();
+  try {for(var d:Direction.values())for(boolean shift:new boolean[]{false,true})
+   h.assertTrue(block.getStateForPlacement(context(h,player,p,block,d,shift)).getValue(BlockStateProperties.FACING)==(shift?d:d.getOpposite()),"Relay placement direction incorrect");h.succeed();
+  }finally{h.getLevel().removeBlock(p.below(),false);}
+ }
+
 }

@@ -410,5 +410,10 @@
   "around_planet.radio.no_markers": "No visible relays recorded yet",
   "around_planet.radio.last_known": "* — last known position; chunk unloaded",
   "around_planet.radio.range_help": "Covers selected frequencies within %s blocks. Maximum radio range: %s blocks.",
-  "around_planet.radio.hidden_help": "Hides the map beacon. Radio communication remains active."
+  "around_planet.radio.hidden_help": "Hides the map beacon. Radio communication remains active.",
+  "around_planet.fuel_computer.requested": "Requested Δv, m/s",
+  "around_planet.fuel_computer.temperature_short": "Temperature, °C",
+  "around_planet.fuel_computer.requested_time": "Burn for Δv %s m/s: %s s",
+  "around_planet.fuel_computer.requested_fuel": "Fuel: %s kg; end mass: %s kg",
+  "around_planet.fuel_computer.unreachable": "Insufficient fuel for Δv %s m/s."
 }

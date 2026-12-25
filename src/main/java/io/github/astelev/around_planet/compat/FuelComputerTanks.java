@@ -29,28 +29,35 @@ public final class FuelComputerTanks {
     var root = root(be);
     if (root == null) return null;
     int width = 1, height = 1;
+    var axis = net.minecraft.core.Direction.Axis.Y;
     if (root instanceof com.simibubi.create.content.fluids.tank.FluidTankBlockEntity tank) {
       width = tank.getWidth();
       height = tank.getHeight();
+      axis = tank.getMainConnectionAxis();
     } else if (root instanceof io.github.astelev.around_planet.gas.PressureTankBlockEntity tank) {
       width = tank.getWidth();
       height = tank.getHeight();
     }
     var p = root.getBlockPos();
     return new net.minecraft.world.phys.AABB(
-        p.getX(), p.getY(), p.getZ(), p.getX() + width, p.getY() + height, p.getZ() + width);
+        p.getX(),
+        p.getY(),
+        p.getZ(),
+        p.getX() + (axis == net.minecraft.core.Direction.Axis.X ? height : width),
+        p.getY() + (axis == net.minecraft.core.Direction.Axis.Y ? height : width),
+        p.getZ() + (axis == net.minecraft.core.Direction.Axis.Z ? height : width));
   }
 
   public static BlockEntity controller(BlockEntity be) {
     var root = root(be);
     if (root == null) return null;
     var box = bounds(root);
-    int width = (int) box.getXsize(), height = (int) box.getYsize();
+    int sizeX = (int) box.getXsize(), sizeY = (int) box.getYsize(), sizeZ = (int) box.getZsize();
     var level = root.getLevel();
     var ship = Sable.HELPER.getContaining(level, be.getBlockPos());
-    for (int x = 0; x < width; x++)
-      for (int y = 0; y < height; y++)
-        for (int z = 0; z < width; z++) {
+    for (int x = 0; x < sizeX; x++)
+      for (int y = 0; y < sizeY; y++)
+        for (int z = 0; z < sizeZ; z++) {
           var p = root.getBlockPos().offset(x, y, z);
           if (!level.hasChunkAt(p)
               || level.getBlockEntity(p) == null

@@ -10,7 +10,7 @@ public final class RadioRelayBlock extends BaseEntityBlock {
  public RadioRelayBlock(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.FACING,Direction.UP));}
  @Override protected MapCodec<? extends BaseEntityBlock> codec(){return simpleCodec(RadioRelayBlock::new);}
  @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(BlockStateProperties.FACING);}
- @Override public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext c){return defaultBlockState().setValue(BlockStateProperties.FACING,io.github.astelev.around_planet.placement.LookPlacement.facing(c));}
+ @Override public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext c){return defaultBlockState().setValue(BlockStateProperties.FACING,io.github.astelev.around_planet.placement.LookPlacement.facing(c).getOpposite());}
  @Override protected BlockState rotate(BlockState s,Rotation r){return s.setValue(BlockStateProperties.FACING,r.rotate(s.getValue(BlockStateProperties.FACING)));}
  @Override protected BlockState mirror(BlockState s,Mirror m){return s.setValue(BlockStateProperties.FACING,m.mirror(s.getValue(BlockStateProperties.FACING)));}
  @Override protected RenderShape getRenderShape(BlockState s){return RenderShape.MODEL;}

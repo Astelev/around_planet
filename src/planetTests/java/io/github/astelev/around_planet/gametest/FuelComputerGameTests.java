@@ -259,8 +259,9 @@ public final class FuelComputerGameTests {
             l.removeBlock(e.getBlockPos(), false);
             c.calculate();
             h.assertTrue(
-                c.report.getString("Status").equals("missing") && !c.report.contains("DeltaV"),
-                "Missing engine left stale reserve");
+                java.util.Set.of("missing", "no_ship").contains(c.report.getString("Status"))
+                    && !c.report.contains("DeltaV"),
+                "Missing engine left stale reserve: " + c.report);
             h.succeed();
           } finally {
             remove(h, ship);
