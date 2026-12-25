@@ -44,7 +44,8 @@ public final class PondusMassCompatibility {
         return be != null && multiblock(be);
     }
 
-    private static boolean multiblock(BlockEntity be) {
+    public static boolean multiblock(BlockEntity be) {
+        if (be == null || !FuelMassBridge.pondus()) return false;
         try { return (boolean) Api.IS_MULTIBLOCK.invoke(null, be); }
         catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }

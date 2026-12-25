@@ -392,6 +392,7 @@ public final class FuelComputerGameTests {
             h.assertTrue(
                 Math.abs(c.report.getDouble("FuelMass") - expected) < 1e-9,
                 "Multiblock fuel counted twice");
+            assertNativeFuelMass(h, ship, c, root, root.tank);
             h.succeed();
           } finally {
             remove(h, ship);
@@ -452,5 +453,82 @@ public final class FuelComputerGameTests {
             remove(h, ship);
           }
         });
+  }
+
+  static void assertNativeFuelMass(
+      GameTestHelper h,
+      dev.ryanhcode.sable.sublevel.ServerSubLevel ship,
+      FuelComputerBlockEntity computer,
+      net.minecraft.world.level.block.entity.BlockEntity tank,
+      net.neoforged.neoforge.fluids.capability.IFluidHandler inventory) {
+    if (!FuelMassBridge.pondus()) return;
+    try {
+      var registry =
+          Class.forName("org.fractalinteractive.ci.pondus_inventory_fi.mass.MassRegistry");
+      var type =
+          Class.forName("org.fractalinteractive.ci.pondus_inventory_fi.config.BlockMassEntry");
+      var state = tank.getBlockState();
+      String id =
+          net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
+      var get =
+          registry.getMethod(
+              "getBlockMass",
+              net.minecraft.world.level.block.Block.class,
+              net.minecraft.world.level.block.state.BlockState.class);
+      var register = registry.getMethod("registerBlock", String.class, type);
+      var old = get.invoke(null, state.getBlock(), state);
+      double base = old == null ? 1 : (double) type.getMethod("getBaseMass").invoke(old);
+      var globals =
+          Class.forName("org.fractalinteractive.ci.pondus_inventory_fi.config.GlobalConfig");
+      var global = globals.getMethod("getInstance").invoke(null);
+      var fluidModifier = globals.getField("fluidMassModifier");
+      double oldFluidModifier = fluidModifier.getDouble(global);
+      try {
+        for (double coefficient : new double[] {.2, 3}) {
+          fluidModifier.setDouble(global, oldFluidModifier * (coefficient == .2 ? .75 : 2));
+          // Pondus's native multiblock path uses the raw shared fluid mass, even with an inventory
+          // coefficient.
+          register.invoke(
+              null,
+              id,
+              type.getConstructor(String.class, String.class, double.class, boolean.class)
+                  .newInstance(id, Double.toString(base), coefficient, true));
+          ship.buildMassTracker();
+          ship.updateMergedMassData(0);
+          computer.calculate();
+          double reported = computer.report.getDouble("FuelMass");
+          double wet = ship.getSelfMassTracker().getMass();
+          var snapshot = inventory.drain(Integer.MAX_VALUE, FluidAction.EXECUTE);
+          ship.buildMassTracker();
+          ship.updateMergedMassData(0);
+          double actual = wet - ship.getSelfMassTracker().getMass();
+          inventory.fill(snapshot, FluidAction.EXECUTE);
+          ship.buildMassTracker();
+          ship.updateMergedMassData(0);
+          h.assertTrue(
+              actual >= 0 && Math.abs(reported - actual) < 1e-6,
+              "Computer fuel mass differs from physical drain: inventoryMultiplier="
+                  + coefficient
+                  + " reported="
+                  + reported
+                  + " actual="
+                  + actual);
+        }
+      } finally {
+        fluidModifier.setDouble(global, oldFluidModifier);
+        register.invoke(
+            null,
+            id,
+            old == null
+                ? type.getConstructor(String.class, String.class, double.class, boolean.class)
+                    .newInstance(id, Double.toString(base), 1d, true)
+                : old);
+        ship.buildMassTracker();
+        ship.updateMergedMassData(0);
+        computer.calculate();
+      }
+    } catch (ReflectiveOperationException e) {
+      throw new AssertionError(e);
+    }
   }
 }

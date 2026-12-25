@@ -367,7 +367,7 @@
   "around_planet.fuel_computer.cleared": "Links cleared",
   "around_planet.fuel_computer.calculate": "Calculate",
   "around_planet.fuel_computer.mass": "Mass: %s → %s kg",
-  "around_planet.fuel_computer.fuel": "Burnable: %s kg; leftover propellant: %s kg",
+  "around_planet.fuel_computer.fuel": "Fuel: %s kg (burnable %s; leftover %s)",
   "around_planet.fuel_computer.hydrolox": "LH₂: %s buckets; LOX: %s buckets",
   "around_planet.fuel_computer.counts": "Tanks: %s; engines: %s; burn: %s s",
   "around_planet.fuel_computer.links": "Linked blocks: %s",

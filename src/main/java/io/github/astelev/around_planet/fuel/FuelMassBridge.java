@@ -31,11 +31,26 @@ public final class FuelMassBridge {
   double mass=dev.ryanhcode.sable.physics.config.block_properties.PhysicsBlockPropertyHelper.getMass(be.getLevel(),be.getBlockPos(),be.getBlockState());
   return Double.isFinite(mass)?Math.max(0,mass):1;
  }
- /** Read a selected tank using its own Pondus inventory multiplier, without changing its contents. */
- public static double storedKgPerMb(net.minecraft.world.level.block.entity.BlockEntity be,net.minecraft.world.level.material.Fluid fluid){
+ /** Read native fluid density without changing contents or registering missing entries. */
+ public static double storedKgPerMb(net.minecraft.world.level.block.entity.BlockEntity be,
+     net.minecraft.world.level.material.Fluid fluid) {
   if(be instanceof PropulsionBlockEntity engine)return rsuKgPerMb(engine,fluid);
-  double nominal=fluid.isSame(CryogenicFluids.HYDROGEN.get())?defaultKgPerBucket(false)/1000:fluid.isSame(CryogenicFluids.OXYGEN.get())?defaultKgPerBucket(true)/1000:Math.max(1,fluid.getFluidType().getDensity())/1_000_000.0;
-  if(!pondus())return nominal;initialize();try{var entry=fluidEntry.invoke(null,fluid);var block=blockEntry.invoke(null,be.getBlockState().getBlock(),be.getBlockState());double density=entry==null?nominal:(double)fluidMass.invoke(entry,1);double multiplier=block==null?1:(double)inventoryMultiplier.invoke(block);double mass=density*fluidModifier.getDouble(globalInstance.invoke(null))*multiplier;return Double.isFinite(mass)&&mass>0?mass:0;}catch(ReflectiveOperationException e){throw new IllegalStateException("Cannot read selected tank fluid mass",e);}
+  double nominal=fluid.isSame(CryogenicFluids.HYDROGEN.get())?defaultKgPerBucket(false)/1000
+      :fluid.isSame(CryogenicFluids.OXYGEN.get())?defaultKgPerBucket(true)/1000
+      :Math.max(1,fluid.getFluidType().getDensity())/1_000_000.0;
+  if(!pondus())return nominal;
+  initialize();
+  try {
+   var entry=fluidEntry.invoke(null,fluid);
+   var block=blockEntry.invoke(null,be.getBlockState().getBlock(),be.getBlockState());
+   double density=entry==null?0:(double)fluidMass.invoke(entry,1);
+   // Pondus distributes raw shared fluid mass for multiblocks, bypassing inventoryMultiplier.
+   double multiplier=block==null
+       ||io.github.astelev.around_planet.compat.PondusMassCompatibility.multiblock(be)
+       ?1:(double)inventoryMultiplier.invoke(block);
+   double mass=density*fluidModifier.getDouble(globalInstance.invoke(null))*multiplier;
+   return Double.isFinite(mass)&&mass>0?mass:0;
+  }catch(ReflectiveOperationException e){throw new IllegalStateException("Cannot read selected tank fluid mass",e);}
  }
  public static double mass(PropulsionBlockEntity be){if(be.kind()==PropulsionRegistry.Kind.THERMAL)return be.thermal.mass();if(be.kind()==PropulsionRegistry.Kind.DISTRIBUTOR)return be.rsuFuel.tank.isEmpty()?0:be.rsuFuel.tank.getFluidAmount()*rsuKgPerMb(be,be.rsuFuel.tank.getFluid().getFluid());return be.rocket.fuel()*kgPerMb(be,false)+be.rocket.oxidizer()*kgPerMb(be,true);}
  private FuelMassBridge(){}

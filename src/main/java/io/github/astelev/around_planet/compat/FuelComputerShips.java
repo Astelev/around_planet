@@ -223,9 +223,10 @@ public final class FuelComputerShips {
 
   private static void add(
       Map<String, Double> mass, Map<String, Double> volume, String key, double mb, double density) {
-    if (mb > 0 && Double.isFinite(mb) && density > 0 && Double.isFinite(density)) {
-      mass.merge(key, mb * density, Double::sum);
+    if (mb > 0 && Double.isFinite(mb)) {
+      // Volume is observable even when a mass configuration makes a fluid weightless.
       volume.merge(key, mb, Double::sum);
+      if (density > 0 && Double.isFinite(density)) mass.merge(key, mb * density, Double::sum);
     }
   }
 

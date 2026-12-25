@@ -150,6 +150,7 @@ public final class FuelComputerScreen extends Screen {
           g,
           62,
           "fuel",
+          number(report.getDouble("FuelMass")),
           number(report.getDouble("BurnedMass")),
           number(report.getDouble("FuelMass") - report.getDouble("BurnedMass")));
       line(

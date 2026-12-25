@@ -367,7 +367,7 @@
   "around_planet.fuel_computer.cleared": "Привязки очищены",
   "around_planet.fuel_computer.calculate": "Рассчитать",
   "around_planet.fuel_computer.mass": "Масса: %s → %s кг",
-  "around_planet.fuel_computer.fuel": "Сгорит: %s кг; останется топлива: %s кг",
+  "around_planet.fuel_computer.fuel": "Топливо: %s кг (сгорит %s; остаток %s)",
   "around_planet.fuel_computer.hydrolox": "LH₂: %s вёдер; LOX: %s вёдер",
   "around_planet.fuel_computer.counts": "Баков: %s; двигателей: %s; работа: %s с",
   "around_planet.fuel_computer.links": "Привязано блоков: %s",

@@ -36,20 +36,36 @@ public final class HorizontalFuelComputerGameTests {
     fixture(h, Direction.Axis.Z);
   }
 
+  @GameTest(
+      template = "empty",
+      templateNamespace = "around_planet",
+      batch = "fuelVerticalMass",
+      timeoutTicks = 300)
+  public static void verticalCreateFuelMassMatchesNativeDrain(GameTestHelper h) {
+    fixture(h, Direction.Axis.Y);
+  }
+
   private static void fixture(GameTestHelper h, Direction.Axis axis) {
     var level = h.getLevel();
     var p = h.absolutePos(new BlockPos(1, 3, 1));
     var positions = new ArrayList<BlockPos>();
     var block =
-        BuiltInRegistries.BLOCK.get(ResourceLocation.parse("create_connected:fluid_vessel"));
-    int sx = axis == Direction.Axis.X ? 3 : 2, sz = axis == Direction.Axis.Z ? 3 : 2;
+        BuiltInRegistries.BLOCK.get(
+            ResourceLocation.parse(
+                axis == Direction.Axis.Y ? "create:fluid_tank" : "create_connected:fluid_vessel"));
+    int sx = axis == Direction.Axis.X ? 3 : 2,
+        sy = axis == Direction.Axis.Y ? 3 : 2,
+        sz = axis == Direction.Axis.Z ? 3 : 2;
     for (int x = 0; x < sx; x++)
-      for (int y = 0; y < 2; y++)
+      for (int y = 0; y < sy; y++)
         for (int z = 0; z < sz; z++) {
           var pos = p.offset(x, y, z);
           positions.add(pos);
           level.setBlockAndUpdate(
-              pos, block.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, axis));
+              pos,
+              axis == Direction.Axis.Y
+                  ? block.defaultBlockState()
+                  : block.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, axis));
         }
     for (int x = sx; x < 4; x++) {
       var bridge = p.offset(x, 0, 0);
@@ -77,10 +93,10 @@ public final class HorizontalFuelComputerGameTests {
           h.assertTrue(root.getTotalTankSize() == 12, "Vessel did not form");
           var fluid = io.github.astelev.around_planet.fuel.CryogenicFluids.OXYGEN.get();
           root.getTankInventory().fill(new FluidStack(fluid, 8000), FluidAction.EXECUTE);
-          var member = level.getBlockEntity(p.offset(sx - 1, 1, sz - 1));
+          var member = level.getBlockEntity(p.offset(sx - 1, sy - 1, sz - 1));
           var box = FuelSelection.bounds(member);
           h.assertTrue(
-              box != null && box.getXsize() == sx && box.getYsize() == 2 && box.getZsize() == sz,
+              box != null && box.getXsize() == sx && box.getYsize() == sy && box.getZsize() == sz,
               "Horizontal selection bounds incorrect: " + box);
           var item = new ItemStack(FuelComputerRegistry.ITEM.get());
           h.assertTrue(
@@ -101,7 +117,12 @@ public final class HorizontalFuelComputerGameTests {
                   p,
                   positions,
                   new BoundingBox3i(
-                      p.getX(), p.getY(), p.getZ(), ep.getX(), p.getY() + 1, p.getZ() + sz - 1));
+                      p.getX(),
+                      p.getY(),
+                      p.getZ(),
+                      ep.getX(),
+                      p.getY() + sy - 1,
+                      p.getZ() + sz - 1));
           c.addForceLoadTicket(
               ship,
               dev.ryanhcode.sable.api.sublevel.ticket.SubLevelLoadingTicketType.COMMAND_FORCED,
@@ -145,6 +166,8 @@ public final class HorizontalFuelComputerGameTests {
                           && computer.report.getInt("Tanks") == 2
                           && computer.report.getDouble("Oxygen") == 8000,
                       "Horizontal fuel not counted: " + computer.report);
+                  FuelComputerGameTests.assertNativeFuelMass(
+                      h, ship, computer, controller, controller.getTankInventory());
                   double full = computer.report.getDouble("DeltaV");
                   h.assertTrue(full > 0, "Horizontal fuel gives no reserve");
                   computer.configure(2000, full / 2);
