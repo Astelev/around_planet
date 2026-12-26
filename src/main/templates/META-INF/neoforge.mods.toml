@@ -30,7 +30,7 @@ config="around_planet.mixins.json"
 [[dependencies.${mod_id}]]
 modId="distanthorizons"
 type="optional"
-versionRange="[3.4.1]"
+versionRange="[3.5.0]"
 ordering="AFTER"
 side="BOTH"
 

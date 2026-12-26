@@ -37,7 +37,7 @@ public final class DhProgressiveSmoke {
         var plan=Config.Common.WorldGenerator.generatorPlan.get();
         try {
             Config.Common.WorldGenerator.generatorPlan.set(EDhApiGeneratorPlan.SURFACE_THEN_CHUNKS);
-            PlanetConfig.PROGRESSIVE.set(true);PlanetConfig.PROGRESSIVE_DETAIL.set(3);
+            PlanetConfig.PROGRESSIVE.set(true);PlanetConfig.PROGRESSIVE_LEGACY.set(true);PlanetConfig.PROGRESSIVE_DETAIL.set(3);
             var level=SharedApi.getAbstractDhWorld().getLevel(ServerLevelWrapper_neoforge.getWrapper(mc.getSingleplayerServer().overworld()));
             if(Boolean.getBoolean("around_planet.progressiveTerrainSmoke"))verifyRealSurface((IDhServerLevel)level);
             var submitted=new ArrayList<Long>();var futures=new HashMap<Long,CompletableFuture<DataSourceRetrievalResult>>();

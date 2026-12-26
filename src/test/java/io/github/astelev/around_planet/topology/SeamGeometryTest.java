@@ -21,4 +21,16 @@ class SeamGeometryTest {
         assertTrue(DhSeamBounds.inside(t,6L | (1023L<<8)));
         assertFalse(DhSeamBounds.inside(t,east));
     }
+    @Test void dh350ExpandedRootSectionsKeepSignedBoundsWithoutOverflow() {
+        long west=26L | (0xfffffffL<<8),east=26L | (1L<<8);
+        assertEquals(-(1L<<26),DhSeamBounds.minX(west));
+        assertEquals(0,DhSeamBounds.maxX(west));
+        assertEquals(1L<<26,DhSeamBounds.minX(east));
+        assertEquals(1L<<27,DhSeamBounds.maxX(east));
+        var topology=EastWestTopology.atBoundary(65536);
+        assertFalse(DhSeamBounds.outside(topology,west));
+        assertFalse(DhSeamBounds.inside(topology,west));
+        assertTrue(DhSeamBounds.outside(topology,east));
+    }
+
 }

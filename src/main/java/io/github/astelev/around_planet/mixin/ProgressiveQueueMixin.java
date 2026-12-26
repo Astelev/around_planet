@@ -39,7 +39,7 @@ public abstract class ProgressiveQueueMixin implements ProgressiveQueueAccess {
     @WrapOperation(method="tryStartNextWorldGenTask",at=@At(value="INVOKE",target="Ljava/util/concurrent/ConcurrentHashMap;reduceEntries(JLjava/util/function/Function;Ljava/util/function/BiFunction;)Ljava/lang/Object;"))
     private Object around_planet$coarseFirst(ConcurrentHashMap<Long,DataSourceRetrievalTask> map,long threshold,Function<Map.Entry<Long,DataSourceRetrievalTask>,Object> transform,
             BiFunction<Object,Object,Object> reduce,Operation<Object> original,@Local(argsOnly=true) DhBlockPos2D target) {
-        if(!PlanetConfig.SPEC.isLoaded() || !PlanetConfig.PROGRESSIVE.getAsBoolean() || !around_planet$previewSupported())return original.call(map,threshold,transform,reduce);
+        if(!PlanetConfig.SPEC.isLoaded() || (!PlanetConfig.PROGRESSIVE.getAsBoolean() || !PlanetConfig.PROGRESSIVE_LEGACY.getAsBoolean()) || !around_planet$previewSupported())return original.call(map,threshold,transform,reduce);
         int initial=PlanetConfig.PROGRESSIVE_DETAIL.getAsInt(),radius=PlanetConfig.PROGRESSIVE_RADIUS.getAsInt(),width=around_planet$width();
         Function<Map.Entry<Long,DataSourceRetrievalTask>,Object> ranked=entry->{
             Object result=transform.apply(entry);if(result instanceof ProgressiveTaskRank pair) {

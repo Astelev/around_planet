@@ -71,7 +71,7 @@ dependencies {
     compileOnly('maven.modrinth:create-deep-seas:ZL3n46XL') { transitive = false } // optional sealed-room API, never bundled
     compileOnly('maven.modrinth:sable:fg9dTRz9') { transitive = false }
     compileOnly files(extractSableApi.map { it.destinationDir }).asFileTree.matching { include '*.jar' }
-    compileOnly('maven.modrinth:distanthorizons:BoqqUsRP') { transitive = false } // DH 3.4.1 / 1.21.1
+    compileOnly('maven.modrinth:distanthorizons:tEprc6zx') { transitive = false } // DH 3.5.0 / 1.21.1
     compileOnly('maven.modrinth:create:UjX6dr61') { transitive = false } // optional goggles API only
     compileOnly('maven.modrinth:simple-clouds:qpinHX2C') { transitive = false } // optional cloud render lifecycle API
     compileOnly('maven.modrinth:jei:zRGLFYRx') { transitive = false } // optional recipe browser API

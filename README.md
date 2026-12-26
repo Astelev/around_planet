@@ -1,3 +1,5 @@
+Обновление alpha.148: [совместимость с Distant Horizons 3.5.0 и штатная генерация LOD по умолчанию](docs/distant-horizons-350.md).
+
 Обновление alpha.147: [масса топлива по фактическому учёту Pondus и явный общий запас в компьютере](docs/fuel-mass-consistency.md).
 
 Обновление alpha.146: [метки ретрансляторов на Xaero, горизонтальные баки и время импульса для заданной Δv](docs/relay-and-burn-planning.md).

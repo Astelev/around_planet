@@ -19,15 +19,15 @@ import java.util.concurrent.atomic.AtomicReference;
 @Pseudo
 @Mixin(targets="com.seibel.distanthorizons.core.file.fullDatafile.GeneratedFullDataSourceProvider",remap=false)
 public abstract class ProgressiveProviderMixin implements ProgressiveProviderAccess {
-    @Override public String around_planet$progressiveDiagnostic(){var s=around_planet$progressive;return s==null?"off":s.pending()+"/"+s.stages();}
+    @Override public String around_planet$progressiveDiagnostic(){var s=around_planet$progressive;return s==null?(around_planet$enabled()?"legacy-idle":"native-3.5"):s.pending()+"/"+s.stages();}
     @Shadow @Final public AtomicReference<IFullDataSourceRetrievalQueue> worldGenQueueRef;
     @Unique private volatile ProgressiveRequests<DataSourceRetrievalResult> around_planet$progressive;
-    @Unique private boolean around_planet$enabled(){return PlanetConfig.SPEC.isLoaded() && PlanetConfig.PROGRESSIVE.getAsBoolean()
+    @Unique private boolean around_planet$enabled(){return PlanetConfig.SPEC.isLoaded() && PlanetConfig.PROGRESSIVE.getAsBoolean() && PlanetConfig.PROGRESSIVE_LEGACY.getAsBoolean()
             && worldGenQueueRef.get() instanceof ProgressiveQueueAccess queue && queue.around_planet$previewSupported();}
     @WrapMethod(method="queuePositionForRetrieval")
     private CompletableFuture<DataSourceRetrievalResult> around_planet$stages(Long pos,Operation<CompletableFuture<DataSourceRetrievalResult>> original) {
         int detail=DhSectionPos.getDetailLevel(pos);
-        if(!PlanetConfig.SPEC.isLoaded() || !PlanetConfig.PROGRESSIVE.getAsBoolean() || detail<6
+        if(!PlanetConfig.SPEC.isLoaded() || (!PlanetConfig.PROGRESSIVE.getAsBoolean() || !PlanetConfig.PROGRESSIVE_LEGACY.getAsBoolean()) || detail<6
                 || detail>=6+PlanetConfig.PROGRESSIVE_DETAIL.getAsInt()
                 || !(worldGenQueueRef.get() instanceof ProgressiveQueueAccess queue)
                 || !queue.around_planet$previewSupported()
