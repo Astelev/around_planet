@@ -17,7 +17,7 @@ public final class OrbitalSensorBlock extends BaseEntityBlock {
     public OrbitalSensorBlock(Properties properties){super(properties);registerDefaultState(stateDefinition.any().setValue(FACING,Direction.UP).setValue(ROLL,0));}
     @Override protected MapCodec<? extends BaseEntityBlock> codec(){return CODEC;}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(FACING,ROLL);}
-    @Override public BlockState getStateForPlacement(BlockPlaceContext c){return defaultBlockState().setValue(FACING,c.getClickedFace());}
+    @Override public BlockState getStateForPlacement(BlockPlaceContext c){return defaultBlockState().setValue(FACING,io.github.astelev.around_planet.placement.LookPlacement.facing(c));}
     @Override protected BlockState rotate(BlockState s,Rotation r){var f=frame(s);return oriented(s,r.rotate(direction(f.forward())),r.rotate(direction(f.right())));}
     @Override protected BlockState mirror(BlockState s,Mirror m){return s.rotate(m.getRotation(s.getValue(FACING)));}
     public static io.github.astelev.around_planet.space.SensorFrame frame(BlockState state){var n=state.getValue(FACING).getNormal();var f=io.github.astelev.around_planet.space.SensorFrame.of(new io.github.astelev.around_planet.space.SpaceVector(n.getX(),n.getY(),n.getZ()));return state.hasProperty(ROLL)?f.rolled(state.getValue(ROLL)):f;}

@@ -33,7 +33,7 @@ public record SpaceTransferPayload(ResourceLocation dimension,List<SpaceCells.Ce
     });
     private static int count(RegistryFriendlyByteBuf b,int max){int n=b.readVarInt();if(n<0 || n>max)throw new IllegalArgumentException("Space payload count");return n;}
     @Override public Type<SpaceTransferPayload> type(){return TYPE;}
-    public static void register(RegisterPayloadHandlersEvent e){e.registrar("2").optional().playToClient(TYPE,CODEC,(p,c)->c.enqueueWork(()->io.github.astelev.around_planet.client.SpaceTransferClient.accept(p)));}
+    public static void register(RegisterPayloadHandlersEvent e){SpaceTransferBarrier.register(e);e.registrar("2").optional().playToClient(TYPE,CODEC,(p,c)->c.enqueueWork(()->io.github.astelev.around_planet.client.SpaceTransferClient.accept(p)));}
     public static void sync(ServerLevel level){var p=new SpaceTransferPayload(level.dimension().location(),SpaceCells.get(level).all(),List.of());for(var player:level.players())if(player.connection.hasChannel(TYPE))PacketDistributor.sendToPlayer(player,p);}
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent e){if(e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p && p.connection.hasChannel(TYPE))PacketDistributor.sendToPlayer(p,new SpaceTransferPayload(p.level().dimension().location(),SpaceCells.get(p.serverLevel()).all(),List.of()));}
 }

@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "petrochem"
+    }
+  ],
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "around_planet:hydrogen",
+      "amount": 1000
+    }
+  ],
+  "results": [
+    {
+      "id": "petrochem:hydrogen",
+      "amount": 1000
+    }
+  ],
+  "processingTime": 100
+}

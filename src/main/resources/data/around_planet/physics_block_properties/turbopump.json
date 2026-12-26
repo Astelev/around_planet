@@ -1,0 +1,6 @@
+{
+  "selector": "around_planet:turbopump",
+  "properties": {
+    "sable:mass": 25
+  }
+}

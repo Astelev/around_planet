@@ -9,7 +9,7 @@ import java.util.*;
 /** One bounded ray/sphere image for the complete body hierarchy, with nearest-surface depth. */
 public final class OrbitSphereTexture implements AutoCloseable {
     private DynamicTexture texture;private ResourceLocation id;private Key key;
-    private record Projected(String primary,double x,double y,double depth,double radius,SpaceVector light){}
+    private record Projected(String primary,double x,double y,double depth,double radius,SpaceVector light,double angle){}
     private record Key(int left,int top,int width,int height,long atlas,double angle,double yaw,double pitch,long basis,List<Projected> bodies){}
     public void render(GuiGraphics g,OrbitCamera camera,double radius,int left,int top,int right,int bottom,double angle){render(g,camera,radius,left,top,right,bottom,angle,false);}
     public void render(GuiGraphics g,OrbitCamera camera,double radius,int left,int top,int right,int bottom,double angle,boolean moon){render(g,camera,radius,left,top,right,bottom,angle,moon?CelestialSystem.MOON:CelestialSystem.EARTH,SpaceEnvironment.SUN_DIRECTION);}
@@ -20,9 +20,9 @@ public final class OrbitSphereTexture implements AutoCloseable {
         var projected=new ArrayList<Projected>();for(var body:bodies){var center=camera.project(body.center(),w/2.0,h/2.0,Math.max(1,Math.min(w,h)));double r=body.radius()*scale;
             if(center.x()+r<0||center.y()+r<0||center.x()-r>w||center.y()-r>h)continue;
             var light=body.sunlight();light=new SpaceVector(Math.rint(light.x()*2048)/2048,Math.rint(light.y()*2048)/2048,Math.rint(light.z()*2048)/2048);
-            projected.add(new Projected(body.primary(),Math.rint(center.x()*2)/2,Math.rint(center.y()*2)/2,Math.rint((center.depth()-focusDepth)*scale*2)/2,r,light));
+            projected.add(new Projected(body.primary(),Math.rint(center.x()*2)/2,Math.rint(center.y()*2)/2,Math.rint((center.depth()-focusDepth)*scale*2)/2,r,light,BodyRotation.secondary(body.primary())?Math.floor(PlanetDaylight.bodySpin(Minecraft.getInstance().level,body.primary(),ManeuverClient.now()).angle()*2048/(2*Math.PI))*2*Math.PI/2048:angle));
         }
-        var next=new Key(left,top,w,h,PlanetAtlasTexture.revision+MoonAtlasTexture.revision,angle,camera.yaw,camera.pitch,camera.basisVersion,List.copyOf(projected));
+        var next=new Key(left,top,w,h,PlanetAtlasTexture.revision+MoonAtlasTexture.revision+MarsAtlasTexture.revision,angle,camera.yaw,camera.pitch,camera.basisVersion,List.copyOf(projected));
         if(!next.equals(key)){
             if(texture==null||texture.getPixels().getWidth()!=iw||texture.getPixels().getHeight()!=ih){close();texture=new DynamicTexture(new NativeImage(iw,ih,true));id=Minecraft.getInstance().getTextureManager().register("around_planet_orbit_sphere",texture);}
             var image=texture.getPixels();var spin=new PlanetSpin(angle,PlanetSpin.OMEGA);var vx=camera.fromView(1,0,0);var vy=camera.fromView(0,1,0);var vz=camera.fromView(0,0,1);
@@ -38,7 +38,9 @@ public final class OrbitSphereTexture implements AutoCloseable {
     }
     private static int color(Projected body,SpaceVector inertial,double nz,PlanetSpin spin){
         if(CelestialSystem.SUN.equals(body.primary())){int green=(int)(190+45*nz),blue=(int)(80+80*nz);return 0xff000000|blue<<16|green<<8|255;}
-        if(CelestialSystem.MOON.equals(body.primary())){double light=.15+.85*Math.max(0,inertial.dot(body.light()));int rgb=MoonAtlasTexture.ready()?MoonAtlasTexture.sample(inertial.x(),inertial.y(),inertial.z()):0x999999;int r=(int)((rgb>>16&255)*light),g=(int)((rgb>>8&255)*light),b=(int)((rgb&255)*light);return 0xff000000|b<<16|g<<8|r;}
+        var fixed=BodyRotation.secondary(body.primary())?new PlanetSpin(body.angle(),0).unrotate(inertial):inertial;
+        if(CelestialSystem.MARS.equals(body.primary())){double light=.18+.82*Math.max(0,inertial.dot(body.light()));int rgb=MarsAtlasTexture.ready()?MarsAtlasTexture.sample(fixed.x(),fixed.y(),fixed.z()):0xb9764c;return 0xff000000|((int)((rgb&255)*light)<<16)|((int)((rgb>>8&255)*light)<<8)|(int)((rgb>>16&255)*light);}
+        if(CelestialSystem.MOON.equals(body.primary())){double light=.15+.85*Math.max(0,inertial.dot(body.light()));int rgb=MoonAtlasTexture.ready()?MoonAtlasTexture.sample(fixed.x(),fixed.y(),fixed.z()):0x999999;int r=(int)((rgb>>16&255)*light),g=(int)((rgb>>8&255)*light),b=(int)((rgb&255)*light);return 0xff000000|b<<16|g<<8|r;}
         var normal=spin.unrotate(inertial);if(!PlanetAtlasTexture.ready())return SphereGrid.color(normal.x(),normal.y(),normal.z(),inertial.dot(body.light()));
         int rgb=PlanetAtlasTexture.sample(normal.x(),normal.y(),normal.z());double light=.4+.6*Math.max(0,inertial.dot(body.light()));int red=(int)(((rgb>>>16)&255)*light),green=(int)(((rgb>>>8)&255)*light),blue=(int)((rgb&255)*light);return 0xff000000|blue<<16|green<<8|red;
     }

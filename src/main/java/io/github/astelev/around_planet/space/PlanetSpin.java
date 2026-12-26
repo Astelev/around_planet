@@ -18,6 +18,7 @@ public record PlanetSpin(double angle,double omega) {
     public static double localTime(double dayTicks,double x,double circumference,double seconds){double f=dayTicks/(seconds*20)-.25+x/circumference;return f-Math.floor(f);}
     public static double ticksUntilDawn(long dayTicks,double x,double circumference){return ticksUntilDawn(dayTicks,x,circumference,PERIOD_SECONDS);}
     public static double ticksUntilDawn(long dayTicks,double x,double circumference,double seconds){double ticks=seconds*20,local=dayTicks+x/circumference*ticks;double phase=local-Math.floor(local/ticks)*ticks;return phase==0?0:ticks-phase;}
+    public static double ticksUntilMorning(long dayTicks,double x,double circumference,double seconds){double ticks=seconds*20;double phase=(dayTicks+x/circumference*ticks)%ticks;if(phase<0)phase+=ticks;double wait=ticks/24-phase;return wait>0?wait:wait+ticks;}
     public static int skyDarken(double time,double rain,double thunder){double light=.5+2*Math.clamp(Math.cos(time*2*Math.PI),-.25,.25);return (int)((1-light*(1-rain*5/16)*(1-thunder*5/16))*11);}
     public static double circularToSpinRatio(double radius,double altitude,double gravity){return circularToSpinRatio(radius,altitude,gravity,PERIOD_SECONDS);}
     public static double circularToSpinRatio(double radius,double altitude,double gravity,double seconds){double distance=radius+altitude;return Math.sqrt(gravity*radius*radius/distance)/(2*Math.PI/seconds*distance);}

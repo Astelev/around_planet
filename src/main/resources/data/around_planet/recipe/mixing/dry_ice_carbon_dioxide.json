@@ -1,0 +1,22 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "around_planet:dry_ice"
+    }
+  ],
+  "results": [
+    {
+      "id": "around_planet:carbon_dioxide",
+      "amount": 1000
+    }
+  ],
+  "heat_requirement": "none",
+  "processingTime": 80,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ]
+}

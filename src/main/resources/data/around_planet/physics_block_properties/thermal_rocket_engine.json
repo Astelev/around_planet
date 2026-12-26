@@ -1,0 +1,6 @@
+{
+  "selector": "around_planet:thermal_rocket_engine",
+  "properties": {
+    "sable:mass": 200
+  }
+}

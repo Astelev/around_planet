@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "around_planet:vacuum"
+    "around_planet:vacuum",
+    "around_planet:radiation"
   ]
 }

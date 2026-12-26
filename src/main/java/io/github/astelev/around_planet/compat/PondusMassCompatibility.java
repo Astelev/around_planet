@@ -32,13 +32,20 @@ public final class PondusMassCompatibility {
         }
     }
 
+    /** Create Connected uses Create's fluid-tank data layout with a horizontal axis. */
+    public static boolean fluidVessel(BlockEntity be) {
+        return be != null && net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE
+                .getKey(be.getType()).toString().equals("create_connected:fluid_vessel");
+    }
+
     public static boolean multiblock(BlockGetter level, BlockPos pos) {
         if (!FuelMassBridge.pondus()) return false;
         var be = level.getBlockEntity(pos);
         return be != null && multiblock(be);
     }
 
-    private static boolean multiblock(BlockEntity be) {
+    public static boolean multiblock(BlockEntity be) {
+        if (be == null || !FuelMassBridge.pondus()) return false;
         try { return (boolean) Api.IS_MULTIBLOCK.invoke(null, be); }
         catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
@@ -63,8 +70,12 @@ public final class PondusMassCompatibility {
             try {
                 var state = level.getBlockState(pos);
                 var definition = Api.ENTRY.invoke(null, state.getBlock(), state);
-                if (definition != null)
-                    Api.SET_CACHED.invoke(null, world, pos, Math.max(0, mass - (double) Api.BASE.invoke(definition)));
+                double base = definition != null ? (double) Api.BASE.invoke(definition)
+                        : dev.ryanhcode.sable.physics.chunk.VoxelNeighborhoodState.isSolid(world, pos, state)
+                                ? ((dev.ryanhcode.sable.mixinterface.block_properties.BlockStateExtension) state)
+                                        .sable$getProperty(dev.ryanhcode.sable.physics.config.block_properties.PhysicsBlockPropertyTypes.MASS.get())
+                                : 0;
+                Api.SET_CACHED.invoke(null, world, pos, Math.max(0, mass - base));
             } catch (ReflectiveOperationException e) {
                 throw new IllegalStateException("Cannot seed multiblock cell ledger", e);
             }

@@ -33,6 +33,10 @@ public final class SeamLightCommands {
             c.getSource().sendSuccess(()->Component.literal(io.github.astelev.around_planet.transfer.TransferService.diagnostics(player)),false);
             return 1;
         }));
+        root.then(Commands.literal("shipsync").executes(c->{
+            if(!net.neoforged.fml.ModList.get().isLoaded("sable")){c.getSource().sendFailure(Component.literal("Sable is not installed."));return 0;}
+            return io.github.astelev.around_planet.compat.ShipSyncProbe.send(c.getSource().getPlayerOrException());
+        }));
         root.then(Commands.literal("diagmark").executes(c->{
             if(!io.github.astelev.around_planet.diagnostics.SeamDiagnostics.enabled()){c.getSource().sendFailure(Component.literal("Diagnostics disabled: enable eastWest.seamDiagnostics."));return 0;}
             var player=c.getSource().getPlayerOrException();

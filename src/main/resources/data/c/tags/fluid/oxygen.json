@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "create_submarine:oxygen",
+      "required": false
+    },
+    {
+      "id": "petrochem:oxygen",
+      "required": false
+    },
+    {
+      "id": "petrochem:flowing_oxygen",
+      "required": false
+    }
+  ]
+}

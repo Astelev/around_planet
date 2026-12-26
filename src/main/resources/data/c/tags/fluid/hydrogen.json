@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "around_planet:hydrogen",
+      "required": false
+    },
+    {
+      "id": "petrochem:hydrogen",
+      "required": false
+    },
+    {
+      "id": "petrochem:flowing_hydrogen",
+      "required": false
+    }
+  ]
+}

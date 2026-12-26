@@ -1,0 +1,6 @@
+{
+  "selector": "around_planet:radiator",
+  "properties": {
+    "sable:mass": 8
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "petrochem"
+    }
+  ],
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "petrochem:air",
+      "amount": 1000
+    }
+  ],
+  "results": [
+    {
+      "id": "petrochem:oxygen",
+      "amount": 210
+    },
+    {
+      "id": "petrochem:nitrogen",
+      "amount": 790
+    }
+  ],
+  "processingTime": 100
+}

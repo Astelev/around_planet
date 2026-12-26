@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "around_planet:block/liquefier"
+    },
+    "lit=true": {
+      "model": "around_planet:block/liquefier_active"
+    }
+  }
+}

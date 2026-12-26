@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "around_planet:block/radiator"
+    },
+    "facing=south": {
+      "model": "around_planet:block/radiator",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "around_planet:block/radiator",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "around_planet:block/radiator",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "around_planet:block/radiator",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "around_planet:block/radiator",
+      "x": 90
+    }
+  }
+}
