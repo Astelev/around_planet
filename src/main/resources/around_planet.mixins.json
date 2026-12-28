@@ -28,6 +28,8 @@
     "SeamMobDespawnMixin",
     "SeamUnloadBudgetMixin",
     "SeamBlockCollisionsMixin",
+    "OrbitalSeatDismountMixin",
+    "OrbitalSeatInputMixin",
     "SeamBoatDismountMixin",
     "SeamShipTrackingMixin",
     "SeamShipPhysicsTicketsMixin",

@@ -421,5 +421,6 @@
   "subtitles.around_planet.rocket_stop": "Rocket engine shuts down",
   "subtitles.around_planet.turbopump_start": "Turbopump starts",
   "subtitles.around_planet.turbopump_loop": "Turbopump running",
-  "subtitles.around_planet.turbopump_stop": "Turbopump shuts down"
+  "subtitles.around_planet.turbopump_stop": "Turbopump shuts down",
+  "around_planet.space.seat_exit_blocked": "There is no room to stand above the seat"
 }
