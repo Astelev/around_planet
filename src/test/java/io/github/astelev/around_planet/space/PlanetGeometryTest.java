@@ -4,6 +4,14 @@ import static org.junit.jupiter.api.Assertions.*;
 class PlanetGeometryTest {
     private final PlanetGeometry p=new PlanetGeometry(65536,65536);
     private static void near(SpaceVector a,SpaceVector b,double eps){assertTrue(a.subtract(b).length()<eps,a+" != "+b);}
+    @Test void minecraftNorthProjectsUpAndEastProjectsRight(){
+        var camera=new OrbitCamera();
+        camera.fit(new SpaceState(new SpaceVector(-p.radius(),0,0),SpaceVector.ZERO),p.radius());
+        var north=p.position(0,0,-p.halfZ());
+        assertTrue(north.z()>0);
+        assertTrue(camera.direction(north).y()<camera.direction(p.position(0,0,p.halfZ())).y());
+        assertTrue(camera.direction(p.position(1000,0,0)).x()>camera.direction(p.position(0,0,0)).x());
+    }
     @Test void longitudeWrapsAndWorldChartRoundTrips(){
         for(double x:new double[]{-65535,-30000,0,45000,65535})for(double z:new double[]{-65000,-10000,0,65000}){
             var local=new SpaceVector(x,768,z);near(local,p.surface(p.position(x,768,z)),1e-6);

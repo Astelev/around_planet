@@ -29,7 +29,7 @@ vec4 ground(vec3 ray) {
     float hit=-b-sqrt(max(0.0,discriminant));
     vec3 normal=normalize(vec3(0.0,PlanetObserver,0.0)+ray*hit);
     vec3 fixedNormal=normalize(PlanetEast*normal.x+PlanetUp*normal.y+PlanetSouth*normal.z);
-    vec2 uv=vec2(atan(fixedNormal.x,fixedNormal.y)/6.28318530718+.5,asin(clamp(fixedNormal.z,-1.0,1.0))/3.14159065359+.5);
+    vec2 uv=vec2(atan(-fixedNormal.x,fixedNormal.y)/6.28318530718+.5,-asin(clamp(fixedNormal.z,-1.0,1.0))/3.14159065359+.5);
     vec3 albedo=HasAtlas!=0?texture(PlanetAtlas,uv).rgb:vec3(.28,.40,.24);
     float light=.045+.955*max(0.0,dot(normal,SunDirection));
     float limb=pow(1.0-max(0.0,dot(normal,-ray)),4.0);
@@ -73,7 +73,7 @@ void main() {
         float light=0.045+0.955*max(0.0,dot(normal,SunDirection));
         float nx=dot(normal,MoonTextureX),nz=dot(normal,MoonTextureZ);
         float ny=dot(normal,cross(MoonTextureZ,MoonTextureX));
-        vec2 moonUv=vec2(atan(nx,ny)/6.28318530718+.5,asin(clamp(nz,-1.0,1.0))/3.14159065359+.5);
+        vec2 moonUv=vec2(atan(-nx,ny)/6.28318530718+.5,-asin(clamp(nz,-1.0,1.0))/3.14159065359+.5);
         vec3 albedo=HasMoonAtlas!=0?texture(MoonAtlas,moonUv).rgb:vec3(.6);
         // Daylight is scattered in front of the Moon too: its unlit hemisphere must not
         // paint a black disc over the blue sky. Fade this veil continuously with altitude.

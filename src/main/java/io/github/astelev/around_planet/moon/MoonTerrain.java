@@ -1,5 +1,7 @@
 package io.github.astelev.around_planet.moon;
 
+import io.github.astelev.around_planet.space.PlanetGeometry;
+
 import java.util.*;
 
 /** Deterministic periodic height/biome field shared by worldgen, DH and the orbital atlas. */
@@ -118,5 +120,5 @@ public record MoonTerrain(double circumference,long seed) {
     return best;
   }
   public static int color(Sample s){return s.ice?0xcbdde4:switch(s.region){case PLAINS->0xaaa8a3;case MARE->0x676972;case RIM->0xc0bcb4;case BASIN->0x8b8884;};}
-  public int color(double nx,double ny,double nz){return color(sample(Math.atan2(nx,ny)/(2*Math.PI)*circumference,Math.asin(Math.clamp(nz,-1,1))/(2*Math.PI)*circumference));}
+  public int color(double nx,double ny,double nz){return color(sample(PlanetGeometry.longitude(nx,ny)/(2*Math.PI)*circumference,PlanetGeometry.southAngle(nz)/(2*Math.PI)*circumference));}
 }

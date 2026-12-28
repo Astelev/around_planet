@@ -43,9 +43,9 @@ public record CelestialSystem(double earthRadius,double earthMu,long clockTicks,
     public double orbitRadius(String child){return MOON.equals(child)?distance():MARS.equals(child)?marsDistance():earthDistance();}
     public double motion(){return Math.sqrt(earthMu/Math.pow(distance(),3));}
     public double period(){return 2*Math.PI/motion();}
-    /** Moon ephemeris relative to Earth, retained for old saves and lunar surface coordinates. */
+    /** Counterclockwise Moon ephemeris relative to Earth. */
     public SpaceState moon(long tick){return moonSeconds(tick/20.0);}
-    public SpaceState moonSeconds(double seconds){double a=Math.IEEEremainder(-(seconds+clockTicks/20.0)*motion(),2*Math.PI),c=Math.cos(a),s=Math.sin(a),v=distance()*motion();return new SpaceState(new SpaceVector(distance()*c,distance()*s,0),new SpaceVector(v*s,-v*c,0));}
+    public SpaceState moonSeconds(double seconds){double a=Math.IEEEremainder((seconds+clockTicks/20.0)*motion(),2*Math.PI),c=Math.cos(a),s=Math.sin(a),v=distance()*motion();return new SpaceState(new SpaceVector(distance()*c,distance()*s,0),new SpaceVector(-v*s,v*c,0));}
     public SpaceState childSeconds(String child,double seconds){return MOON.equals(child)?moonSeconds(seconds):MARS.equals(child)?marsSeconds(seconds):earthSeconds(seconds);}
     public double radius(String primary){return SUN.equals(primary)?sunRadius():MARS.equals(primary)?marsRadius():MOON.equals(primary)?moonRadius():earthRadius;}
     public double mu(String primary){return SUN.equals(primary)?sunMu():MARS.equals(primary)?marsMu():MOON.equals(primary)?moonMu():earthMu;}
