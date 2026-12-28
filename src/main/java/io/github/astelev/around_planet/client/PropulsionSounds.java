@@ -16,8 +16,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
 
 public final class PropulsionSounds {
-    private static final Bank ROCKET = Bank.create("rocket", 40, 21);
-    private static final Bank TURBOPUMP = Bank.create("turbopump", 24, 28);
+    private static final Bank ROCKET = Bank.create("rocket", 40, 21, 5);
+    private static final Bank TURBOPUMP = Bank.create("turbopump", 24, 28, 0);
     private static final WeakHashMap<BlockEntity, Playback> PLAYBACK = new WeakHashMap<>();
 
     public static void tickEngine(PropulsionBlockEntity engine) {
@@ -72,8 +72,10 @@ public final class PropulsionSounds {
             state.loop = null;
         }
         if (running && audible && (state.loop == null || !sounds.isActive(state.loop))) {
-            int fade = state.transition != null && sounds.isActive(state.transition)
-                    ? Math.max(0, bank.blendTicks() - state.age) : 0;
+            boolean starting = state.transition != null && sounds.isActive(state.transition);
+            // Give the quiet starter its own space before the main rocket roar.
+            if (starting && state.age <= bank.leadTicks()) return;
+            int fade = starting ? Math.max(0, bank.blendTicks() - state.age) : 0;
             state.loop = new MachineSound(machine, point, bank.loop(), true, gain, fade);
             sounds.play(state.loop);
         }
@@ -87,9 +89,9 @@ public final class PropulsionSounds {
         return Vec3.atCenterOf(machine.getBlockPos());
     }
 
-    private record Bank(SoundEvent start, SoundEvent loop, SoundEvent stop, double range, int blendTicks) {
-        static Bank create(String name, double range, int blendTicks) {
-            return new Bank(event(name + "_start"), event(name + "_loop"), event(name + "_stop"), range, blendTicks);
+    private record Bank(SoundEvent start, SoundEvent loop, SoundEvent stop, double range, int blendTicks, int leadTicks) {
+        static Bank create(String name, double range, int blendTicks, int leadTicks) {
+            return new Bank(event(name + "_start"), event(name + "_loop"), event(name + "_stop"), range, blendTicks, leadTicks);
         }
 
         private static SoundEvent event(String name) {
