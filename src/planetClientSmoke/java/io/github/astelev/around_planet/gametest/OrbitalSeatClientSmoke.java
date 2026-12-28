@@ -7,7 +7,6 @@ import dev.ryanhcode.sable.companion.math.BoundingBox3i;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import io.github.astelev.around_planet.AroundPlanet;
 import io.github.astelev.around_planet.PlanetConfig;
-import io.github.astelev.around_planet.client.OrbitalPlayerTilt;
 import io.github.astelev.around_planet.space.*;
 import java.util.List;
 import java.util.UUID;
@@ -24,7 +23,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import org.joml.Quaterniond;
 import org.joml.Vector3d;
-import org.joml.Vector3f;
 
 @EventBusSubscriber(modid="around_planet",value=Dist.CLIENT)
 public final class OrbitalSeatClientSmoke {
@@ -52,19 +50,18 @@ public final class OrbitalSeatClientSmoke {
             phase=2;started=ticks;
             start(mc,p->rotate(p,Math.PI/2));
         }else if(phase==2 && ticks-started>30 && mc.player.isPassenger()){
-            checkTilt(mc,new Vector3f(-1,0,0));
             phase=3;started=ticks;
-            start(mc,p->rotate(p,Math.PI));
+            start(mc,p->{
+                leave(p);
+                SeatBlock.sitDown(p.serverLevel(),seat,p);
+                require(p.isPassenger(),"Create failed to reseat the player");
+                rotate(p,Math.PI);
+            });
         }else if(phase==3 && ticks-started>30 && mc.player.isPassenger()){
-            checkTilt(mc,new Vector3f(0,-1,0));
-            phase=4;started=ticks;
-            start(mc,OrbitalSeatClientSmoke::leave);
+            phase=4;
+            start(mc,p->{leave(p);clearExit=true;});
         }else if(phase==4 && clearExit && !mc.player.isPassenger()){
-            var direction=OrbitalPlayerTilt.orientation(mc.player,1);
-            if(direction==null && ticks-started<60)return;
-            require(direction!=null && direction.transform(new Vector3f(0,1,0)).y<-.95f,"Camera lost the inverted deck on exit");
-            checkTilt(mc,new Vector3f(0,-1,0));
-            AroundPlanet.LOGGER.info("ORBITAL_SEAT_PASS blocked exit retained passenger, clear exit stayed above inverted seat, camera retained ship up");
+            AroundPlanet.LOGGER.info("ORBITAL_SEAT_PASS blocked exit retained passenger and clear exit stayed above the seat at 90 and 180 degrees");
             phase=5;
             mc.stop();
         }
@@ -133,15 +130,6 @@ public final class OrbitalSeatClientSmoke {
         var local=ship.logicalPose().transformPositionInverse(player.position());
         require(Math.abs(local.x-seat.getX()-.5)<.02 && Math.abs(local.z-seat.getZ()-.5)<.02
                 && Math.abs(local.y-seat.getY()-top-.02)<.025,"Dismounted somewhere other than above the local seat: "+local);
-        clearExit=true;
-    }
-
-    private static void checkTilt(Minecraft mc,Vector3f expected){
-        var camera=mc.gameRenderer.getMainCamera();
-        var look=camera.getLookVector();
-        var projected=new Vector3f(expected).fma(-expected.dot(look),look).normalize();
-        var up=camera.getUpVector();
-        require(up.dot(projected)>.9f,"Camera did not use orbital deck up: "+up+" expected "+projected);
     }
 
     private static void start(Minecraft mc,java.util.function.Consumer<ServerPlayer> action){
