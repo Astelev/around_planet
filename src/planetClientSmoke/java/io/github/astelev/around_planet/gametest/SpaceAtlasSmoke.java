@@ -14,7 +14,7 @@ final class SpaceAtlasSmoke {
         if(ticks-at<35)return;
         if(stage<=4){
             if(!SpaceRenderView.active())throw new AssertionError("Lost space lighting scope");
-            try{var light=mc.gameRenderer.lightTexture();var field=light.getClass().getDeclaredField("lightPixels");field.setAccessible(true);var image=(com.mojang.blaze3d.platform.NativeImage)field.get(light);for(int y=0;y<16;y++)for(int x=0;x<16;x++){int c=image.getPixelRGBA(x,y);if((c&255)<105||((c>>>8)&255)<111||((c>>>16)&255)<122)throw new AssertionError("Space lighting became black at rotation "+stage);}}catch(ReflectiveOperationException e){throw new AssertionError(e);}
+            try{var light=mc.gameRenderer.lightTexture();var field=light.getClass().getDeclaredField("lightPixels");field.setAccessible(true);var image=(com.mojang.blaze3d.platform.NativeImage)field.get(light);for(int y=0;y<16;y++)for(int x=0;x<16;x++){int c=image.getPixelRGBA(x,y);if(c!=SpaceIllumination.blockLight(x))throw new AssertionError("Space lightmap changed with sky light or rotation "+stage);}}catch(ReflectiveOperationException e){throw new AssertionError(e);}
             snap(mc,"space-lit-tilt-"+stage+"-alpha26.png");
             io.github.astelev.around_planet.AroundPlanet.LOGGER.info("SPACE_LIGHT PASS rotation={} stable lightmap",(stage-1)*45);
             stage++;at=ticks;if(stage<=4){rotate(mc,ship,(stage-1)*Math.PI/4);return;}

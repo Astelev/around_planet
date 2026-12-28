@@ -1,0 +1,6 @@
+{
+  "height_ratio": 0.0,
+  "optical_density": 1.65,
+  "scatter": [0.26, 0.51, 0.96],
+  "extinction": [0.40, 1.30, 3.40]
+}

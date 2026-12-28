@@ -79,6 +79,52 @@
       "values": [
         1.2
       ]
+    },
+    {
+      "name": "OpticalDensity",
+      "type": "float",
+      "count": 1,
+      "values": [
+        1.65
+      ]
+    },
+    {
+      "name": "ScatterColor",
+      "type": "float",
+      "count": 3,
+      "values": [
+        0.26,
+        0.51,
+        0.96
+      ]
+    },
+    {
+      "name": "Extinction",
+      "type": "float",
+      "count": 3,
+      "values": [
+        0.4,
+        1.3,
+        3.4
+      ]
+    },
+    {
+      "name": "SunViewDirection",
+      "type": "float",
+      "count": 3,
+      "values": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "name": "SunDiskCos",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0.9998
+      ]
     }
   ],
   "blend": {

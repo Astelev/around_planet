@@ -3,6 +3,7 @@ in vec3 rayDirection;
 uniform vec3 SkyColor;
 uniform vec3 SunDirection;
 uniform float SunAngularRadius;
+uniform vec3 SunExtinction;
 uniform float Darkness;
 uniform float Horizon;
 uniform vec3 MoonCenter;
@@ -62,7 +63,9 @@ void main() {
                  +exp(scaledSunDot*180.0)*0.18*air
                  +exp(scaledSunDot*35.0)*0.055*air;
     float sunAlpha=min(1.0,sunDisk+sunHalo)*Visibility*above;
-    vec3 color=mix(bg,vec3(1.0,0.95,0.78),sunAlpha);
+    float grazing = 1.0-smoothstep(0.0,0.27,abs(SunDirection.y-Horizon));
+    vec3 warmSun = vec3(1.0,0.95,0.78)*exp(-SunExtinction*(0.34*pow(grazing,2.0)*air));
+    vec3 color=mix(bg,warmSun,sunAlpha);
     float alpha=max(max(1.0-above,sunAlpha),planet.a*PlanetBlend);
     float along=dot(ray,MoonCenter);
     vec3 perpendicular=MoonCenter-ray*along;

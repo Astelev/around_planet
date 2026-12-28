@@ -21,21 +21,54 @@ public final class SpaceSkyRenderer {
         var basis=p.frame();if(surface){var delta=new PlanetSpin(BodyRotation.at(sys,p.primary(),tick).omega()*SpaceHud.age(partial),0);state=new SpaceState(delta.rotate(state.position()),delta.rotate(state.velocity()));basis=new SpaceFrame(delta.rotate(basis.east()),delta.rotate(basis.up()),delta.rotate(basis.south()));}
         if(sys!=null)state=sys.global(p.primary(),state,tick);
         var cam=camera.getPosition();var observer=SpaceEnvironment.observer(state,basis,new SpaceVector(cam.x,cam.y,cam.z),p.anchor());
+        var sunView=sys==null?SpaceEnvironment.SUN_DIRECTION:observer.scale(-1/Math.max(1e-9,observer.length()));
+        double sunAngle=sys==null?Math.atan(1.2/90):Math.asin(Math.min(.9999,sys.sunRadius()/Math.max(1e-9,observer.length())));
         var inverse=inverse(basis);var sky=new Matrix4f(view).mul(inverse);
         float fogStart=RenderSystem.getShaderFogStart(),fogEnd=RenderSystem.getShaderFogEnd();
         SurfaceRenderState.sky(true);
         try {
             RenderSystem.setShaderFogStart(Float.MAX_VALUE/2);RenderSystem.setShaderFogEnd(Float.MAX_VALUE);RenderSystem.setShaderColor(1,1,1,1);RenderSystem.depthMask(false);RenderSystem.disableDepthTest();RenderSystem.disableCull();RenderSystem.setShader(GameRenderer::getPositionColorShader);if(marsSurface){var light=basis.toLocal(sys==null?SpaceEnvironment.SUN_DIRECTION:sys.sunlight(CelestialSystem.MARS,new SpaceVector(p.x(),p.y(),p.z()),tick));MarsSkyBackdrop.render(view,projection,light.y());float brightness=(float)Math.clamp(-light.y()*3,0,1);RenderSystem.enableBlend();RenderSystem.defaultBlendFunc();RenderSystem.setShaderColor(1,1,1,brightness);}draw(stars,sky,projection);RenderSystem.disableBlend();RenderSystem.setShaderColor(1,1,1,1);
             var bodies=new java.util.ArrayList<SkyBody>();
-            var earth=observer.subtract(sys==null?SpaceVector.ZERO:sys.origin(CelestialSystem.EARTH,tick).position());bodies.add(new SkyBody(CelestialSystem.EARTH,earth,sys==null?p.radius():sys.earthRadius()));
-            if(sys!=null){bodies.add(new SkyBody(CelestialSystem.SUN,observer,sys.sunRadius()));if(!CelestialSystem.MOON.equals(p.primary())||!surface)bodies.add(new SkyBody(CelestialSystem.MOON,observer.subtract(sys.origin(CelestialSystem.MOON,tick).position()),sys.moonRadius()));if(!marsSurface)bodies.add(new SkyBody(CelestialSystem.MARS,observer.subtract(sys.origin(CelestialSystem.MARS,tick).position()),sys.marsRadius()));}
-            else{RenderSystem.enableBlend();RenderSystem.defaultBlendFunc();draw(sun,sky,projection);}
+            if(sys!=null){
+                for(var id:CelestialSystem.bodyIds()){
+                    var body=CelestialSystem.primary(id);
+                    if(surface&&body.equals(p.primary()))continue;
+                    bodies.add(new SkyBody(body,observer.subtract(sys.origin(body,tick).position()),sys.radius(body)));
+                }
+            }else{
+                bodies.add(new SkyBody(CelestialSystem.EARTH,observer,p.radius()));
+                RenderSystem.enableBlend();
+                RenderSystem.defaultBlendFunc();
+                draw(sun,sky,projection);
+            }
             bodies.sort(java.util.Comparator.comparingDouble((SkyBody b)->b.observer().length()).reversed());
             for(var body:bodies){double distance=body.observer().length();if(distance<=body.radius())continue;
                 if(CelestialSystem.SUN.equals(body.primary())){drawSun(sky,projection,body.observer(),body.radius());continue;}
                 var center=basis.toLocal(body.observer().scale(-100/distance));var model=new Matrix4f(view).translate((float)center.x(),(float)center.y(),(float)center.z()).mul(inverse).scale((float)(100*body.radius()/distance));
-                RenderSystem.disableBlend();RenderSystem.enableCull();boolean martian=CelestialSystem.MARS.equals(body.primary()),lunar=CelestialSystem.MOON.equals(body.primary())||martian;
-                if(planetShader!=null){if(martian)MarsAtlasTexture.bind(planetShader);else if(lunar)MoonAtlasTexture.bind(planetShader);else PlanetAtlasTexture.bind(planetShader);planetShader.safeGetUniform("PlanetSpin").set((float)PlanetDaylight.bodySpin(mc.level,body.primary(),tick+partial).angle());var light=sys==null?SpaceEnvironment.SUN_DIRECTION:sys.sunlight(body.primary(),SpaceVector.ZERO,tick);planetShader.safeGetUniform("SunDirection").set((float)light.x(),(float)light.y(),(float)light.z());RenderSystem.setShader(()->planetShader);var mesh=lunar?moon:planet;mesh.bind();mesh.drawWithShader(model,projection,planetShader);if(!lunar)AtmosphereRenderer.render(sky,projection,body.observer(),body.radius(),p.atmosphereTop(),light);}
+                RenderSystem.disableBlend();RenderSystem.enableCull();boolean earth=CelestialSystem.EARTH.equals(body.primary());
+                var light=sys==null?SpaceEnvironment.SUN_DIRECTION:sys.sunlight(body.primary(),SpaceVector.ZERO,tick);
+                if(planetShader!=null){
+                    if(earth)PlanetAtlasTexture.bind(planetShader);
+                    else if(CelestialSystem.MARS.equals(body.primary()))MarsAtlasTexture.bind(planetShader);
+                    else if(CelestialSystem.MOON.equals(body.primary()))MoonAtlasTexture.bind(planetShader);
+                    else planetShader.safeGetUniform("HasAtlas").set(0);
+                    float spin=earth||BodyRotation.secondary(body.primary())?(float)PlanetDaylight.bodySpin(mc.level,body.primary(),tick+partial).angle():0;
+                    planetShader.safeGetUniform("PlanetSpin").set(spin);
+                    planetShader.safeGetUniform("SunDirection").set((float)light.x(),(float)light.y(),(float)light.z());
+                    RenderSystem.setShader(()->planetShader);
+                    var mesh=earth?planet:moon;
+                    mesh.bind();
+                    mesh.drawWithShader(model,projection,planetShader);
+                }
+                var profile=AtmosphereProfiles.get(body.primary());
+                if(profile!=null)AtmosphereRenderer.render(sky,projection,body.observer(),body.radius(),p.atmosphereTop(),light,profile,sunView,sunAngle);
+            }
+            if(marsSurface&&sys!=null){
+                var profile=AtmosphereProfiles.get(CelestialSystem.MARS);
+                var marsObserver=observer.subtract(sys.origin(CelestialSystem.MARS,tick).position());
+                if(profile!=null&&marsObserver.length()>sys.marsRadius())AtmosphereRenderer.render(sky,projection,
+                        marsObserver,sys.marsRadius(),0,
+                        sys.sunlight(CelestialSystem.MARS,SpaceVector.ZERO,tick),profile,sunView,sunAngle);
             }
             RenderSystem.setShader(GameRenderer::getPositionColorShader);frames++;planetFrames++;
         } finally {SurfaceRenderState.sky(false);VertexBuffer.unbind();RenderSystem.depthMask(true);RenderSystem.enableDepthTest();RenderSystem.enableCull();RenderSystem.disableBlend();RenderSystem.setShaderColor(1,1,1,1);RenderSystem.setShaderFogStart(fogStart);RenderSystem.setShaderFogEnd(fogEnd);}
