@@ -15,6 +15,7 @@ public final class TurbopumpBlockEntity extends GeneratingKineticBlockEntity {
  public final FluidTank main=new FluidTank(4000){@Override public boolean isFluidValid(FluidStack s){return propellant(s)&&(output.isEmpty()||s.isFluidEqual(output.getFluid()))&&(secondary==null||secondary.isEmpty()||!s.isFluidEqual(secondary.getFluid()));}@Override protected void onContentsChanged(){setChanged();}};
  public final FluidTank secondary=new FluidTank(1000){@Override public boolean isFluidValid(FluidStack s){return propellant(s)&& (main.isEmpty()||!s.isFluidEqual(main.getFluid()));}@Override protected void onContentsChanged(){setChanged();}};
  public boolean running;public int credit,moved;
+ private int soundHoldTicks;
  private net.minecraft.world.level.material.Fluid creditFluid=net.minecraft.world.level.material.Fluids.EMPTY;
  public TurbopumpBlockEntity(BlockPos p,BlockState s){super(TurbopumpRegistry.TYPE.get(),p,s);}
  public static boolean propellant(FluidStack s){return !s.isEmpty()&&(s.getFluid().isSame(CryogenicFluids.HYDROGEN.get())||s.getFluid().isSame(CryogenicFluids.OXYGEN.get()));}
@@ -32,7 +33,13 @@ public final class TurbopumpBlockEntity extends GeneratingKineticBlockEntity {
   }
  }
  private void active(boolean value){if(running!=value){running=value;updateGeneratedRotation();setChanged();sendData();}}
- @Override public void tick(){super.tick();if(level==null||level.isClientSide)return;if(level.getGameTime()%10==0)sendData();moved=0;
+ @Override public void tick(){super.tick();if(level==null)return;if(level.isClientSide){
+  // The flow can pulse as pipes or tanks accept another batch.
+  if(running)soundHoldTicks=6;
+  io.github.astelev.around_planet.client.PropulsionSounds.tickPump(this,soundHoldTicks>0);
+  if(soundHoldTicks>0)soundHoldTicks--;
+  return;
+ }if(level.getGameTime()%10==0)sendData();moved=0;
   var front=getBlockState().getValue(TurbopumpBlock.FACING);var inlet=front.getOpposite();var aux=TurbopumpBlock.auxiliary(getBlockState());
   if(main.isEmpty()){
    if(!output.isEmpty())pull(inlet,main,output.getFluid().copyWithAmount(1),TurbopumpMath.RATE+32);
@@ -83,6 +90,6 @@ public final class TurbopumpBlockEntity extends GeneratingKineticBlockEntity {
   public FluidStack drain(FluidStack s,FluidAction a){return output?tank.drain(s,a):FluidStack.EMPTY;}
  }
  @Override protected void write(CompoundTag n,HolderLookup.Provider r,boolean packet){super.write(n,r,packet);n.put("Output",output.writeToNBT(r,new CompoundTag()));n.put("Main",main.writeToNBT(r,new CompoundTag()));n.put("Secondary",secondary.writeToNBT(r,new CompoundTag()));n.putBoolean("Running",running);n.putInt("Credit",credit);n.putInt("Moved",moved);n.putString("CreditFluid",net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(creditFluid).toString());}
- @Override protected void read(CompoundTag n,HolderLookup.Provider r,boolean packet){super.read(n,r,packet);output.readFromNBT(r,n.getCompound("Output"));main.readFromNBT(r,n.getCompound("Main"));secondary.readFromNBT(r,n.getCompound("Secondary"));running=n.getBoolean("Running");credit=Math.clamp(n.getInt("Credit"),0,199);moved=Math.clamp(n.getInt("Moved"),0,TurbopumpMath.RATE);var id=net.minecraft.resources.ResourceLocation.tryParse(n.getString("CreditFluid"));creditFluid=id==null?net.minecraft.world.level.material.Fluids.EMPTY:net.minecraft.core.registries.BuiltInRegistries.FLUID.get(id);}
+ @Override protected void read(CompoundTag n,HolderLookup.Provider r,boolean packet){super.read(n,r,packet);output.readFromNBT(r,n.getCompound("Output"));main.readFromNBT(r,n.getCompound("Main"));secondary.readFromNBT(r,n.getCompound("Secondary"));running=n.getBoolean("Running");if(packet&&running)soundHoldTicks=6;credit=Math.clamp(n.getInt("Credit"),0,199);moved=Math.clamp(n.getInt("Moved"),0,TurbopumpMath.RATE);var id=net.minecraft.resources.ResourceLocation.tryParse(n.getString("CreditFluid"));creditFluid=id==null?net.minecraft.world.level.material.Fluids.EMPTY:net.minecraft.core.registries.BuiltInRegistries.FLUID.get(id);}
  @Override public boolean addToGoggleTooltip(List<Component> tip,boolean sneak){super.addToGoggleTooltip(tip,sneak);tip.add(Component.translatable("around_planet.turbopump.flow",moved*20,TurbopumpMath.RATE*20));tip.add(Component.translatable("around_planet.turbopump.contents",main.getFluidAmount(),secondary.getFluidAmount()));return true;}
 }

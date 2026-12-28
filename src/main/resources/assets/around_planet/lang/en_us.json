@@ -415,5 +415,11 @@
   "around_planet.fuel_computer.temperature_short": "Temperature, °C",
   "around_planet.fuel_computer.requested_time": "Burn for Δv %s m/s: %s s",
   "around_planet.fuel_computer.requested_fuel": "Fuel: %s kg; end mass: %s kg",
-  "around_planet.fuel_computer.unreachable": "Insufficient fuel for Δv %s m/s."
+  "around_planet.fuel_computer.unreachable": "Insufficient fuel for Δv %s m/s.",
+  "subtitles.around_planet.rocket_start": "Rocket engine ignites",
+  "subtitles.around_planet.rocket_loop": "Rocket engine firing",
+  "subtitles.around_planet.rocket_stop": "Rocket engine shuts down",
+  "subtitles.around_planet.turbopump_start": "Turbopump starts",
+  "subtitles.around_planet.turbopump_loop": "Turbopump running",
+  "subtitles.around_planet.turbopump_stop": "Turbopump shuts down"
 }

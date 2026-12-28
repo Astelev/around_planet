@@ -21,4 +21,14 @@ class ExhaustMathTest {
 
     @Test void rsuReachesMaximumExhaustAtFiveHundredNewtons(){assertEquals(ExhaustMath.jet(500,15,true,0),ExhaustMath.jet(1e7,15,true,0));assertTrue(ExhaustMath.jet(250,15,true,0).activeLength()<ExhaustMath.jet(500,15,true,0).activeLength());}
 
+    @Test void ignitionGrowsFromTheNozzleToTheExistingSteadyPlume(){
+        var full=ExhaustMath.jet(10000,15,false,0);
+        var first=ExhaustMath.ignite(full,.15f);
+        var later=ExhaustMath.ignite(full,.6f);
+        assertFalse(ExhaustMath.ignite(full,0).visible());
+        assertTrue(first.visible());
+        assertTrue(first.length()<later.length() && later.length()<full.length());
+        assertTrue(first.alpha()<later.alpha() && later.alpha()<full.alpha());
+        assertEquals(full,ExhaustMath.ignite(full,1));
+    }
 }

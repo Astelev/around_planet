@@ -1,0 +1,56 @@
+{
+  "rocket_start": {
+    "subtitle": "subtitles.around_planet.rocket_start",
+    "sounds": [
+      {
+        "name": "around_planet:machines/rocket_start",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "rocket_loop": {
+    "subtitle": "subtitles.around_planet.rocket_loop",
+    "sounds": [
+      {
+        "name": "around_planet:machines/rocket_loop",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "rocket_stop": {
+    "subtitle": "subtitles.around_planet.rocket_stop",
+    "sounds": [
+      {
+        "name": "around_planet:machines/rocket_stop",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "turbopump_start": {
+    "subtitle": "subtitles.around_planet.turbopump_start",
+    "sounds": [
+      {
+        "name": "around_planet:machines/turbopump_start",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "turbopump_loop": {
+    "subtitle": "subtitles.around_planet.turbopump_loop",
+    "sounds": [
+      {
+        "name": "around_planet:machines/turbopump_loop",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "turbopump_stop": {
+    "subtitle": "subtitles.around_planet.turbopump_stop",
+    "sounds": [
+      {
+        "name": "around_planet:machines/turbopump_stop",
+        "attenuation_distance": 24
+      }
+    ]
+  }
+}

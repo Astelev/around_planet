@@ -10,6 +10,7 @@ import io.github.astelev.around_planet.space.*;
 import io.github.astelev.around_planet.sensor.OrbitalSensorBlock;
 public final class PropulsionBlockEntity extends BlockEntity {
     private double actualThrust;
+    private boolean sentFiring;
     private double rsuPower;
     public double rsuPower(){return rsuPower;}
     public void rsuPower(double value){rsuPower=Math.clamp(value,0,1);actualThrust=thrust*rsuPower;}
@@ -36,6 +37,17 @@ public final class PropulsionBlockEntity extends BlockEntity {
     public boolean massFlowEngine(){return liquidEngine()||kind()==PropulsionRegistry.Kind.THERMAL;}
     public double controlValue(){return thrust;}public double thrust(){return kind()==PropulsionRegistry.Kind.SOLID?actualThrust:massFlowEngine()?actualThrust*15/Math.max(1,redstone):thrust;}
     public double actualThrust(){return actualThrust;}
+    public boolean firing(){
+        return switch(kind()){
+            case CREATIVE -> redstone>0 && thrust>0;
+            case LIQUID,GIMBAL,THERMAL,SOLID -> signal(0)>0 && actualThrust>0;
+            case RSU -> rsuPower>0 && thrust>0 && (signals[0]|signals[1]|signals[2]|signals[3])>0;
+            case DAMPER,DISTRIBUTOR -> false;
+        };
+    }
+    public static void clientTick(Level level,BlockPos pos,BlockState state,PropulsionBlockEntity engine){
+        io.github.astelev.around_planet.client.PropulsionSounds.tickEngine(engine);
+    }
     public double configuredThrust(){return kind()==PropulsionRegistry.Kind.THERMAL?(thermal.fixedThrust()?thermal.targetThrust():controlValue()*thermal.exhaustSpeed()):kind()==PropulsionRegistry.Kind.SOLID?io.github.astelev.around_planet.solid.SolidPropellant.FLOW*io.github.astelev.around_planet.solid.SolidPropellant.exhaustSpeed():liquidEngine()?controlValue()*io.github.astelev.around_planet.fuel.RocketFuelParameters.hydrolox().exhaustSpeed():kind()==PropulsionRegistry.Kind.DAMPER?0:controlValue();}
     public double burn(double dt){if(kind()==PropulsionRegistry.Kind.THERMAL){double impulse=thermal.burn(dt);actualThrust=dt>0?impulse/dt:0;return impulse;}if(kind()==PropulsionRegistry.Kind.SOLID){double impulse=solid.burn(dt);actualThrust=dt>0?impulse/dt:0;return impulse;}if(!liquidEngine()||!Double.isFinite(dt)||dt<=0)return 0;var result=rocket.burn(thrust*Math.clamp(redstone,0,15)/15.0*dt,io.github.astelev.around_planet.fuel.FuelMassBridge.kgPerMb(this,false),io.github.astelev.around_planet.fuel.FuelMassBridge.kgPerMb(this,true));actualThrust=result.impulse()/dt;return result.impulse();}
     private void fuelChanged(double fuelDelta,double oxygenDelta){double delta=fuelDelta*io.github.astelev.around_planet.fuel.FuelMassBridge.kgPerMb(this,false)+oxygenDelta*io.github.astelev.around_planet.fuel.FuelMassBridge.kgPerMb(this,true);if(level!=null&&!level.isClientSide&&net.neoforged.fml.ModList.get().isLoaded("sable"))io.github.astelev.around_planet.compat.RocketMassChange.changed(this,delta);setChanged();}
@@ -51,7 +63,7 @@ public final class PropulsionBlockEntity extends BlockEntity {
     public static void tick(Level l,BlockPos p,BlockState s,PropulsionBlockEntity be){
         PropulsionRuntime.add(be);be.redstone=l.getBestNeighborSignal(p);be.ensureLinks();if(be.kind()==PropulsionRegistry.Kind.THERMAL){if(l.getGameTime()%5==0)be.thermal.refresh();if(!net.neoforged.fml.ModList.get().isLoaded("sable")||!io.github.astelev.around_planet.compat.SolidNativeMass.attached(be))be.burn(.05);}if(be.kind()==PropulsionRegistry.Kind.SOLID){be.solid.tick(be.redstone);if(!net.neoforged.fml.ModList.get().isLoaded("sable")||!io.github.astelev.around_planet.compat.SolidNativeMass.attached(be))be.burn(.05);}boolean periodic=l.getGameTime()%10==0;
         if(periodic&&be.links!=null)io.github.astelev.around_planet.compat.RsuLinkBridge.refresh(be.links);
-        if((be.massFlowEngine()||be.kind()==PropulsionRegistry.Kind.SOLID||be.kind()==PropulsionRegistry.Kind.RSU||be.kind()==PropulsionRegistry.Kind.DISTRIBUTOR)&&periodic||be.sentSignal!=be.redstone||!java.util.Arrays.equals(be.sentSignals,be.signals)||periodic&&be.sentEnergy!=be.energy.getEnergyStored())be.sync();
+        if((be.massFlowEngine()||be.kind()==PropulsionRegistry.Kind.SOLID||be.kind()==PropulsionRegistry.Kind.RSU||be.kind()==PropulsionRegistry.Kind.DISTRIBUTOR)&&periodic||be.sentFiring!=be.firing()||be.sentSignal!=be.redstone||!java.util.Arrays.equals(be.sentSignals,be.signals)||periodic&&be.sentEnergy!=be.energy.getEnergyStored())be.sync();
     }
     private void ensureLinks(){if(links==null&&level!=null&&!level.isClientSide&&hasControlLinks()&&net.neoforged.fml.ModList.get().isLoaded("create"))links=io.github.astelev.around_planet.compat.RsuLinkBridge.attach(this);}
     public void stop(){io.github.astelev.around_planet.thermal.ThermalRuntime.remove(this);unlink();solid.release();}
@@ -59,7 +71,7 @@ public final class PropulsionBlockEntity extends BlockEntity {
     @Override public void onLoad(){super.onLoad();if(level!=null&&!level.isClientSide){if(kind()==PropulsionRegistry.Kind.RSU)rsuPower(0);if(massFlowEngine()||kind()==PropulsionRegistry.Kind.DISTRIBUTOR)io.github.astelev.around_planet.fuel.FuelMassBridge.mass(this);if(kind()==PropulsionRegistry.Kind.THERMAL)thermal.refresh();PropulsionRuntime.add(this);}}
     @Override public void setRemoved(){io.github.astelev.around_planet.thermal.ThermalRuntime.remove(this);unlink();solid.release();PropulsionRuntime.remove(this);super.setRemoved();}
     @Override public void onChunkUnloaded(){io.github.astelev.around_planet.thermal.ThermalRuntime.remove(this);unlink();solid.release();PropulsionRuntime.remove(this);super.onChunkUnloaded();}
-    private void sync(){if(level!=null&&!level.isClientSide){sentEnergy=energy.getEnergyStored();sentSignal=redstone;System.arraycopy(signals,0,sentSignals,0,4);level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),2);}}
+    private void sync(){if(level!=null&&!level.isClientSide){sentFiring=firing();sentEnergy=energy.getEnergyStored();sentSignal=redstone;System.arraycopy(signals,0,sentSignals,0,4);level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),2);}}
 
     @Override protected void saveAdditional(CompoundTag n,HolderLookup.Provider r){super.saveAdditional(n,r);n.putDouble("Thrust",thrust);if(kind()==PropulsionRegistry.Kind.THERMAL){thermal.save(n,r);n.putDouble("ActualThrust",actualThrust);}if(kind()==PropulsionRegistry.Kind.DISTRIBUTOR)rsuFuel.save(n,r);if(kind()==PropulsionRegistry.Kind.RSU)n.putDouble("RsuPower",rsuPower);if(kind()==PropulsionRegistry.Kind.SOLID){solid.save(n);n.putDouble("ActualThrust",actualThrust);}if(liquidEngine()){n.putDouble("HydrogenMb",rocket.fuel());n.putDouble("OxygenMb",rocket.oxidizer());n.putDouble("ActualThrust",actualThrust);}n.putDouble("Damping",strength);n.putInt("Energy",energy.getEnergyStored());n.putInt("Signal",redstone);for(int i=0;i<8;i++)if(!frequencies[i].isEmpty())n.put("Frequency"+i,frequencies[i].save(r));for(int i=0;i<4;i++)n.putInt("Signal"+i,signals[i]);}
     @Override protected void loadAdditional(CompoundTag n,HolderLookup.Provider r){super.loadAdditional(n,r);if(kind()==PropulsionRegistry.Kind.THERMAL){thermal.load(n,r);actualThrust=Double.isFinite(n.getDouble("ActualThrust"))?Math.max(0,n.getDouble("ActualThrust")):0;}if(kind()==PropulsionRegistry.Kind.DISTRIBUTOR)rsuFuel.load(n,r);if(kind()==PropulsionRegistry.Kind.RSU)rsuPower=Double.isFinite(n.getDouble("RsuPower"))?Math.clamp(n.getDouble("RsuPower"),0,1):0;if(kind()==PropulsionRegistry.Kind.SOLID){solid.load(n);actualThrust=Math.max(0,n.getDouble("ActualThrust"));}if(level!=null&&!level.isClientSide)unlink();thrust=n.contains("Thrust")&&Double.isFinite(n.getDouble("Thrust"))?Math.clamp(n.getDouble("Thrust"),0,maximumThrust()):kind()==PropulsionRegistry.Kind.THERMAL?io.github.astelev.around_planet.thermal.ThermalMotor.maxFlow():liquidEngine()?PropulsionMath.LIQUID_DEFAULT_FLOW:kind()==PropulsionRegistry.Kind.RSU?PropulsionMath.RSU_MAX_THRUST:10000;strength=n.contains("Damping")&&Double.isFinite(n.getDouble("Damping"))?Math.clamp(n.getDouble("Damping"),.1,20):2;if(liquidEngine()){rocket.restore(n.getDouble("HydrogenMb"),n.getDouble("OxygenMb"));actualThrust=Double.isFinite(n.getDouble("ActualThrust"))?Math.clamp(n.getDouble("ActualThrust"),0,PropulsionMath.LIQUID_MAX_FLOW*io.github.astelev.around_planet.fuel.RocketFuelParameters.hydrolox().exhaustSpeed()):0;}if(n.contains("Energy"))energy.stored(n.getInt("Energy"));for(int i=0;i<8;i++)frequencies[i]=n.contains("Frequency"+i)?ItemStack.parseOptional(r,n.getCompound("Frequency"+i)):ItemStack.EMPTY;redstone=Math.clamp(n.getInt("Signal"),0,15);for(int i=0;i<4;i++)signals[i]=Math.clamp(n.getInt("Signal"+i),0,15);}

@@ -14,6 +14,14 @@ public final class ExhaustMath {
         double pulse=.985+.015*Math.sin(phase),brightness=Math.min(1,intensity);
         return new Jet((float)((rsu?.54:2.6)*intensity*pulse),(float)Math.max(minimumCone(rsu),(rsu?.66:3.4)*intensity),rsu?.072f:.16f,(int)(60+90*brightness),(int)((28+70*brightness)*(.97+.03*Math.sin(phase+2))));
     }
+    /** The flame grows from the nozzle while the engine comes up to speed. */
+    public static Jet ignite(Jet jet,float progress){
+        if(!jet.visible()||progress<=0)return OFF;
+        if(progress>=1)return jet;
+        float length=.08f+.92f*progress;
+        return new Jet(jet.activeLength()*length,jet.coneLength()*length,
+                jet.halfWidth()*(.65f+.35f*progress),Math.round(jet.alpha()*progress),Math.round(jet.coneAlpha()*progress));
+    }
     /** Smooth pressure expansion: the active length is a transition centre, never a mesh seam. */
     public static float engineRadius(Jet jet,float distance){
         double y=Math.clamp(distance,0,jet.length()),length=jet.length();if(length<=0)return 0;

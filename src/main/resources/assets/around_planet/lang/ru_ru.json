@@ -415,5 +415,11 @@
   "around_planet.fuel_computer.temperature_short": "Температура, °C",
   "around_planet.fuel_computer.requested_time": "Импульс Δv %s м/с: %s с",
   "around_planet.fuel_computer.requested_fuel": "Топливо: %s кг; масса: %s кг",
-  "around_planet.fuel_computer.unreachable": "Недостаточно топлива для Δv %s м/с."
+  "around_planet.fuel_computer.unreachable": "Недостаточно топлива для Δv %s м/с.",
+  "subtitles.around_planet.rocket_start": "Розжиг ракетного двигателя",
+  "subtitles.around_planet.rocket_loop": "Работает ракетный двигатель",
+  "subtitles.around_planet.rocket_stop": "Ракетный двигатель глохнет",
+  "subtitles.around_planet.turbopump_start": "Запускается турбонасос",
+  "subtitles.around_planet.turbopump_loop": "Работает турбонасос",
+  "subtitles.around_planet.turbopump_stop": "Турбонасос останавливается"
 }
