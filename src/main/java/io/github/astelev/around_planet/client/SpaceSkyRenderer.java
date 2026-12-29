@@ -3,12 +3,20 @@ import io.github.astelev.around_planet.space.*;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.renderer.GameRenderer;
 import org.joml.Matrix4f;
 import java.util.Random;
 /** Inertial stars and ephemeris-driven Sun/planet spheres; no terrain or generation access. */
 @net.neoforged.fml.common.EventBusSubscriber(modid="around_planet",value=net.neoforged.api.distmarker.Dist.CLIENT,bus=net.neoforged.fml.common.EventBusSubscriber.Bus.MOD)
 public final class SpaceSkyRenderer {
+    private static final double CLOUD_HEIGHT=500;
+    private static final int CLOUD_FRAME_TICKS=1200;
+    private static final int CLOUD_DRIFT_TICKS=20*60*240;
+    private static final ResourceLocation[] CLOUD_FRAMES=java.util.stream.IntStream.range(0,4)
+            .mapToObj(i->ResourceLocation.fromNamespaceAndPath("around_planet","textures/environment/orbital_clouds_"+i+".png"))
+            .toArray(ResourceLocation[]::new);
     private static net.minecraft.client.renderer.ShaderInstance planetShader;
     @net.neoforged.bus.api.SubscribeEvent public static void shaders(net.neoforged.neoforge.client.event.RegisterShadersEvent event)throws java.io.IOException{event.registerShader(new net.minecraft.client.renderer.ShaderInstance(event.getResourceProvider(),net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("around_planet","space_planet"),DefaultVertexFormat.POSITION_COLOR),shader->planetShader=shader);}
     static Matrix4f inverse(SpaceFrame basis){return new Matrix4f().m00((float)basis.east().x()).m01((float)basis.up().x()).m02((float)basis.south().x()).m10((float)basis.east().y()).m11((float)basis.up().y()).m12((float)basis.south().y()).m20((float)basis.east().z()).m21((float)basis.up().z()).m22((float)basis.south().z());}
@@ -59,6 +67,8 @@ public final class SpaceSkyRenderer {
                     var mesh=earth?planet:moon;
                     mesh.bind();
                     mesh.drawWithShader(model,projection,planetShader);
+                    if(earth && distance>body.radius()+CLOUD_HEIGHT)
+                        drawClouds(model,projection,body.radius(),spin,tick,partial);
                 }
                 var profile=AtmosphereProfiles.get(body.primary());
                 if(profile!=null)AtmosphereRenderer.render(sky,projection,body.observer(),body.radius(),p.atmosphereTop(),light,profile,sunView,sunAngle);
@@ -73,6 +83,28 @@ public final class SpaceSkyRenderer {
             RenderSystem.setShader(GameRenderer::getPositionColorShader);frames++;planetFrames++;
         } finally {SurfaceRenderState.sky(false);VertexBuffer.unbind();RenderSystem.depthMask(true);RenderSystem.enableDepthTest();RenderSystem.enableCull();RenderSystem.disableBlend();RenderSystem.setShaderColor(1,1,1,1);RenderSystem.setShaderFogStart(fogStart);RenderSystem.setShaderFogEnd(fogEnd);}
     }
+    private static void drawClouds(Matrix4f model,Matrix4f projection,double radius,float spin,long tick,float partial) {
+        double cycle=(Math.floorMod(tick,CLOUD_FRAME_TICKS*CLOUD_FRAMES.length)+partial)/CLOUD_FRAME_TICKS;
+        int frame=(int)cycle%CLOUD_FRAMES.length;
+        float fraction=(float)(cycle-Math.floor(cycle));
+        float blend=fraction*fraction*(3-2*fraction);
+        var textures=Minecraft.getInstance().getTextureManager();
+        planetShader.setSampler("CloudFrame",textures.getTexture(CLOUD_FRAMES[frame]).getId());
+        planetShader.setSampler("NextCloudFrame",textures.getTexture(CLOUD_FRAMES[(frame+1)%CLOUD_FRAMES.length]).getId());
+        planetShader.safeGetUniform("CloudBlend").set(blend);
+        double drift=(Math.floorMod(tick,CLOUD_DRIFT_TICKS)+partial)*2*Math.PI/CLOUD_DRIFT_TICKS;
+        planetShader.safeGetUniform("PlanetSpin").set(spin+(float)drift);
+        planetShader.safeGetUniform("CloudPass").set(1);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        try {
+            planet.drawWithShader(new Matrix4f(model).scale((float)(1+CLOUD_HEIGHT/radius)),projection,planetShader);
+        } finally {
+            planetShader.safeGetUniform("CloudPass").set(0);
+            RenderSystem.disableBlend();
+        }
+    }
+
     private record SkyBody(String primary,SpaceVector observer,double radius){}
     private static void drawSun(Matrix4f sky,Matrix4f projection,SpaceVector observer,double radius){var direction=observer.scale(-1/observer.length());var rotation=new org.joml.Quaternionf().rotationTo(0,1,0,(float)direction.x(),(float)direction.y(),(float)direction.z());float scale=(float)(90*Math.tan(Math.asin(Math.min(.9999,radius/observer.length())))/1.2);RenderSystem.setShader(GameRenderer::getPositionColorShader);RenderSystem.disableCull();RenderSystem.enableBlend();RenderSystem.defaultBlendFunc();draw(sun,new Matrix4f(sky).rotate(rotation).scale(scale,1,scale),projection);}
 
