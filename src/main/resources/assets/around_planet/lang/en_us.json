@@ -422,5 +422,6 @@
   "subtitles.around_planet.turbopump_start": "Turbopump starts",
   "subtitles.around_planet.turbopump_loop": "Turbopump running",
   "subtitles.around_planet.turbopump_stop": "Turbopump shuts down",
-  "around_planet.space.seat_exit_blocked": "There is no room to stand above the seat"
+  "around_planet.space.seat_exit_blocked": "There is no room to stand above the seat",
+  "block.around_planet.solar_panel": "Solar Panel"
 }

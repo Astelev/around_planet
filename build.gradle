@@ -168,6 +168,7 @@ if (providers.gradleProperty('planetTests').isPresent()) {
             if (providers.gradleProperty('planetTerrainTests').isPresent()) systemProperty 'around_planet.terrainTests', 'true'
             if (providers.gradleProperty('planetRsuTests').isPresent()) systemProperty 'around_planet.rsuTests', 'true'
             if (providers.gradleProperty('planetSolarTests').isPresent()) systemProperty 'around_planet.solarTests', 'true'
+            if (providers.gradleProperty('planetSolarPanelTests').isPresent()) systemProperty 'around_planet.solarPanelTests', 'true'
             if (providers.gradleProperty('planetMassTests').isPresent()) systemProperty 'around_planet.massTests', 'true'
             if (providers.gradleProperty('planetVacuumTests').isPresent()) systemProperty 'around_planet.vacuumTests', 'true'
             if (providers.gradleProperty('planetSolidTests').isPresent()) systemProperty 'around_planet.solidTests', 'true'

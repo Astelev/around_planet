@@ -37,6 +37,7 @@
     "around_planet:peltier_generator",
     "around_planet:thermal_rocket_engine",
     "around_planet:radiator",
+    "around_planet:solar_panel",
     "around_planet:uranium_ore",
     "around_planet:deepslate_uranium_ore",
     "around_planet:lunar_uranium_ore",

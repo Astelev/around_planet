@@ -1,0 +1,56 @@
+{
+  "variants": {
+    "attached=false,facing=up": {
+      "model": "around_planet:block/solar_panel_center"
+    },
+    "attached=false,facing=down": {
+      "model": "around_planet:block/solar_panel_center",
+      "x": 180
+    },
+    "attached=false,facing=north": {
+      "model": "around_planet:block/solar_panel_center",
+      "x": 90
+    },
+    "attached=false,facing=east": {
+      "model": "around_planet:block/solar_panel_center",
+      "x": 90,
+      "y": 90
+    },
+    "attached=false,facing=south": {
+      "model": "around_planet:block/solar_panel_center",
+      "x": 90,
+      "y": 180
+    },
+    "attached=false,facing=west": {
+      "model": "around_planet:block/solar_panel_center",
+      "x": 90,
+      "y": 270
+    },
+    "attached=true,facing=up": {
+      "model": "around_planet:block/solar_panel_flush"
+    },
+    "attached=true,facing=down": {
+      "model": "around_planet:block/solar_panel_flush",
+      "x": 180
+    },
+    "attached=true,facing=north": {
+      "model": "around_planet:block/solar_panel_flush",
+      "x": 90
+    },
+    "attached=true,facing=east": {
+      "model": "around_planet:block/solar_panel_flush",
+      "x": 90,
+      "y": 90
+    },
+    "attached=true,facing=south": {
+      "model": "around_planet:block/solar_panel_flush",
+      "x": 90,
+      "y": 180
+    },
+    "attached=true,facing=west": {
+      "model": "around_planet:block/solar_panel_flush",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

@@ -48,6 +48,7 @@ public final class AroundPlanet {
         io.github.astelev.around_planet.moon.MoonRegistry.register(bus);
         io.github.astelev.around_planet.mars.MarsRegistry.register(bus);
         io.github.astelev.around_planet.thermal.ThermalRegistry.register(bus);
+        io.github.astelev.around_planet.solar.SolarPanelRegistry.register(bus);
         io.github.astelev.around_planet.nuclear.NuclearRegistry.register(bus);
         container.registerConfig(ModConfig.Type.SERVER,io.github.astelev.around_planet.radio.RadioConfig.SPEC,"around_planet-radio.toml");
         container.registerConfig(ModConfig.Type.SERVER, io.github.astelev.around_planet.thermal.ThermalConfig.SPEC,"around_planet-thermal.toml");
