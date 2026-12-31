@@ -423,5 +423,6 @@
   "subtitles.around_planet.turbopump_loop": "Работает турбонасос",
   "subtitles.around_planet.turbopump_stop": "Турбонасос останавливается",
   "around_planet.space.seat_exit_blocked": "Над сиденьем нет места, чтобы встать",
-  "block.around_planet.solar_panel": "Солнечная панель"
+  "block.around_planet.solar_panel": "Солнечная панель",
+  "around_planet.solar_panel.production": "Выработка при текущем освещении: %s FE/тик"
 }

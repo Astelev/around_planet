@@ -1,5 +1,6 @@
 package io.github.astelev.around_planet.gametest;
 
+import io.github.astelev.around_planet.solar.SolarPanelEntity;
 import io.github.astelev.around_planet.solar.SolarPanelRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -65,6 +66,20 @@ public final class SolarPanelGameTests {
             var dark=level.getCapability(Capabilities.EnergyStorage.BLOCK,pos.east(),Direction.DOWN);
             test.assertTrue(lit.getEnergyStored()>0 && dark.getEnergyStored()==0,
                     "At noon only the panel facing the Sun should produce FE");
+            var source=(SolarPanelEntity)level.getBlockEntity(pos);
+            var clientCopy=new SolarPanelEntity(pos,bright);
+            clientCopy.handleUpdateTag(source.getUpdatePacket().getTag(),level.registryAccess());
+            test.assertTrue(clientCopy.productionForDisplay()>0
+                    && clientCopy.productionForDisplay()==source.productionForDisplay(),
+                    "The production update must carry the server's nonzero reading");
+            if(net.neoforged.fml.ModList.get().isLoaded("create")){
+                var goggles=(com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation)(Object)clientCopy;
+                var lines=new java.util.ArrayList<net.minecraft.network.chat.Component>();
+                test.assertTrue(goggles.addToGoggleTooltip(lines,false) && lines.size()==1
+                        && lines.getFirst().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents text
+                        && text.getKey().equals("around_planet.solar_panel.production"),
+                        "Create goggles must expose the synchronized production reading");
+            }
             level.removeBlock(pos,false);
             level.removeBlock(pos.east(),false);
             level.setChunkForced(0,0,false);

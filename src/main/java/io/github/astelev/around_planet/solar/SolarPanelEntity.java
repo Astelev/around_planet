@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -42,6 +43,7 @@ public final class SolarPanelEntity extends BlockEntity {
     private int stored;
     private double fraction;
     private double generation;
+    private int displayedTenths;
 
     final IEnergyStorage port=new IEnergyStorage(){
         @Override public int receiveEnergy(int amount,boolean simulate){return 0;}
@@ -127,8 +129,14 @@ public final class SolarPanelEntity extends BlockEntity {
 
     public static void tick(Level level,BlockPos pos,BlockState state,SolarPanelEntity panel){
         if(!(level instanceof ServerLevel server))return;
-        if(Math.floorMod(level.getGameTime()+pos.asLong(),SAMPLE_TICKS)==0)
+        if(Math.floorMod(level.getGameTime()+pos.asLong(),SAMPLE_TICKS)==0){
             panel.generation=SolarExposure.output(server,pos,SolarPanelBlock.facing(state));
+            int tenths=(int)Math.round(panel.generation*10);
+            if(tenths!=panel.displayedTenths){
+                panel.displayedTenths=tenths;
+                level.sendBlockUpdated(pos,state,state,2);
+            }
+        }
         if(panel.generation>0){
             double produced=panel.fraction+panel.generation;
             int whole=(int)produced;
@@ -164,6 +172,18 @@ public final class SolarPanelEntity extends BlockEntity {
         if(level instanceof ServerLevel)TOPOLOGY.remove(level);
     }
 
+    public double productionForDisplay(){return displayedTenths/10.0;}
+
+    @Override public CompoundTag getUpdateTag(HolderLookup.Provider lookup){
+        var tag=super.getUpdateTag(lookup);
+        tag.putInt("ProductionTenths",displayedTenths);
+        return tag;
+    }
+
+    @Override public ClientboundBlockEntityDataPacket getUpdatePacket(){
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
     @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider lookup){
         super.saveAdditional(tag,lookup);
         tag.putInt("Energy",stored);
@@ -177,5 +197,6 @@ public final class SolarPanelEntity extends BlockEntity {
         double saved=tag.getDouble("Fraction");
         fraction=Double.isFinite(saved) && saved>=0 && saved<1?saved:0;
         generation=0;
+        displayedTenths=Math.max(0,tag.getInt("ProductionTenths"));
     }
 }
